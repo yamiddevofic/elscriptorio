@@ -56,7 +56,7 @@ const LUGARES = {
     vela: [-2.7, -0.75],
     libros: [3.2, -1.05, -0.24],
     cuaderno: [2.72, 0.68, -0.13],
-    // La pluma sale hacia la derecha, paralela al borde del montón de libros.
+    // La pluma queda erguida en el espacio libre junto al montón de libros.
     tintero: [2.25, -0.2, 3.24],
     luz: { sube: 0.85, fuerza: 1, hacia: [1.5, 1.05] },
     // Dos hojas casi alineadas. La segunda descansa encima y deja ver el borde inferior.

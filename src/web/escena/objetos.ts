@@ -377,6 +377,8 @@ export function crearVela() {
 }
 
 export const PLUMA = { largo: 1.9, ancho: 0.4 };
+const INCLINACION_PLUMA_EN_TINTERO = -1.35;
+const ESCALA_PLUMA_EN_TINTERO = 0.7;
 
 /** La pluma, curva como la de un ave. Su origen está en la punta, que es por donde se sujeta. */
 export function crearPluma(mapa: Texture) {
@@ -397,6 +399,8 @@ export function crearPluma(mapa: Texture) {
     new MeshLambertMaterial({
       map: mapa,
       color: 0xffffff,
+      emissive: color('#ffffff'),
+      emissiveIntensity: 0.12,
       alphaTest: 0.3,
       alphaToCoverage: true,
       side: DoubleSide,
@@ -422,8 +426,9 @@ export function crearTintero(vuelo: Texture) {
   ave.rotation.set(-0.5, -0.35, 0);
   const sujeta = new Group();
   sujeta.position.set(0.02, 0.2, 0);
-  // La pluma descansa tendida y sale hacia fuera del libro, sin cruzar las páginas.
-  sujeta.rotation.z = 0;
+  // La base queda sujeta en la tinta y el cañón se levanta con una inclinación leve.
+  sujeta.rotation.z = INCLINACION_PLUMA_EN_TINTERO;
+  sujeta.scale.setScalar(ESCALA_PLUMA_EN_TINTERO);
   sujeta.add(ave);
   grupo.add(
     fundir(barro, [
@@ -453,8 +458,8 @@ export function crearTintero(vuelo: Texture) {
   const vaiven = crearResorte(95, 3.4);
   const alza = crearResorte(80, 9);
   const colocar = () => {
-    // El cañón parte del tintero y baja hasta casi rozar la mesa.
-    sujeta.rotation.z = vaiven.valor() * 0.04;
+    // Solo se inclina un poco con el aire; la base permanece asentada en el tintero.
+    sujeta.rotation.z = INCLINACION_PLUMA_EN_TINTERO + vaiven.valor() * 0.08;
     sujeta.position.y = 0.2 + alza.valor() * 0.1;
   };
   colocar();
