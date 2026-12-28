@@ -707,6 +707,7 @@ export function manuscrito(semilla: number) {
 }
 
 export const HOJA_SUELTA = { ancho: 1.32, largo: 1.8 };
+const ALZADO_MAXIMO_DE_HOJA = 0.4;
 
 /** La forma de una hoja suelta, con una esquina que no termina de asentarse. */
 export function formaDeHoja() {
@@ -738,8 +739,8 @@ export function crearHojaSuelta(mapa: Texture) {
     soplar: (fuerza: number) => esquina.empujar(Math.min(9, fuerza * 4)),
     mover(dt: number) {
       if (esquina.quieto()) return false;
-      // Contra la mesa no puede bajar más.
-      alzar(Math.max(-0.42, esquina.mover(dt)));
+      // El papel no se encabrita hasta atravesar el libro ni las cosas de alrededor.
+      alzar(Math.max(-0.42, Math.min(ALZADO_MAXIMO_DE_HOJA, esquina.mover(dt))));
       return true;
     },
   };

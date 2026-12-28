@@ -153,7 +153,9 @@ export function Marco() {
               setMenuMovil(false);
               if (configuracionAbierta) {
                 evento.preventDefault();
-                navegar(regresoConfiguracion.current, { viewTransition: true });
+                const vuelveALaPortada =
+                  new URL(regresoConfiguracion.current, window.location.origin).pathname === '/';
+                navegar(regresoConfiguracion.current, { viewTransition: !vuelveALaPortada });
               } else {
                 regresoConfiguracion.current = `${pathname}${search}${hash}`;
               }
