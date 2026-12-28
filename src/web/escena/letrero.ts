@@ -15,7 +15,7 @@ import { type Lumbre, luzEn, type Pieza, unir } from './horno.ts';
 import { lienzo, textura } from './materia.ts';
 
 /** Lo que mide el tablón, y lo que cuelga hasta él. */
-export const LETRERO = { ancho: 2.9, alto: 0.7, cuelga: 0.46 };
+export const LETRERO = { ancho: 2.9, alto: 0.7, cuelga: 0.46, delante: 0.2 };
 const NOMBRE = 'El Scriptorio';
 const LETRA = 'Pirata One';
 

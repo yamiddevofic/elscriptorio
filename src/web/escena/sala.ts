@@ -494,7 +494,7 @@ export async function crearSala(veta: Texture) {
     disponer(hueco: Hueco) {
       grupo.position.z = hueco.fondo;
       const { y, ancho: cuanto } = hueco.letrero;
-      letrero.grupo.position.set(0, y, 0.2);
+      letrero.grupo.position.set(0, y, LETRERO.delante);
       letrero.grupo.scale.setScalar(cuanto / LETRERO.ancho);
       const mudado = hueco.desde !== desde;
       desde = hueco.desde;

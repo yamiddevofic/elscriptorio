@@ -17,6 +17,7 @@ import { alCambiarTema, esOscuro } from '../tema.ts';
 import { alEntrar } from '../umbral.ts';
 import { crearCatecismo } from './catecismo.ts';
 import { abrirImprenta } from './imprenta.ts';
+import { LETRERO } from './letrero.ts';
 import { type Cosa, crearMesa } from './mesa.ts';
 import {
   APERTURA,
@@ -60,6 +61,12 @@ const ALREDEDOR = { x: 0.42, y: 0.17, porPixel: 0.0016 };
 const PASAR = 0.95;
 /** Con qué prisa se llega a una vista nueva. */
 const ACERCARSE = 3.4;
+/** El aire entre el letrero y el título, en píxeles. */
+const RESPIRO = 30;
+/** Lo que ocupa el letrero de alto, como mucho, respecto a la pantalla. */
+const LETRERO_ALTO = 0.105;
+/** Cuánto sube el rótulo por encima del puntero, en píxeles. */
+const ALTO_DEL_ROTULO = 60;
 
 export interface Encargo {
   libro: LibroDeLaMesa;
@@ -227,8 +234,12 @@ export async function montar(
     const desde = estrecha
       ? orilla * 0.8
       : Math.max(2.5, enElMuro(ancho / 2 + medio + 24, titulo).x + 0.82);
-    const [arriba, abajo] = [estrecha ? (medidas.techo ?? 0) - 6 : 10, titulo - 12];
-    const alto = enElMuro(ancho / 2, arriba).y - enElMuro(ancho / 2, abajo).y;
+    // El letrero cuelga un poco por delante del muro, con aire entre él y el título.
+    const arriba = estrecha ? (medidas.techo ?? 0) - 6 : 12;
+    const abajo = Math.min(titulo - RESPIRO, arriba + medidas.alto * LETRERO_ALTO);
+    const colgado = (y: number) =>
+      sobreElMuro(ancho / 2, y, fondo + LETRERO.delante, sala, medidas).y;
+    const alto = colgado(arriba) - colgado(abajo);
     const primero = Math.round(desde * 4) / 4;
     // La llama, a la altura del título: por debajo de la cabecera y lejos de lo que se lee.
     const llama = enElMuro(ancho / 2, titulo + (estrecha ? 14 : 26)).y;
@@ -249,9 +260,9 @@ export async function montar(
         escala,
       },
       letrero: {
-        y: enElMuro(ancho / 2, (arriba + abajo) / 2).y,
+        y: (colgado(arriba) + colgado(abajo)) / 2,
         ancho: Math.min(
-          Math.max(1.5, alto * 3.7),
+          Math.max(0.6, (alto * LETRERO.ancho) / LETRERO.alto),
           estrecha ? orilla * 1.35 : desde * 1.15,
           2 * hastaElMenu,
         ),
@@ -470,7 +481,17 @@ export async function montar(
   const decir = (texto: string, x: number, y: number) => {
     rotulo.textContent = texto;
     rotulo.toggleAttribute('data-visible', !!texto);
-    rotulo.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+    // Junto al título el rótulo quedaría detrás de lo que se lee: se aparta hacia fuera.
+    const medio = rotulo.offsetWidth / 2 + 12;
+    const tapado = encargo.contenido
+      .map((e) => e.getBoundingClientRect())
+      .filter((c) => c.width > 0 && y - ALTO_DEL_ROTULO < c.bottom && y > c.top - 8);
+    const libre =
+      x < medidas.ancho / 2
+        ? Math.min(x, ...tapado.map((c) => c.left - medio))
+        : Math.max(x, ...tapado.map((c) => c.right + medio));
+    const dentro = Math.min(medidas.ancho - medio, Math.max(medio, libre));
+    rotulo.style.translate = `${Math.round(dentro)}px ${Math.round(y)}px`;
   };
   const senalar = (x: number, y: number, vale: boolean) => {
     const tocado = vale ? loQueHayEn(x, y) : null;
