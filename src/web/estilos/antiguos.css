@@ -1,0 +1,50 @@
+/* Lectura de los catecismos antiguos: preguntas y respuestas breves, en columna de libro. */
+
+.antiguo {
+  max-width: 45.5rem;
+}
+
+.antiguo-secciones {
+  margin-block: 1.75rem;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--linea);
+}
+
+.antiguo-secciones li {
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--linea);
+  line-height: 1.45;
+}
+
+.antiguo-texto {
+  margin-block: 2rem;
+  font-family: var(--lectura);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.antiguo-texto h2 {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.antiguo-texto p + p {
+  margin-top: 0.6rem;
+}
+
+.antiguo-texto [data-tipo="pregunta"] {
+  margin-top: 1.4rem;
+  font-weight: 650;
+}
+
+.antiguo-texto [data-tipo="pregunta"] + [data-tipo="respuesta"] {
+  margin-top: 0.2rem;
+}
+
+/* Adonde lleva una cita. */
+.antiguo-texto :target {
+  background: var(--superficie);
+  box-shadow: 0 0 0 0.5rem var(--superficie);
+}

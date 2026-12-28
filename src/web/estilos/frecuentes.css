@@ -1,0 +1,66 @@
+/* Preguntas frecuentes: una abierta cada vez. */
+
+.frecuentes {
+  /* Donde se admite, la respuesta se abre con suavidad. */
+  interpolate-size: allow-keywords;
+  max-width: 46rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--linea);
+}
+
+.frecuentes details {
+  border-bottom: 1px solid var(--linea);
+}
+
+/* La regla general de base.css no alcanza a este pseudoelemento: aquí se respeta aparte. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-movimiento="no"]) .frecuentes details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 240ms var(--salida),
+      content-visibility 240ms allow-discrete;
+  }
+
+  :root:not([data-movimiento="no"]) .frecuentes details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+.frecuentes summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.1rem;
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  list-style: none;
+  cursor: pointer;
+}
+
+.frecuentes summary::-webkit-details-marker {
+  display: none;
+}
+
+.frecuentes summary svg {
+  flex: none;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate 200ms ease-out;
+}
+
+.frecuentes details[open] summary svg {
+  rotate: 180deg;
+}
+
+.frecuentes details p {
+  max-width: 40rem;
+  padding-bottom: 1.35rem;
+  color: var(--suave);
+}

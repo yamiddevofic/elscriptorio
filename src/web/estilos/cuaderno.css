@@ -1,0 +1,472 @@
+/* Cuaderno: apuntes, ensayos e historial. */
+
+.cuaderno .apartado > section {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 0;
+}
+
+.cuaderno .nota {
+  margin-top: 0;
+}
+
+:is(.cuaderno, .diccionario) input[type="search"],
+.apoyos input,
+.cuaderno textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: inherit;
+  font: 1rem / 1.5 var(--interfaz);
+}
+
+.cuaderno textarea {
+  resize: vertical;
+  field-sizing: content;
+}
+
+:is(.cuaderno, .apoyos, .diccionario) ::placeholder,
+.ensayo ::placeholder {
+  color: var(--suave);
+  opacity: 1;
+}
+
+.cuaderno .apartado > section > button {
+  justify-self: start;
+}
+
+.fichas > li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--linea);
+}
+
+.ficha-origen {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ficha-origen time {
+  flex: none;
+  color: var(--suave);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.fichas blockquote {
+  margin: 0;
+  padding-left: 0.9rem;
+  border-left: 3px solid var(--marca);
+  font-family: var(--lectura);
+  white-space: pre-line;
+}
+
+.ficha-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ficha-resumen {
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.ficha-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.filtros {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.filtros fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.filtros label {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--linea);
+  border-radius: 2rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.filtros label:has(:checked) {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.filtros label:has(:focus-visible) {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+.filtros input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hoja .dia {
+  margin-top: 0.75rem;
+}
+
+.dia h3 {
+  color: var(--suave);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.dia h3::first-letter {
+  text-transform: uppercase;
+}
+
+.dia li {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--linea);
+}
+
+.dia small,
+.dia li > .enlace {
+  flex: none;
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+
+.entrada-historial {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.entrada-historial summary {
+  cursor: pointer;
+}
+
+.entrada-historial details p {
+  margin-top: 0.7rem;
+}
+
+.entrada-historial .llamada {
+  text-decoration: none;
+}
+
+/* El ensayo ocupa el centro; los apoyos quedan al lado. */
+
+.ensayo {
+  display: grid;
+  grid-template-columns: minmax(0, 44rem) minmax(0, 20rem);
+  justify-content: space-between;
+  align-content: start;
+  gap: 1.5rem clamp(2rem, 5vw, 4rem);
+  width: 100%;
+}
+
+.ensayo-barra {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.ensayo-barra .miga {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+}
+
+.ensayo-barra .miga span {
+  color: var(--suave);
+}
+
+.ensayo-barra .opciones {
+  align-items: center;
+}
+
+.ensayo-barra .opciones button:not(.enlace) {
+  padding: 0.6rem 0.85rem;
+}
+
+.ensayo-hoja {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.ensayo-titulo,
+.ensayo-cuerpo {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: inherit;
+}
+
+.ensayo-titulo {
+  font: 700 clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem) / 1.2 var(--interfaz);
+  letter-spacing: -0.022em;
+}
+
+.ensayo-cuerpo {
+  min-height: 55svh;
+  font: 1.125rem / 1.7 var(--lectura);
+  resize: none;
+  field-sizing: content;
+}
+
+.ensayo-hoja > .nota {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--linea);
+  font-size: 0.875rem;
+}
+
+/* Sin marco propio, el foco se ve en la línea que acompaña a la hoja. */
+.ensayo-titulo:focus-visible,
+.ensayo-cuerpo:focus-visible {
+  border-radius: 0;
+  box-shadow: -1.1rem 0 0 -0.95rem var(--texto);
+}
+
+.apoyos {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+}
+
+.hoja .apoyos section {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  margin-top: 0;
+}
+
+.apoyos h2 {
+  font-size: 1.0625rem;
+}
+
+.apoyos .fila {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.apoyos .fila button {
+  padding-inline: 0.8rem;
+  font-size: 0.9375rem;
+}
+
+.apoyos .enlace,
+.apoyos .nota,
+.redactado {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.redactado {
+  white-space: pre-wrap;
+}
+
+.hallazgos {
+  width: 100%;
+}
+
+.hallazgos li {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--linea);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.hallazgos li p {
+  white-space: pre-line;
+}
+
+.hallazgos .extracto {
+  font-family: var(--lectura);
+}
+
+.hallazgos .enlace {
+  margin-right: 1rem;
+}
+
+.escrito-final {
+  font: 1.125rem / 1.7 var(--lectura);
+}
+
+.escrito-final > * + * {
+  margin-top: 1rem;
+}
+
+.escrito-final :is(h1, h2) {
+  font-family: var(--interfaz);
+}
+
+.escrito-final h2 {
+  margin-top: 2rem;
+}
+
+.escrito-final blockquote {
+  margin-inline: 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--borde);
+  color: var(--suave);
+}
+
+.escrito-final ul {
+  padding-left: 1.4rem;
+  list-style: disc;
+}
+
+.escrito-final footer {
+  margin-top: 2.5rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--linea);
+  font: 0.9375rem / 1.6 var(--interfaz);
+}
+
+.escrito-final footer h2 {
+  margin-top: 1rem;
+  font-size: 1rem;
+}
+
+@media (max-width: 60rem) {
+  .ensayo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .cuaderno .lateral {
+    flex-flow: row wrap;
+    column-gap: 1.5rem;
+    margin-top: 0;
+    border-block: 1px solid var(--linea);
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+
+  .cabecera,
+  .saltar,
+  .ensayo-barra,
+  .apoyos {
+    display: none !important;
+  }
+
+  .ensayo {
+    display: block;
+    padding: 0;
+  }
+
+  .escrito-final a {
+    text-decoration: none;
+  }
+}
+
+.investigacion-nueva,
+.investigacion > form,
+.investigacion-ia,
+.investigaciones {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.investigacion-nueva,
+.investigacion > form {
+  justify-items: start;
+}
+
+.investigacion > form label {
+  display: grid;
+  width: 100%;
+  gap: 0.35rem;
+}
+
+.investigacion > form select,
+.investigacion-filtro select {
+  width: fit-content;
+  padding: 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+
+.investigacion {
+  border-top: 1px solid var(--linea);
+  padding-block: 0.8rem;
+}
+
+.investigacion > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.investigacion > summary small {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.investigacion > form,
+.investigacion-ia {
+  margin-top: 1rem;
+}
+
+.investigacion-ia {
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--superficie);
+  justify-items: start;
+}
+
+.investigacion-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.investigacion-recursos {
+  margin-top: 1rem;
+}
+
+.investigacion-recursos h3 {
+  font-size: 1rem;
+}

@@ -1,0 +1,112 @@
+/* Escribir un apunte y ver sus imágenes. Se usa en el cuaderno y al leer. */
+
+.formulario-apunte {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.formulario-apunte textarea {
+  width: 100%;
+}
+
+.adjuntar {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+}
+
+.adjuntar > label {
+  padding-inline: 0;
+  cursor: pointer;
+  font-size: 0.9375rem;
+}
+
+.adjuntar > input:focus-visible + label {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.adjuntas {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.adjuntas > li {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.adjuntas img {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.adjuntas span {
+  overflow-wrap: anywhere;
+}
+
+.adjuntas input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--fondo);
+  color: inherit;
+  font: 0.9375rem / 1.4 var(--interfaz);
+}
+
+.imagenes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.imagenes button {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  background: none;
+  cursor: zoom-in;
+}
+
+.imagenes img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 18rem);
+  height: 9rem;
+  object-fit: cover;
+  transition: scale 200ms var(--salida);
+}
+
+.imagenes button:hover img {
+  scale: 1.03;
+}
+
+.imagen-grande {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 72dvh;
+  margin-inline: auto;
+  border-radius: 8px;
+  object-fit: contain;
+}
+
+.dialogo:has(.imagen-grande) {
+  width: min(64rem, 100vw - 2rem);
+  max-width: none;
+}

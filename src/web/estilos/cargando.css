@@ -1,0 +1,195 @@
+/* El emblema y las esperas. `index.html` enlaza este archivo: se ve antes que la aplicación. */
+
+.emblema {
+  width: 2rem;
+  height: 2.125rem;
+  flex: none;
+  /* Al escribir, la pluma se sale un poco del dibujo. */
+  overflow: visible;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.emblema-hueco {
+  fill: var(--fondo);
+  stroke-width: 3;
+}
+
+.emblema-pluma path:last-child {
+  fill: none;
+  stroke-width: 2.4;
+}
+
+.emblema-lleno {
+  fill: currentColor;
+  stroke-width: 1.5;
+}
+
+.emblema-renglones {
+  fill: none;
+  stroke-width: 1.9;
+}
+
+/* La pluma va al primer renglón, lo escribe, baja al segundo y vuelve a su sitio. */
+.emblema-escribiendo {
+  --vuelta: 3.6s;
+}
+
+.emblema-escribiendo .emblema-pluma {
+  animation: mover-pluma var(--vuelta) ease-in-out infinite;
+}
+
+.emblema-escribiendo .emblema-renglones {
+  animation: secar-tinta var(--vuelta) linear infinite;
+}
+
+.emblema-escribiendo .emblema-renglones path {
+  stroke-dasharray: 1 1.5;
+  animation: primer-renglon var(--vuelta) linear infinite;
+}
+
+.emblema-escribiendo .emblema-renglones path:last-child {
+  animation-name: segundo-renglon;
+}
+
+@keyframes mover-pluma {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  10% {
+    transform: translate(-17px, -9.1px);
+    animation-timing-function: linear;
+  }
+  16% {
+    transform: translate(-14.8px, -10.1px);
+    animation-timing-function: linear;
+  }
+  22% {
+    transform: translate(-12.5px, -8.7px);
+    animation-timing-function: linear;
+  }
+  28% {
+    transform: translate(-10.2px, -9.4px);
+    animation-timing-function: linear;
+  }
+  34% {
+    transform: translate(-8px, -8px);
+  }
+  44% {
+    transform: translate(-17px, -4.1px);
+    animation-timing-function: linear;
+  }
+  50% {
+    transform: translate(-14.7px, -5.1px);
+    animation-timing-function: linear;
+  }
+  56% {
+    transform: translate(-12.2px, -3.6px);
+    animation-timing-function: linear;
+  }
+  62% {
+    transform: translate(-9.8px, -3.3px);
+  }
+}
+
+@keyframes primer-renglon {
+  0%,
+  10% {
+    stroke-dashoffset: 1.05;
+  }
+  34%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes segundo-renglon {
+  0%,
+  44% {
+    stroke-dashoffset: 1.05;
+  }
+  62%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes secar-tinta {
+  0%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Una espera corta no llega a mostrar nada: así no hay un destello en cada página. */
+.cargando,
+.arranque {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  animation: llegar 320ms 140ms ease-out backwards;
+}
+
+@keyframes llegar {
+  from {
+    opacity: 0;
+  }
+}
+
+.cargando {
+  gap: 0.35rem;
+  padding-block: clamp(2rem, 8svh, 4rem);
+}
+
+.cargando .emblema {
+  width: 4rem;
+  height: 4.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.cargando-texto {
+  color: var(--texto);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.cargando-lema {
+  color: var(--suave);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.cargando-lema strong {
+  font-weight: 600;
+}
+
+/* Al abrir la aplicación ocupa la pantalla, con el emblema y el lema en el centro. */
+.arranque {
+  align-content: center;
+  gap: 1.5rem;
+  min-height: 100svh;
+  padding: 1.5rem;
+}
+
+.arranque .emblema {
+  width: 6rem;
+  height: 6.375rem;
+}
+
+.arranque p {
+  max-width: 26ch;
+  font-weight: 500;
+  font-size: clamp(1.125rem, 1rem + 0.6vw, 1.375rem);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}

@@ -1,0 +1,275 @@
+/* Portada: la primera pantalla lleva el título, el lema y la barra sobre la escena. */
+
+.portada {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  max-width: calc(66rem + 2 * var(--margen));
+  min-height: max(100svh - 4.25rem, 28.75rem);
+  margin-inline: auto;
+  padding: clamp(1.75rem, 9svh, 6rem) var(--margen) 1.75rem;
+}
+
+/* Va con la primera pantalla: al bajar a leer se queda arriba. */
+.fondo {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: max(100svh, 33rem);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fondo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background: linear-gradient(transparent, var(--fondo));
+}
+
+.fondo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+
+.fondo canvas[data-listo] {
+  opacity: 1;
+}
+
+.portada:has(.sugerencias) {
+  z-index: 3;
+}
+
+.portada h1 {
+  font-size: clamp(1.6875rem, 1.25rem + 1.8vw, 2.625rem);
+  line-height: 1.1;
+  letter-spacing: -0.028em;
+  text-align: center;
+}
+
+.lema {
+  max-width: none;
+  margin-block: clamp(0.65rem, 1.8svh, 0.95rem) clamp(1.5rem, 4svh, 2.25rem);
+  font-weight: 500;
+  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.portada .lema {
+  max-width: 46ch;
+}
+
+.portada .barra {
+  max-width: 37.5rem;
+}
+
+.portada .campo {
+  scroll-margin-top: 0.85rem;
+  padding: 0.35rem 0.35rem 0.35rem 1.2rem;
+  border-width: 1.5px;
+  border-radius: 16px;
+}
+
+.portada .campo input {
+  font-size: 1.0625rem;
+}
+
+.portada .campo,
+.portada .campo:focus-within {
+  border-color: var(--texto);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--texto) 7%, transparent),
+    0 18px 40px -20px var(--sombra);
+}
+
+.portada .campo:focus-within {
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--texto) 15%, transparent),
+    0 18px 40px -20px var(--sombra);
+}
+
+/* Lo que se abre al escribir: primero lo encontrado; después, Antonio en el centro. */
+.portada .sugerencias {
+  padding: 0.5rem;
+  border-radius: 18px;
+}
+
+.portada .sugerencias [role="option"] {
+  justify-items: center;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.portada .sugerencias-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.5rem;
+  margin-top: 0.4rem;
+  padding: 1rem 0.5rem 0.5rem;
+  text-align: center;
+}
+
+.portada [role="listbox"]:empty + .sugerencias-acciones {
+  margin-top: 0;
+  border-top: 0;
+}
+
+.portada .sugerencias-acciones button {
+  width: auto;
+  padding: 0.7rem 0.75rem;
+  color: var(--suave);
+  font-weight: 500;
+}
+
+.portada .sugerencias-acciones button:hover {
+  color: var(--texto);
+}
+
+.portada .sugerencias-acciones .preguntar {
+  flex: 0 1 20rem;
+  padding: 0.95rem 1.25rem;
+  border-radius: 12px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 600;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.portada .sugerencias-acciones .preguntar:hover {
+  background: color-mix(in srgb, var(--texto) 85%, var(--fondo));
+  color: var(--fondo);
+}
+
+.portada .sugerencias-privacidad {
+  flex: 0 0 100%;
+  padding: 0.35rem 0.75rem 0.25rem;
+  text-wrap: balance;
+}
+
+.portada .barra-estado {
+  text-align: center;
+}
+
+.portada-temas {
+  margin-top: 1.15rem;
+}
+
+.portada-temas > .enlace {
+  padding: 0.5rem 0.75rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.portada-temas > .enlace:hover {
+  color: var(--texto);
+}
+
+.boton-redondo {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: var(--elevado);
+  color: var(--texto);
+}
+
+.boton-redondo:hover {
+  border-color: var(--texto);
+  background: var(--elevado);
+}
+
+.boton-redondo:focus-visible {
+  border-radius: 50%;
+}
+
+.boton-redondo svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Una fila con Antonio: detener el fondo a la izquierda, bajar en el centro y él a la derecha. */
+.portada-pie {
+  position: absolute;
+  top: calc(max(100svh, 33rem) - var(--base-lanzador) - var(--lanzador));
+  right: var(--lado-lanzador);
+  left: var(--lado-lanzador);
+  display: grid;
+  grid-template-columns: var(--lanzador) 1fr var(--lanzador);
+  place-items: center;
+  height: var(--lanzador);
+  pointer-events: none;
+}
+
+.portada-pie > * {
+  pointer-events: auto;
+}
+
+.portada-pie .bajar {
+  grid-column: 2;
+}
+
+html:has(.portada) {
+  scroll-behavior: smooth;
+}
+
+@media (max-width: 48rem) {
+  .portada {
+    padding-top: clamp(1.25rem, 4.5svh, 2.5rem);
+  }
+
+  .portada .campo {
+    padding-left: 1.1rem;
+  }
+
+  .portada .campo input {
+    font-size: 1rem;
+  }
+}
+
+/* Teléfono en horizontal: hay poco alto y todo se junta para que asome el libro. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .portada {
+    padding-top: 0.5rem;
+  }
+
+  .portada h1 {
+    font-size: 1.625rem;
+  }
+
+  .lema {
+    margin-block: 0.4rem 1rem;
+    font-size: 1rem;
+  }
+
+  .portada .campo {
+    padding-block: 0.25rem;
+  }
+
+  .portada-temas {
+    margin-top: 0.5rem;
+  }
+}

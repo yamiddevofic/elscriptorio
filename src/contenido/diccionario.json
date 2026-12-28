@@ -1,0 +1,3236 @@
+[
+  { "termino": "Dios", "tema": "fe", "numerales": [231, 200] },
+  { "termino": "Yahvé", "formas": ["YHWH"], "tema": "fe", "numerales": [206] },
+  {
+    "termino": "Santísima Trinidad",
+    "formas": ["Trinidad", "misterio trinitario"],
+    "tema": "fe",
+    "numerales": [234, 253]
+  },
+  {
+    "termino": "Persona divina",
+    "formas": ["personas divinas"],
+    "tema": "fe",
+    "numerales": [252, 254]
+  },
+  {
+    "termino": "Consustancial",
+    "formas": ["consubstancial", "consustancialidad"],
+    "tema": "fe",
+    "numerales": [242]
+  },
+  {
+    "termino": "Padre",
+    "formas": ["Dios Padre", "Padre eterno"],
+    "tema": "fe",
+    "numerales": [238, 239]
+  },
+  {
+    "termino": "Jesucristo",
+    "formas": ["Jesús", "Jesús de Nazaret"],
+    "tema": "fe",
+    "numerales": [423, 452]
+  },
+  { "termino": "Cristo", "formas": ["Mesías", "Ungido"], "tema": "fe", "numerales": [436] },
+  {
+    "termino": "Hijo de Dios",
+    "formas": ["Hijo único de Dios", "Unigénito"],
+    "tema": "fe",
+    "numerales": [454, 441]
+  },
+  { "termino": "Señor", "formas": ["Kyrios"], "tema": "fe", "numerales": [455, 446] },
+  { "termino": "Hijo del hombre", "tema": "fe", "numerales": [440] },
+  {
+    "termino": "Emmanuel",
+    "formas": ["Emanuel", "Dios con nosotros"],
+    "tema": "fe",
+    "numerales": [744]
+  },
+  {
+    "termino": "Verbo",
+    "formas": ["Verbo de Dios", "Verbo encarnado", "Logos"],
+    "tema": "fe",
+    "numerales": [479, 241]
+  },
+  { "termino": "Encarnación", "tema": "fe", "numerales": [461, 483] },
+  { "termino": "Unión hipostática", "tema": "fe", "numerales": [483, 468] },
+  {
+    "termino": "Redención",
+    "formas": ["Redentor", "rescate"],
+    "tema": "fe",
+    "numerales": [622, 601]
+  },
+  { "termino": "Salvador", "tema": "fe", "numerales": [430, 457] },
+  { "termino": "Nuevo Adán", "formas": ["segundo Adán"], "tema": "fe", "numerales": [411, 359] },
+  {
+    "termino": "Virgen María",
+    "formas": ["María", "Santísima Virgen", "Nuestra Señora"],
+    "tema": "fe",
+    "numerales": [495, 488]
+  },
+  {
+    "termino": "Madre de Dios",
+    "formas": ["Theotokos", "maternidad divina"],
+    "tema": "fe",
+    "numerales": [495]
+  },
+  {
+    "termino": "Inmaculada Concepción",
+    "formas": ["Inmaculada"],
+    "tema": "fe",
+    "numerales": [491, 490]
+  },
+  {
+    "termino": "Asunción de la Virgen María",
+    "formas": ["Asunción", "Asunción de María"],
+    "tema": "fe",
+    "numerales": [966]
+  },
+  {
+    "termino": "Virginidad perpetua de María",
+    "formas": ["siempre Virgen", "Aeiparthenos"],
+    "tema": "fe",
+    "numerales": [499]
+  },
+  { "termino": "Anunciación", "tema": "fe", "numerales": [484] },
+  { "termino": "Visitación", "tema": "fe", "numerales": [717] },
+  { "termino": "Espíritu Santo", "tema": "fe", "numerales": [685, 691] },
+  { "termino": "Paráclito", "formas": ["Consolador"], "tema": "fe", "numerales": [692] },
+  {
+    "termino": "Dones del Espíritu Santo",
+    "formas": ["siete dones"],
+    "tema": "fe",
+    "numerales": [1831]
+  },
+  {
+    "termino": "Frutos del Espíritu Santo",
+    "formas": ["frutos del Espíritu"],
+    "tema": "fe",
+    "numerales": [1832]
+  },
+  { "termino": "Creación", "tema": "fe", "numerales": [296, 290], "desde": "Dios crea libremente" },
+  { "termino": "Creador", "tema": "fe", "numerales": [290] },
+  {
+    "termino": "Providencia",
+    "formas": ["divina providencia"],
+    "tema": "fe",
+    "numerales": [321, 302]
+  },
+  { "termino": "Omnipotencia", "formas": ["todopoderoso"], "tema": "fe", "numerales": [268] },
+  { "termino": "Ángel", "tema": "fe", "numerales": [350, 329] },
+  {
+    "termino": "Ángel de la guarda",
+    "formas": ["ángel custodio", "custodio"],
+    "tema": "fe",
+    "numerales": [336]
+  },
+  {
+    "termino": "Demonio",
+    "formas": ["diablo", "Satanás", "Satán"],
+    "tema": "fe",
+    "numerales": [391, 2851]
+  },
+  {
+    "termino": "Problema del mal",
+    "formas": ["el mal", "origen del mal"],
+    "tema": "fe",
+    "numerales": [309, 311]
+  },
+  {
+    "termino": "Infierno",
+    "tema": "fe",
+    "numerales": [1033, 1035],
+    "desde": "Este estado de autoexclusión"
+  },
+  { "termino": "Cielo", "tema": "fe", "numerales": [1024, 1023] },
+  {
+    "termino": "Purgatorio",
+    "formas": ["purificación final"],
+    "tema": "fe",
+    "numerales": [1031, 1030]
+  },
+  { "termino": "Visión beatífica", "tema": "fe", "numerales": [1028] },
+  { "termino": "Juicio particular", "tema": "fe", "numerales": [1022] },
+  { "termino": "Juicio final", "tema": "fe", "numerales": [1040, 1038] },
+  {
+    "termino": "Cielos nuevos y tierra nueva",
+    "formas": ["cielo nuevo"],
+    "tema": "fe",
+    "numerales": [1043, 1042]
+  },
+  { "termino": "Alma", "tema": "fe", "numerales": [363, 366], "desde": "Pero designa también" },
+  { "termino": "Persona humana", "tema": "fe", "numerales": [357] },
+  {
+    "termino": "Imagen de Dios",
+    "formas": ["a imagen de Dios"],
+    "tema": "fe",
+    "numerales": [357, 356]
+  },
+  { "termino": "Muerte", "tema": "fe", "numerales": [1008, 1007] },
+  {
+    "termino": "Pecado original",
+    "tema": "fe",
+    "numerales": [404, 417],
+    "desde": "Por eso, el pecado original"
+  },
+  { "termino": "Justicia original", "tema": "fe", "numerales": [376] },
+  { "termino": "Protoevangelio", "tema": "fe", "numerales": [410] },
+  { "termino": "Adán", "tema": "fe", "numerales": [375, 359] },
+  { "termino": "Eva", "tema": "fe", "numerales": [375] },
+  { "termino": "Fe", "tema": "fe", "numerales": [150, 1814] },
+  { "termino": "Creer", "tema": "fe", "numerales": [155, 177] },
+  { "termino": "Obediencia de la fe", "tema": "fe", "numerales": [144, 143] },
+  {
+    "termino": "Credo",
+    "formas": ["Símbolo de la fe", "profesión de fe"],
+    "tema": "fe",
+    "numerales": [187, 188]
+  },
+  { "termino": "Símbolo de los Apóstoles", "tema": "fe", "numerales": [194] },
+  {
+    "termino": "Símbolo de Nicea-Constantinopla",
+    "formas": ["Credo niceno"],
+    "tema": "fe",
+    "numerales": [195]
+  },
+  { "termino": "Amén", "tema": "fe", "numerales": [1062, 1061] },
+  { "termino": "Misterio pascual", "tema": "fe", "numerales": [1067, 654] },
+  { "termino": "Pasión de Cristo", "formas": ["Pasión"], "tema": "fe", "numerales": [572, 598] },
+  { "termino": "Cruz", "tema": "fe", "numerales": [618, 616] },
+  { "termino": "Agonía de Getsemaní", "formas": ["Getsemaní"], "tema": "fe", "numerales": [612] },
+  { "termino": "Sepulcro vacío", "tema": "fe", "numerales": [640] },
+  { "termino": "Descenso a los infiernos", "tema": "fe", "numerales": [637, 632] },
+  {
+    "termino": "Resurrección de Cristo",
+    "formas": ["Resurrección", "Resurrección de Jesús"],
+    "tema": "fe",
+    "numerales": [638, 639]
+  },
+  {
+    "termino": "Resurrección de la carne",
+    "formas": ["resurrección de los muertos"],
+    "tema": "fe",
+    "numerales": [990, 997]
+  },
+  { "termino": "Ascensión", "tema": "fe", "numerales": [665, 659] },
+  { "termino": "Parusía", "formas": ["segunda venida"], "tema": "fe", "numerales": [1001, 671] },
+  { "termino": "Anticristo", "tema": "fe", "numerales": [675] },
+  { "termino": "Milenarismo", "tema": "fe", "numerales": [676] },
+  { "termino": "Reencarnación", "tema": "fe", "numerales": [1013] },
+  { "termino": "Vida eterna", "tema": "fe", "numerales": [1020, 1024] },
+  {
+    "termino": "Reino de Dios",
+    "formas": ["Reino de los cielos"],
+    "tema": "fe",
+    "numerales": [2816, 541]
+  },
+  { "termino": "Transfiguración", "tema": "fe", "numerales": [554, 556] },
+  { "termino": "Epifanía", "tema": "fe", "numerales": [528] },
+  { "termino": "Navidad", "tema": "fe", "numerales": [526, 525] },
+  { "termino": "Milagro", "tema": "fe", "numerales": [547, 548] },
+  { "termino": "Parábola", "tema": "fe", "numerales": [546] },
+  { "termino": "Revelación", "formas": ["Revelación divina"], "tema": "fe", "numerales": [50, 53] },
+  {
+    "termino": "Revelaciones privadas",
+    "formas": ["revelación privada"],
+    "tema": "fe",
+    "numerales": [67]
+  },
+  {
+    "termino": "Tradición",
+    "formas": ["Tradición apostólica", "Sagrada Tradición"],
+    "tema": "fe",
+    "numerales": [81, 78]
+  },
+  {
+    "termino": "Depósito de la fe",
+    "formas": ["depositum fidei"],
+    "tema": "fe",
+    "numerales": [84]
+  },
+  {
+    "termino": "Magisterio",
+    "formas": ["Magisterio de la Iglesia"],
+    "tema": "fe",
+    "numerales": [85]
+  },
+  { "termino": "Dogma", "tema": "fe", "numerales": [88] },
+  { "termino": "Jerarquía de las verdades", "tema": "fe", "numerales": [90] },
+  {
+    "termino": "Sentido de la fe",
+    "formas": ["sensus fidei", "sentido sobrenatural de la fe"],
+    "tema": "fe",
+    "numerales": [92, 93]
+  },
+  { "termino": "Analogía de la fe", "tema": "fe", "numerales": [114] },
+  { "termino": "Herejía", "formas": ["hereje"], "tema": "fe", "numerales": [2089] },
+  {
+    "termino": "Apostasía",
+    "formas": ["apóstata"],
+    "tema": "fe",
+    "numerales": [2089],
+    "desde": "apostasía es"
+  },
+  {
+    "termino": "Cisma",
+    "formas": ["cismático"],
+    "tema": "fe",
+    "numerales": [2089],
+    "desde": "cisma, el rechazo"
+  },
+  { "termino": "Incredulidad", "tema": "fe", "numerales": [2089] },
+  { "termino": "Teología", "tema": "fe", "numerales": [236] },
+  {
+    "termino": "Economía de la salvación",
+    "formas": ["economía divina", "oikonomia"],
+    "tema": "fe",
+    "numerales": [236, 1066]
+  },
+  { "termino": "Expiación", "formas": ["propiciación"], "tema": "fe", "numerales": [616, 433] },
+  { "termino": "Mediador", "tema": "fe", "numerales": [618, 1544] },
+  { "termino": "Gracia", "tema": "fe", "numerales": [1996, 2005] },
+  {
+    "termino": "Gracia santificante",
+    "formas": ["gracia habitual", "gracia deificante"],
+    "tema": "fe",
+    "numerales": [2000, 2023]
+  },
+  {
+    "termino": "Gracia actual",
+    "formas": ["gracias actuales"],
+    "tema": "fe",
+    "numerales": [2000, 2024]
+  },
+  { "termino": "Gracia de estado", "tema": "fe", "numerales": [2004] },
+  { "termino": "Justificación", "tema": "fe", "numerales": [1989, 1992] },
+  { "termino": "Mérito", "tema": "fe", "numerales": [2006] },
+  { "termino": "Santidad", "tema": "fe", "numerales": [2013] },
+  { "termino": "Sobrenatural", "tema": "fe", "numerales": [1998] },
+  { "termino": "Agnosticismo", "formas": ["agnóstico"], "tema": "fe", "numerales": [2127] },
+  { "termino": "Ateísmo", "formas": ["ateo"], "tema": "fe", "numerales": [2125, 2124] },
+  { "termino": "Panteísmo", "tema": "fe", "numerales": [285], "desde": "que todo es Dios" },
+  {
+    "termino": "Dualismo",
+    "formas": ["maniqueísmo"],
+    "tema": "fe",
+    "numerales": [285],
+    "desde": "otros han afirmado incluso la existencia"
+  },
+  {
+    "termino": "Gnosis",
+    "formas": ["gnosticismo"],
+    "tema": "fe",
+    "numerales": [285],
+    "desde": "según algunas de estas concepciones"
+  },
+  { "termino": "Deísmo", "tema": "fe", "numerales": [285], "desde": "otros admiten que" },
+  { "termino": "Materialismo", "tema": "fe", "numerales": [285], "desde": "otros, finalmente" },
+  { "termino": "Docetismo", "tema": "fe", "numerales": [465] },
+  {
+    "termino": "Arrianismo",
+    "formas": ["Arrio"],
+    "tema": "fe",
+    "numerales": [465],
+    "desde": "El primer Concilio"
+  },
+  {
+    "termino": "Nestorianismo",
+    "formas": ["herejía nestoriana"],
+    "tema": "fe",
+    "numerales": [466]
+  },
+  { "termino": "Monofisismo", "formas": ["monofisitas"], "tema": "fe", "numerales": [467] },
+  { "termino": "Pelagianismo", "formas": ["Pelagio"], "tema": "fe", "numerales": [406] },
+  { "termino": "Filioque", "tema": "fe", "numerales": [246, 248] },
+  { "termino": "Capacidad de Dios", "formas": ["deseo de Dios"], "tema": "fe", "numerales": [27] },
+  {
+    "termino": "Sagrada Escritura",
+    "formas": ["Biblia", "Escrituras", "Sagradas Escrituras"],
+    "tema": "biblia",
+    "numerales": [81, 104]
+  },
+  { "termino": "Palabra de Dios", "tema": "biblia", "numerales": [81, 101] },
+  {
+    "termino": "Canon de las Escrituras",
+    "formas": ["canon bíblico"],
+    "tema": "biblia",
+    "numerales": [120]
+  },
+  { "termino": "Antiguo Testamento", "tema": "biblia", "numerales": [121, 122] },
+  { "termino": "Nuevo Testamento", "tema": "biblia", "numerales": [124] },
+  {
+    "termino": "Evangelios",
+    "formas": ["cuatro Evangelios"],
+    "tema": "biblia",
+    "numerales": [125, 126]
+  },
+  {
+    "termino": "Evangelio",
+    "formas": ["Buena Nueva", "Buena Noticia"],
+    "tema": "biblia",
+    "numerales": [422, 571]
+  },
+  {
+    "termino": "Inspiración bíblica",
+    "formas": ["inspiración"],
+    "tema": "biblia",
+    "numerales": [105, 106]
+  },
+  {
+    "termino": "Verdad de la Escritura",
+    "formas": ["inerrancia"],
+    "tema": "biblia",
+    "numerales": [107]
+  },
+  { "termino": "Sentidos de la Escritura", "tema": "biblia", "numerales": [115] },
+  { "termino": "Sentido literal", "tema": "biblia", "numerales": [116] },
+  { "termino": "Sentido espiritual", "tema": "biblia", "numerales": [117] },
+  { "termino": "Sentido alegórico", "tema": "biblia", "numerales": [117] },
+  { "termino": "Sentido anagógico", "formas": ["anagoge"], "tema": "biblia", "numerales": [117] },
+  { "termino": "Tipología", "formas": ["tipológico"], "tema": "biblia", "numerales": [128, 130] },
+  { "termino": "Alianza", "formas": ["Antigua Alianza"], "tema": "biblia", "numerales": [62, 762] },
+  {
+    "termino": "Nueva Alianza",
+    "tema": "biblia",
+    "numerales": [762, 612],
+    "desde": "\"Jesús instituyó"
+  },
+  { "termino": "Alianza con Noé", "formas": ["Noé"], "tema": "biblia", "numerales": [56, 58] },
+  { "termino": "Abraham", "tema": "biblia", "numerales": [59, 145] },
+  { "termino": "Moisés", "tema": "biblia", "numerales": [62, 2574] },
+  { "termino": "David", "tema": "biblia", "numerales": [2579, 2578] },
+  { "termino": "Israel", "formas": ["pueblo de Israel"], "tema": "biblia", "numerales": [63, 62] },
+  { "termino": "Profeta", "tema": "biblia", "numerales": [64, 2581] },
+  { "termino": "Elías", "tema": "biblia", "numerales": [2582] },
+  {
+    "termino": "Juan Bautista",
+    "formas": ["san Juan Bautista", "Precursor"],
+    "tema": "biblia",
+    "numerales": [523, 717]
+  },
+  {
+    "termino": "Magos",
+    "formas": ["Reyes Magos"],
+    "tema": "biblia",
+    "numerales": [528],
+    "desde": "En estos \"magos\""
+  },
+  {
+    "termino": "Decálogo",
+    "formas": ["Diez Mandamientos", "mandamientos", "mandamientos de la ley de Dios"],
+    "tema": "biblia",
+    "numerales": [2056, 2058]
+  },
+  {
+    "termino": "Ley antigua",
+    "formas": ["Ley de Moisés", "Torá"],
+    "tema": "biblia",
+    "numerales": [1962, 1963]
+  },
+  {
+    "termino": "Ley nueva",
+    "formas": ["Ley evangélica", "Ley del Evangelio"],
+    "tema": "biblia",
+    "numerales": [1965, 1966]
+  },
+  { "termino": "Teofanía", "formas": ["teofanías"], "tema": "biblia", "numerales": [707] },
+  { "termino": "Salmo", "formas": ["Salterio"], "tema": "biblia", "numerales": [2586, 2588] },
+  { "termino": "Templo de Jerusalén", "tema": "biblia", "numerales": [583, 593] },
+  { "termino": "Sábado", "formas": ["sabbat"], "tema": "biblia", "numerales": [2171, 2169] },
+  { "termino": "Circuncisión", "tema": "biblia", "numerales": [527] },
+  {
+    "termino": "Sermón de la montaña",
+    "formas": ["sermón del monte"],
+    "tema": "biblia",
+    "numerales": [1965, 1966]
+  },
+  { "termino": "Exégesis", "formas": ["exegeta"], "tema": "biblia", "numerales": [119] },
+  { "termino": "Exilio", "tema": "biblia", "numerales": [710] },
+  {
+    "termino": "Iglesia",
+    "formas": ["ekklesia"],
+    "tema": "iglesia",
+    "numerales": [751, 752],
+    "desde": "La palabra \"Iglesia\""
+  },
+  {
+    "termino": "Iglesia católica",
+    "formas": ["católica", "católico", "catolicidad"],
+    "tema": "iglesia",
+    "numerales": [830]
+  },
+  {
+    "termino": "Unidad de la Iglesia",
+    "formas": ["Iglesia una"],
+    "tema": "iglesia",
+    "numerales": [813]
+  },
+  {
+    "termino": "Iglesia apostólica",
+    "formas": ["apostolicidad"],
+    "tema": "iglesia",
+    "numerales": [857]
+  },
+  {
+    "termino": "Notas de la Iglesia",
+    "formas": ["atributos de la Iglesia"],
+    "tema": "iglesia",
+    "numerales": [811],
+    "desde": "Estos cuatro atributos"
+  },
+  {
+    "termino": "Cuerpo de Cristo",
+    "formas": ["Cuerpo místico", "Cuerpo místico de Cristo"],
+    "tema": "iglesia",
+    "numerales": [805, 789]
+  },
+  { "termino": "Esposa de Cristo", "formas": ["Esposo"], "tema": "iglesia", "numerales": [796] },
+  { "termino": "Pueblo de Dios", "tema": "iglesia", "numerales": [782, 781] },
+  { "termino": "Templo del Espíritu Santo", "tema": "iglesia", "numerales": [809, 797] },
+  { "termino": "Sacramento universal de salvación", "tema": "iglesia", "numerales": [776, 774] },
+  {
+    "termino": "Iglesia particular",
+    "formas": ["diócesis", "eparquía"],
+    "tema": "iglesia",
+    "numerales": [833]
+  },
+  { "termino": "Iglesia doméstica", "tema": "iglesia", "numerales": [1666, 1656] },
+  { "termino": "Parroquia", "tema": "iglesia", "numerales": [2179] },
+  { "termino": "Párroco", "tema": "iglesia", "numerales": [2179] },
+  {
+    "termino": "Papa",
+    "formas": ["Romano Pontífice", "Sumo Pontífice", "Santo Padre", "Obispo de Roma"],
+    "tema": "iglesia",
+    "numerales": [882]
+  },
+  { "termino": "Vicario de Cristo", "tema": "iglesia", "numerales": [882, 936] },
+  {
+    "termino": "Pedro",
+    "formas": ["san Pedro", "primado de Pedro"],
+    "tema": "iglesia",
+    "numerales": [552, 881]
+  },
+  {
+    "termino": "Poder de las llaves",
+    "formas": ["potestad de las llaves"],
+    "tema": "iglesia",
+    "numerales": [553, 981]
+  },
+  {
+    "termino": "Colegio episcopal",
+    "formas": ["colegialidad"],
+    "tema": "iglesia",
+    "numerales": [880, 883]
+  },
+  {
+    "termino": "Obispo",
+    "formas": ["obispos", "episcopado"],
+    "tema": "iglesia",
+    "numerales": [1594, 886]
+  },
+  {
+    "termino": "Concilio ecuménico",
+    "formas": ["concilio"],
+    "tema": "iglesia",
+    "numerales": [884]
+  },
+  { "termino": "Infalibilidad", "tema": "iglesia", "numerales": [891] },
+  { "termino": "Sucesión apostólica", "tema": "iglesia", "numerales": [77, 862] },
+  {
+    "termino": "Apóstol",
+    "formas": ["los Doce"],
+    "tema": "iglesia",
+    "numerales": [858, 857],
+    "desde": "Desde entonces"
+  },
+  { "termino": "Apostolado", "tema": "iglesia", "numerales": [863] },
+  { "termino": "Laico", "formas": ["laicos", "seglar"], "tema": "iglesia", "numerales": [897] },
+  { "termino": "Fieles cristianos", "formas": ["fieles"], "tema": "iglesia", "numerales": [871] },
+  { "termino": "Vida consagrada", "tema": "iglesia", "numerales": [914, 916] },
+  { "termino": "Consejos evangélicos", "tema": "iglesia", "numerales": [915, 1973] },
+  {
+    "termino": "Vida religiosa",
+    "formas": ["religioso", "religiosa"],
+    "tema": "iglesia",
+    "numerales": [925]
+  },
+  {
+    "termino": "Vida eremítica",
+    "formas": ["ermitaño", "eremita"],
+    "tema": "iglesia",
+    "numerales": [920]
+  },
+  {
+    "termino": "Vírgenes consagradas",
+    "formas": ["orden de las vírgenes"],
+    "tema": "iglesia",
+    "numerales": [923]
+  },
+  {
+    "termino": "Instituto secular",
+    "formas": ["institutos seculares"],
+    "tema": "iglesia",
+    "numerales": [928]
+  },
+  {
+    "termino": "Sociedad de vida apostólica",
+    "formas": ["sociedades de vida apostólica"],
+    "tema": "iglesia",
+    "numerales": [930]
+  },
+  {
+    "termino": "Misión",
+    "formas": ["misionero", "mandato misionero"],
+    "tema": "iglesia",
+    "numerales": [849, 850]
+  },
+  { "termino": "Evangelización", "formas": ["evangelizar"], "tema": "iglesia", "numerales": [905] },
+  {
+    "termino": "Catecúmeno",
+    "formas": ["catecumenado"],
+    "tema": "iglesia",
+    "numerales": [1248, 1249]
+  },
+  { "termino": "Catequesis", "tema": "iglesia", "numerales": [5, 426] },
+  { "termino": "Catecismo", "tema": "iglesia", "numerales": [11] },
+  { "termino": "Comunión de los santos", "tema": "iglesia", "numerales": [946, 948] },
+  { "termino": "Canonización", "formas": ["canonizar"], "tema": "iglesia", "numerales": [828] },
+  { "termino": "Santos", "formas": ["santo"], "tema": "iglesia", "numerales": [828, 2683] },
+  { "termino": "Mártir", "formas": ["martirio"], "tema": "iglesia", "numerales": [2473] },
+  {
+    "termino": "Mandamientos de la Iglesia",
+    "formas": ["preceptos de la Iglesia"],
+    "tema": "iglesia",
+    "numerales": [2041]
+  },
+  {
+    "termino": "Indulgencia",
+    "tema": "iglesia",
+    "numerales": [1472, 1471],
+    "desde": "\"La indulgencia es la remisión"
+  },
+  {
+    "termino": "Indulgencia plenaria",
+    "formas": ["indulgencia parcial"],
+    "tema": "iglesia",
+    "numerales": [1472, 1471],
+    "desde": "\"La indulgencia es parcial"
+  },
+  { "termino": "Tesoro de la Iglesia", "tema": "iglesia", "numerales": [1476] },
+  { "termino": "Excomunión", "formas": ["excomulgado"], "tema": "iglesia", "numerales": [1463] },
+  {
+    "termino": "Doctrina social de la Iglesia",
+    "formas": ["enseñanza social"],
+    "tema": "iglesia",
+    "numerales": [2422, 2419]
+  },
+  {
+    "termino": "Ecumenismo",
+    "formas": ["unidad de los cristianos"],
+    "tema": "iglesia",
+    "numerales": [822, 820]
+  },
+  {
+    "termino": "Fuera de la Iglesia no hay salvación",
+    "tema": "iglesia",
+    "numerales": [846],
+    "desde": "Formulada de modo positivo"
+  },
+  { "termino": "Vocación", "tema": "iglesia", "numerales": [863, 1700] },
+  { "termino": "Carisma", "tema": "iglesia", "numerales": [799, 2003] },
+  { "termino": "Sacramento", "tema": "sacramentos", "numerales": [1131, 1127] },
+  { "termino": "Ex opere operato", "tema": "sacramentos", "numerales": [1128] },
+  { "termino": "Gracia sacramental", "tema": "sacramentos", "numerales": [1129] },
+  {
+    "termino": "Carácter sacramental",
+    "formas": ["sello sacramental", "carácter"],
+    "tema": "sacramentos",
+    "numerales": [1121, 1272]
+  },
+  {
+    "termino": "Iniciación cristiana",
+    "formas": ["sacramentos de la iniciación cristiana"],
+    "tema": "sacramentos",
+    "numerales": [1212]
+  },
+  { "termino": "Bautismo", "tema": "sacramentos", "numerales": [1213, 1214] },
+  { "termino": "Bautismo de sangre", "tema": "sacramentos", "numerales": [1258] },
+  { "termino": "Bautismo de deseo", "tema": "sacramentos", "numerales": [1259, 1258] },
+  { "termino": "Bautismo de niños", "tema": "sacramentos", "numerales": [1250] },
+  {
+    "termino": "Padrinos",
+    "formas": ["padrino", "madrina"],
+    "tema": "sacramentos",
+    "numerales": [1255]
+  },
+  {
+    "termino": "Neófito",
+    "tema": "sacramentos",
+    "numerales": [1243],
+    "desde": "El nuevo bautizado"
+  },
+  {
+    "termino": "Crisma",
+    "formas": ["santo crisma", "myron"],
+    "tema": "sacramentos",
+    "numerales": [1241, 1289]
+  },
+  {
+    "termino": "Confirmación",
+    "formas": ["Crismación"],
+    "tema": "sacramentos",
+    "numerales": [1316, 1285]
+  },
+  { "termino": "Eucaristía", "tema": "sacramentos", "numerales": [1323, 1328] },
+  { "termino": "Misa", "formas": ["Santa Misa"], "tema": "sacramentos", "numerales": [1332] },
+  { "termino": "Fracción del pan", "tema": "sacramentos", "numerales": [1329] },
+  {
+    "termino": "Última Cena",
+    "formas": ["Cena del Señor"],
+    "tema": "sacramentos",
+    "numerales": [1329, 610],
+    "desde": "Banquete del Señor"
+  },
+  {
+    "termino": "Santo Sacrificio",
+    "formas": ["santo sacrificio de la Misa"],
+    "tema": "sacramentos",
+    "numerales": [1330]
+  },
+  {
+    "termino": "Comunión",
+    "formas": ["comunión eucarística", "comulgar"],
+    "tema": "sacramentos",
+    "numerales": [1331, 1382]
+  },
+  { "termino": "Transubstanciación", "tema": "sacramentos", "numerales": [1376] },
+  {
+    "termino": "Presencia real",
+    "tema": "sacramentos",
+    "numerales": [1374],
+    "desde": "Esta presencia se denomina"
+  },
+  {
+    "termino": "Santísimo Sacramento",
+    "formas": ["Santísimo"],
+    "tema": "sacramentos",
+    "numerales": [1330]
+  },
+  {
+    "termino": "Adoración eucarística",
+    "formas": ["culto de la Eucaristía"],
+    "tema": "sacramentos",
+    "numerales": [1378]
+  },
+  { "termino": "Acción de gracias", "tema": "sacramentos", "numerales": [1360, 1328] },
+  { "termino": "Viático", "tema": "sacramentos", "numerales": [1517, 1524] },
+  {
+    "termino": "Penitencia",
+    "formas": [
+      "Reconciliación",
+      "sacramento de la Penitencia",
+      "Confesión",
+      "sacramento de la Reconciliación"
+    ],
+    "tema": "sacramentos",
+    "numerales": [1422, 1424]
+  },
+  {
+    "termino": "Contrición",
+    "formas": ["arrepentimiento"],
+    "tema": "sacramentos",
+    "numerales": [1451],
+    "desde": "Es \"un dolor"
+  },
+  { "termino": "Contrición perfecta", "tema": "sacramentos", "numerales": [1452] },
+  {
+    "termino": "Contrición imperfecta",
+    "formas": ["atrición"],
+    "tema": "sacramentos",
+    "numerales": [1453]
+  },
+  {
+    "termino": "Confesión de los pecados",
+    "formas": ["confesar los pecados"],
+    "tema": "sacramentos",
+    "numerales": [1455, 1456]
+  },
+  {
+    "termino": "Absolución",
+    "formas": ["absolución sacramental"],
+    "tema": "sacramentos",
+    "numerales": [1449, 1424]
+  },
+  { "termino": "Absolución general", "tema": "sacramentos", "numerales": [1483] },
+  { "termino": "Examen de conciencia", "tema": "sacramentos", "numerales": [1454] },
+  {
+    "termino": "Satisfacción",
+    "formas": ["penitencia impuesta"],
+    "tema": "sacramentos",
+    "numerales": [1459, 1460]
+  },
+  {
+    "termino": "Sigilo sacramental",
+    "formas": ["secreto de confesión"],
+    "tema": "sacramentos",
+    "numerales": [1467]
+  },
+  { "termino": "Conversión", "tema": "sacramentos", "numerales": [1427, 1431] },
+  { "termino": "Penitencia interior", "tema": "sacramentos", "numerales": [1431] },
+  {
+    "termino": "Penas del pecado",
+    "formas": ["pena temporal", "pena eterna"],
+    "tema": "sacramentos",
+    "numerales": [1472]
+  },
+  {
+    "termino": "Unción de los enfermos",
+    "formas": ["extremaunción"],
+    "tema": "sacramentos",
+    "numerales": [1499, 1512]
+  },
+  {
+    "termino": "Orden",
+    "formas": ["Orden sacerdotal", "sacramento del Orden"],
+    "tema": "sacramentos",
+    "numerales": [1536]
+  },
+  { "termino": "Ordenación", "formas": ["ordinatio"], "tema": "sacramentos", "numerales": [1538] },
+  {
+    "termino": "Presbítero",
+    "formas": ["presbiterado", "sacerdote"],
+    "tema": "sacramentos",
+    "numerales": [1562, 1564]
+  },
+  {
+    "termino": "Diácono",
+    "formas": ["diaconado"],
+    "tema": "sacramentos",
+    "numerales": [1569, 1570]
+  },
+  {
+    "termino": "Sacerdocio común",
+    "formas": ["sacerdocio común de los fieles", "sacerdocio bautismal"],
+    "tema": "sacramentos",
+    "numerales": [1546, 1591]
+  },
+  {
+    "termino": "Sacerdocio ministerial",
+    "formas": ["sacerdocio jerárquico"],
+    "tema": "sacramentos",
+    "numerales": [1547, 1592]
+  },
+  { "termino": "Sacerdocio de Cristo", "tema": "sacramentos", "numerales": [1545, 1544] },
+  {
+    "termino": "Imposición de manos",
+    "formas": ["imposición de las manos"],
+    "tema": "sacramentos",
+    "numerales": [699]
+  },
+  { "termino": "Celibato", "formas": ["célibe"], "tema": "sacramentos", "numerales": [1579] },
+  {
+    "termino": "Matrimonio",
+    "formas": ["sacramento del matrimonio"],
+    "tema": "sacramentos",
+    "numerales": [1601, 1660]
+  },
+  { "termino": "Consentimiento matrimonial", "tema": "sacramentos", "numerales": [1626, 1627] },
+  {
+    "termino": "Vínculo matrimonial",
+    "formas": ["indisolubilidad", "indisoluble"],
+    "tema": "sacramentos",
+    "numerales": [1640, 1644]
+  },
+  {
+    "termino": "Nulidad del matrimonio",
+    "formas": ["nulidad matrimonial"],
+    "tema": "sacramentos",
+    "numerales": [1629]
+  },
+  {
+    "termino": "Separación de los esposos",
+    "formas": ["separación matrimonial"],
+    "tema": "sacramentos",
+    "numerales": [1649]
+  },
+  {
+    "termino": "Matrimonio mixto",
+    "formas": ["disparidad de culto"],
+    "tema": "sacramentos",
+    "numerales": [1633]
+  },
+  {
+    "termino": "Sacramentales",
+    "formas": ["sacramental"],
+    "tema": "sacramentos",
+    "numerales": [1667, 1668]
+  },
+  {
+    "termino": "Bendición",
+    "formas": ["bendecir"],
+    "tema": "sacramentos",
+    "numerales": [1671, 1078]
+  },
+  { "termino": "Exorcismo", "tema": "sacramentos", "numerales": [1673] },
+  {
+    "termino": "Exequias",
+    "formas": ["exequias cristianas", "funeral"],
+    "tema": "sacramentos",
+    "numerales": [1684, 1680]
+  },
+  {
+    "termino": "Religiosidad popular",
+    "formas": ["piedad popular"],
+    "tema": "sacramentos",
+    "numerales": [1674]
+  },
+  { "termino": "Ministro del Bautismo", "tema": "sacramentos", "numerales": [1256] },
+  { "termino": "Unción", "tema": "sacramentos", "numerales": [695, 1293] },
+  { "termino": "Liturgia", "tema": "liturgia", "numerales": [1069, 1070] },
+  {
+    "termino": "Liturgia de las Horas",
+    "formas": ["Oficio divino"],
+    "tema": "liturgia",
+    "numerales": [1174]
+  },
+  { "termino": "Año litúrgico", "tema": "liturgia", "numerales": [1168, 1171] },
+  { "termino": "Santoral", "tema": "liturgia", "numerales": [1172, 1173] },
+  { "termino": "Adviento", "tema": "liturgia", "numerales": [524] },
+  { "termino": "Cuaresma", "tema": "liturgia", "numerales": [540, 1438] },
+  {
+    "termino": "Pascua",
+    "formas": ["Domingo de Resurrección"],
+    "tema": "liturgia",
+    "numerales": [1169]
+  },
+  { "termino": "Triduo pascual", "tema": "liturgia", "numerales": [1168] },
+  {
+    "termino": "Domingo",
+    "formas": ["día del Señor"],
+    "tema": "liturgia",
+    "numerales": [1166, 2174]
+  },
+  { "termino": "Pentecostés", "tema": "liturgia", "numerales": [731] },
+  { "termino": "Anámnesis", "tema": "liturgia", "numerales": [1103] },
+  { "termino": "Memorial", "tema": "liturgia", "numerales": [1363, 1341] },
+  { "termino": "Epíclesis", "tema": "liturgia", "numerales": [1105] },
+  {
+    "termino": "Anáfora",
+    "formas": ["Plegaria eucarística"],
+    "tema": "liturgia",
+    "numerales": [1352],
+    "desde": "Con la plegaria eucarística"
+  },
+  { "termino": "Prefacio", "tema": "liturgia", "numerales": [1352] },
+  {
+    "termino": "Relato de la institución",
+    "formas": ["palabras de la consagración"],
+    "tema": "liturgia",
+    "numerales": [1353]
+  },
+  {
+    "termino": "Presentación de las ofrendas",
+    "formas": ["ofertorio"],
+    "tema": "liturgia",
+    "numerales": [1350]
+  },
+  { "termino": "Colecta", "tema": "liturgia", "numerales": [1351] },
+  { "termino": "Liturgia de la Palabra", "tema": "liturgia", "numerales": [1349] },
+  {
+    "termino": "Homilía",
+    "tema": "liturgia",
+    "numerales": [1349, 1154],
+    "desde": "después la homilía"
+  },
+  { "termino": "Altar", "tema": "liturgia", "numerales": [1182, 1383] },
+  {
+    "termino": "Sagrario",
+    "formas": ["tabernáculo"],
+    "tema": "liturgia",
+    "numerales": [1379, 1183]
+  },
+  { "termino": "Sede", "formas": ["cátedra"], "tema": "liturgia", "numerales": [1184] },
+  { "termino": "Ambón", "tema": "liturgia", "numerales": [1184] },
+  { "termino": "Baptisterio", "tema": "liturgia", "numerales": [1185] },
+  {
+    "termino": "Imágenes sagradas",
+    "formas": ["icono", "iconos", "imagen sagrada"],
+    "tema": "liturgia",
+    "numerales": [1159, 1161]
+  },
+  { "termino": "Iconoclastia", "tema": "liturgia", "numerales": [2131] },
+  {
+    "termino": "Veneración de las imágenes",
+    "formas": ["culto a las imágenes"],
+    "tema": "liturgia",
+    "numerales": [2132]
+  },
+  {
+    "termino": "Tradiciones litúrgicas",
+    "formas": ["ritos", "rito latino"],
+    "tema": "liturgia",
+    "numerales": [1203]
+  },
+  {
+    "termino": "Mistagogia",
+    "formas": ["catequesis litúrgica"],
+    "tema": "liturgia",
+    "numerales": [1075]
+  },
+  {
+    "termino": "Signos sacramentales",
+    "formas": ["símbolos litúrgicos"],
+    "tema": "liturgia",
+    "numerales": [1145, 1152]
+  },
+  { "termino": "Asamblea litúrgica", "tema": "liturgia", "numerales": [1144, 1140] },
+  { "termino": "Liturgia celestial", "tema": "liturgia", "numerales": [1137, 1090] },
+  { "termino": "Doxología", "tema": "liturgia", "numerales": [2855, 2639] },
+  {
+    "termino": "Canto sagrado",
+    "formas": ["música sacra"],
+    "tema": "liturgia",
+    "numerales": [1156, 1158]
+  },
+  {
+    "termino": "Templo",
+    "formas": ["casa de oración", "iglesia edificio"],
+    "tema": "liturgia",
+    "numerales": [1180, 1181]
+  },
+  { "termino": "Libertad", "tema": "moral", "numerales": [1731, 1744] },
+  {
+    "termino": "Responsabilidad",
+    "formas": ["imputabilidad"],
+    "tema": "moral",
+    "numerales": [1734, 1735]
+  },
+  {
+    "termino": "Acto humano",
+    "formas": ["actos humanos", "moralidad de los actos"],
+    "tema": "moral",
+    "numerales": [1749, 1750]
+  },
+  { "termino": "Objeto moral", "formas": ["objeto elegido"], "tema": "moral", "numerales": [1751] },
+  { "termino": "Intención", "tema": "moral", "numerales": [1752] },
+  { "termino": "Circunstancias", "tema": "moral", "numerales": [1754] },
+  { "termino": "Pasiones", "formas": ["sentimientos"], "tema": "moral", "numerales": [1763] },
+  {
+    "termino": "Conciencia moral",
+    "formas": ["conciencia"],
+    "tema": "moral",
+    "numerales": [1778, 1777]
+  },
+  {
+    "termino": "Conciencia errónea",
+    "formas": ["juicio erróneo"],
+    "tema": "moral",
+    "numerales": [1790, 1791]
+  },
+  { "termino": "Virtud", "tema": "moral", "numerales": [1803] },
+  { "termino": "Virtudes humanas", "tema": "moral", "numerales": [1804] },
+  {
+    "termino": "Virtudes cardinales",
+    "tema": "moral",
+    "numerales": [1834, 1805],
+    "desde": "Pueden agruparse"
+  },
+  { "termino": "Prudencia", "tema": "moral", "numerales": [1806] },
+  { "termino": "Justicia", "tema": "moral", "numerales": [1807] },
+  { "termino": "Fortaleza", "tema": "moral", "numerales": [1808] },
+  { "termino": "Templanza", "tema": "moral", "numerales": [1809] },
+  { "termino": "Virtudes teologales", "tema": "moral", "numerales": [1812, 1813] },
+  { "termino": "Esperanza", "tema": "moral", "numerales": [1817] },
+  { "termino": "Caridad", "formas": ["amor"], "tema": "moral", "numerales": [1822] },
+  { "termino": "Pecado", "tema": "moral", "numerales": [1849, 1850] },
+  { "termino": "Pecado mortal", "tema": "moral", "numerales": [1855, 1857] },
+  { "termino": "Pecado venial", "tema": "moral", "numerales": [1855, 1862] },
+  { "termino": "Materia grave", "tema": "moral", "numerales": [1858] },
+  {
+    "termino": "Pecados capitales",
+    "formas": ["vicios capitales"],
+    "tema": "moral",
+    "numerales": [1866],
+    "desde": "Son llamados capitales"
+  },
+  { "termino": "Vicio", "tema": "moral", "numerales": [1865, 1866] },
+  { "termino": "Pecados que claman al cielo", "tema": "moral", "numerales": [1867] },
+  { "termino": "Blasfemia contra el Espíritu Santo", "tema": "moral", "numerales": [1864] },
+  {
+    "termino": "Estructuras de pecado",
+    "formas": ["pecado social"],
+    "tema": "moral",
+    "numerales": [1869]
+  },
+  { "termino": "Bienaventuranzas", "tema": "moral", "numerales": [1717, 1716] },
+  {
+    "termino": "Bienaventuranza",
+    "formas": ["felicidad"],
+    "tema": "moral",
+    "numerales": [1718, 1721]
+  },
+  { "termino": "Ley moral", "tema": "moral", "numerales": [1950] },
+  {
+    "termino": "Ley natural",
+    "formas": ["ley moral natural"],
+    "tema": "moral",
+    "numerales": [1954, 1955]
+  },
+  { "termino": "Ley", "tema": "moral", "numerales": [1951] },
+  { "termino": "Sociedad", "tema": "moral", "numerales": [1880] },
+  { "termino": "Bien común", "tema": "moral", "numerales": [1906] },
+  { "termino": "Autoridad", "tema": "moral", "numerales": [1897] },
+  {
+    "termino": "Subsidiaridad",
+    "formas": ["principio de subsidiariedad", "subsidiariedad"],
+    "tema": "moral",
+    "numerales": [1883],
+    "desde": "Según éste"
+  },
+  { "termino": "Solidaridad", "tema": "moral", "numerales": [1939, 1948] },
+  {
+    "termino": "Justicia social",
+    "tema": "moral",
+    "numerales": [1928],
+    "desde": "La sociedad asegura la justicia social"
+  },
+  { "termino": "Participación", "tema": "moral", "numerales": [1913] },
+  {
+    "termino": "Derechos humanos",
+    "formas": ["derechos de la persona"],
+    "tema": "moral",
+    "numerales": [1930]
+  },
+  {
+    "termino": "Dignidad humana",
+    "formas": ["dignidad de la persona"],
+    "tema": "moral",
+    "numerales": [1700]
+  },
+  { "termino": "Discriminación", "formas": ["racismo"], "tema": "moral", "numerales": [1935] },
+  { "termino": "Ascesis", "formas": ["mortificación"], "tema": "moral", "numerales": [2015] },
+  { "termino": "Perfección cristiana", "tema": "moral", "numerales": [2013, 2015] },
+  { "termino": "Virtud de la religión", "tema": "moral", "numerales": [2095, 1807] },
+  { "termino": "Adoración", "tema": "moral", "numerales": [2096] },
+  { "termino": "Sacrificio", "tema": "moral", "numerales": [2099] },
+  { "termino": "Voto", "tema": "moral", "numerales": [2102] },
+  { "termino": "Superstición", "tema": "moral", "numerales": [2111] },
+  { "termino": "Idolatría", "tema": "moral", "numerales": [2113], "desde": "Hay idolatría" },
+  {
+    "termino": "Adivinación",
+    "formas": ["horóscopo", "astrología", "espiritismo"],
+    "tema": "moral",
+    "numerales": [2116]
+  },
+  { "termino": "Magia", "formas": ["hechicería"], "tema": "moral", "numerales": [2117] },
+  { "termino": "Irreligión", "tema": "moral", "numerales": [2118] },
+  { "termino": "Tentar a Dios", "tema": "moral", "numerales": [2119] },
+  { "termino": "Sacrilegio", "tema": "moral", "numerales": [2120] },
+  { "termino": "Simonía", "tema": "moral", "numerales": [2121] },
+  {
+    "termino": "Duda de fe",
+    "formas": ["dudas de fe", "duda voluntaria", "dudar de la fe"],
+    "tema": "moral",
+    "numerales": [2088],
+    "desde": "La duda voluntaria"
+  },
+  { "termino": "Desesperación", "tema": "moral", "numerales": [2091] },
+  { "termino": "Presunción", "tema": "moral", "numerales": [2092] },
+  { "termino": "Indiferencia", "tema": "moral", "numerales": [2094] },
+  { "termino": "Tibieza", "tema": "moral", "numerales": [2094] },
+  {
+    "termino": "Acedia",
+    "formas": ["pereza espiritual"],
+    "tema": "moral",
+    "numerales": [2094, 2733]
+  },
+  { "termino": "Odio a Dios", "tema": "moral", "numerales": [2094] },
+  { "termino": "Libertad religiosa", "tema": "moral", "numerales": [2106, 2108] },
+  { "termino": "Blasfemia", "tema": "moral", "numerales": [2148], "desde": "Consiste en proferir" },
+  { "termino": "Juramento", "tema": "moral", "numerales": [2150] },
+  { "termino": "Perjurio", "tema": "moral", "numerales": [2152], "desde": "Es perjuro quien" },
+  {
+    "termino": "Nombre de bautismo",
+    "formas": ["nombre cristiano"],
+    "tema": "moral",
+    "numerales": [2156]
+  },
+  { "termino": "Señal de la cruz", "tema": "moral", "numerales": [2157] },
+  {
+    "termino": "Precepto dominical",
+    "formas": ["misa dominical"],
+    "tema": "moral",
+    "numerales": [2180, 2181]
+  },
+  { "termino": "Descanso dominical", "tema": "moral", "numerales": [2185] },
+  { "termino": "Familia", "tema": "moral", "numerales": [2202, 2207] },
+  { "termino": "Familia cristiana", "tema": "moral", "numerales": [2205] },
+  { "termino": "Piedad filial", "tema": "moral", "numerales": [2215] },
+  {
+    "termino": "Homicidio",
+    "tema": "moral",
+    "numerales": [2268],
+    "desde": "El quinto mandamiento condena"
+  },
+  { "termino": "Legítima defensa", "tema": "moral", "numerales": [2263, 2265] },
+  { "termino": "Pena de muerte", "tema": "moral", "numerales": [2267] },
+  {
+    "termino": "Aborto",
+    "formas": ["aborto provocado"],
+    "tema": "moral",
+    "numerales": [2270, 2271]
+  },
+  { "termino": "Eutanasia", "tema": "moral", "numerales": [2277] },
+  { "termino": "Encarnizamiento terapéutico", "tema": "moral", "numerales": [2278] },
+  { "termino": "Cuidados paliativos", "tema": "moral", "numerales": [2279] },
+  { "termino": "Suicidio", "tema": "moral", "numerales": [2281] },
+  { "termino": "Escándalo", "tema": "moral", "numerales": [2284] },
+  { "termino": "Cremación", "formas": ["incineración"], "tema": "moral", "numerales": [2301] },
+  {
+    "termino": "Trasplante de órganos",
+    "formas": ["donación de órganos"],
+    "tema": "moral",
+    "numerales": [2296]
+  },
+  { "termino": "Ira", "tema": "moral", "numerales": [2302] },
+  { "termino": "Odio", "formas": ["odio al prójimo"], "tema": "moral", "numerales": [2303] },
+  { "termino": "Paz", "tema": "moral", "numerales": [2304] },
+  { "termino": "Guerra justa", "formas": ["guerra"], "tema": "moral", "numerales": [2309] },
+  { "termino": "Castidad", "tema": "moral", "numerales": [2337] },
+  { "termino": "Dominio de sí", "tema": "moral", "numerales": [2339] },
+  { "termino": "Lujuria", "tema": "moral", "numerales": [2351] },
+  { "termino": "Masturbación", "tema": "moral", "numerales": [2352], "desde": "Por masturbación" },
+  { "termino": "Fornicación", "tema": "moral", "numerales": [2353] },
+  { "termino": "Pornografía", "tema": "moral", "numerales": [2354] },
+  { "termino": "Prostitución", "tema": "moral", "numerales": [2355] },
+  { "termino": "Violación", "tema": "moral", "numerales": [2356] },
+  { "termino": "Homosexualidad", "tema": "moral", "numerales": [2357, 2358] },
+  {
+    "termino": "Paternidad responsable",
+    "formas": ["regulación de la procreación"],
+    "tema": "moral",
+    "numerales": [2368],
+    "desde": "Por razones justificadas"
+  },
+  {
+    "termino": "Continencia periódica",
+    "formas": ["métodos naturales"],
+    "tema": "moral",
+    "numerales": [2370]
+  },
+  {
+    "termino": "Anticoncepción",
+    "formas": ["anticonceptivos"],
+    "tema": "moral",
+    "numerales": [2370]
+  },
+  {
+    "termino": "Fecundación artificial",
+    "formas": ["inseminación artificial"],
+    "tema": "moral",
+    "numerales": [2376, 2377]
+  },
+  { "termino": "Adulterio", "tema": "moral", "numerales": [2380] },
+  { "termino": "Divorcio", "tema": "moral", "numerales": [2384, 2382] },
+  { "termino": "Poligamia", "tema": "moral", "numerales": [2387] },
+  { "termino": "Incesto", "tema": "moral", "numerales": [2388] },
+  {
+    "termino": "Unión libre",
+    "formas": ["unión de hecho", "concubinato"],
+    "tema": "moral",
+    "numerales": [2390]
+  },
+  { "termino": "Pudor", "tema": "moral", "numerales": [2521] },
+  { "termino": "Pureza de corazón", "tema": "moral", "numerales": [2518] },
+  { "termino": "Concupiscencia", "tema": "moral", "numerales": [2515, 1264] },
+  { "termino": "Robo", "formas": ["hurto"], "tema": "moral", "numerales": [2408] },
+  { "termino": "Restitución", "tema": "moral", "numerales": [2412] },
+  { "termino": "Destino universal de los bienes", "tema": "moral", "numerales": [2402, 2403] },
+  { "termino": "Propiedad privada", "tema": "moral", "numerales": [2403] },
+  {
+    "termino": "Justicia conmutativa",
+    "tema": "moral",
+    "numerales": [2411],
+    "desde": "Los contratos están sometidos"
+  },
+  { "termino": "Justicia distributiva", "tema": "moral", "numerales": [2411] },
+  { "termino": "Justicia legal", "tema": "moral", "numerales": [2411] },
+  {
+    "termino": "Trabajo",
+    "tema": "moral",
+    "numerales": [2427, 2428],
+    "desde": "El trabajo humano procede"
+  },
+  { "termino": "Salario justo", "tema": "moral", "numerales": [2434] },
+  { "termino": "Huelga", "tema": "moral", "numerales": [2435] },
+  { "termino": "Obras de misericordia", "tema": "moral", "numerales": [2447] },
+  { "termino": "Limosna", "tema": "moral", "numerales": [2447, 2462] },
+  {
+    "termino": "Amor a los pobres",
+    "formas": ["opción preferencial por los pobres"],
+    "tema": "moral",
+    "numerales": [2448]
+  },
+  {
+    "termino": "Integridad de la creación",
+    "formas": ["cuidado de la creación"],
+    "tema": "moral",
+    "numerales": [2415]
+  },
+  {
+    "termino": "Veracidad",
+    "formas": ["sinceridad", "decir la verdad"],
+    "tema": "moral",
+    "numerales": [2468]
+  },
+  { "termino": "Testimonio", "tema": "moral", "numerales": [2472] },
+  { "termino": "Falso testimonio", "tema": "moral", "numerales": [2476] },
+  { "termino": "Juicio temerario", "tema": "moral", "numerales": [2477] },
+  { "termino": "Maledicencia", "formas": ["difamación"], "tema": "moral", "numerales": [2477] },
+  { "termino": "Calumnia", "tema": "moral", "numerales": [2477] },
+  { "termino": "Adulación", "formas": ["halago"], "tema": "moral", "numerales": [2480] },
+  { "termino": "Vanagloria", "formas": ["jactancia"], "tema": "moral", "numerales": [2481] },
+  { "termino": "Mentira", "tema": "moral", "numerales": [2482] },
+  { "termino": "Reparación", "tema": "moral", "numerales": [2487] },
+  { "termino": "Secreto profesional", "tema": "moral", "numerales": [2491] },
+  { "termino": "Codicia", "formas": ["avaricia"], "tema": "moral", "numerales": [2536] },
+  { "termino": "Envidia", "tema": "moral", "numerales": [2539] },
+  { "termino": "Soberbia", "formas": ["orgullo"], "tema": "moral", "numerales": [1866, 2540] },
+  { "termino": "Gula", "tema": "moral", "numerales": [1866] },
+  { "termino": "Pereza", "tema": "moral", "numerales": [1866] },
+  {
+    "termino": "Pobreza de espíritu",
+    "formas": ["pobreza de corazón"],
+    "tema": "moral",
+    "numerales": [2546, 2544]
+  },
+  { "termino": "Ayuno", "formas": ["abstinencia"], "tema": "moral", "numerales": [2043, 1434] },
+  { "termino": "Prójimo", "tema": "moral", "numerales": [2196, 1931] },
+  { "termino": "Corrección fraterna", "tema": "moral", "numerales": [1829] },
+  {
+    "termino": "Perdón",
+    "formas": ["perdón de las ofensas"],
+    "tema": "moral",
+    "numerales": [2840, 2843]
+  },
+  { "termino": "Amistad", "tema": "moral", "numerales": [2347] },
+  {
+    "termino": "Oración",
+    "formas": ["orar", "rezar"],
+    "tema": "oracion",
+    "numerales": [2559, 2565]
+  },
+  {
+    "termino": "Oración de petición",
+    "formas": ["petición"],
+    "tema": "oracion",
+    "numerales": [2629]
+  },
+  {
+    "termino": "Oración de intercesión",
+    "formas": ["intercesión"],
+    "tema": "oracion",
+    "numerales": [2634]
+  },
+  { "termino": "Oración de acción de gracias", "tema": "oracion", "numerales": [2637] },
+  {
+    "termino": "Oración de alabanza",
+    "formas": ["alabanza"],
+    "tema": "oracion",
+    "numerales": [2639]
+  },
+  { "termino": "Oración de bendición", "tema": "oracion", "numerales": [2626] },
+  { "termino": "Oración vocal", "tema": "oracion", "numerales": [2722, 2700] },
+  { "termino": "Meditación", "tema": "oracion", "numerales": [2723, 2705] },
+  {
+    "termino": "Contemplación",
+    "formas": ["oración contemplativa"],
+    "tema": "oracion",
+    "numerales": [2724, 2709],
+    "desde": "Es una mirada de fe, fijada en Jesús"
+  },
+  {
+    "termino": "Padrenuestro",
+    "formas": ["Padre Nuestro", "oración del Señor", "oración dominical"],
+    "tema": "oracion",
+    "numerales": [2774, 2759]
+  },
+  { "termino": "Abbá", "tema": "oracion", "numerales": [742, 2605] },
+  { "termino": "Ave María", "formas": ["avemaría"], "tema": "oracion", "numerales": [2676] },
+  { "termino": "Magníficat", "tema": "oracion", "numerales": [2619] },
+  {
+    "termino": "Rosario",
+    "formas": ["santo Rosario"],
+    "tema": "oracion",
+    "numerales": [971, 2678],
+    "desde": "encuentra su expresión"
+  },
+  {
+    "termino": "Vía crucis",
+    "formas": ["viacrucis"],
+    "tema": "oracion",
+    "numerales": [2669, 1674]
+  },
+  {
+    "termino": "Sagrado Corazón de Jesús",
+    "formas": ["Corazón de Jesús", "Sagrado Corazón"],
+    "tema": "oracion",
+    "numerales": [478]
+  },
+  {
+    "termino": "Oración a Jesús",
+    "formas": ["jaculatoria", "invocación del nombre de Jesús"],
+    "tema": "oracion",
+    "numerales": [2667, 2668]
+  },
+  {
+    "termino": "Oración sacerdotal de Jesús",
+    "tema": "oracion",
+    "numerales": [2747, 2746],
+    "desde": "Es la oración de nuestro Sumo Sacerdote"
+  },
+  { "termino": "Distracción", "tema": "oracion", "numerales": [2729] },
+  { "termino": "Sequedad", "tema": "oracion", "numerales": [2731] },
+  { "termino": "Confianza filial", "tema": "oracion", "numerales": [2734, 2738] },
+  {
+    "termino": "Combate de la oración",
+    "formas": ["combate espiritual"],
+    "tema": "oracion",
+    "numerales": [2725]
+  },
+  { "termino": "Perseverancia en la oración", "tema": "oracion", "numerales": [2742] },
+  { "termino": "Tentación", "tema": "oracion", "numerales": [2847, 2846] },
+  { "termino": "Maligno", "tema": "oracion", "numerales": [2851] },
+  { "termino": "Corazón", "tema": "oracion", "numerales": [2563] },
+  { "termino": "Humildad", "tema": "oracion", "numerales": [2559] },
+  { "termino": "Mística", "formas": ["unión mística"], "tema": "oracion", "numerales": [2014] },
+  {
+    "termino": "Espiritualidad",
+    "formas": ["espiritualidades"],
+    "tema": "oracion",
+    "numerales": [2684]
+  },
+  { "termino": "Dirección espiritual", "tema": "oracion", "numerales": [2690] },
+  { "termino": "Santuario", "tema": "oracion", "numerales": [2691] },
+  { "termino": "Peregrinación", "tema": "oracion", "numerales": [2691] },
+  { "termino": "Vigilancia", "tema": "oracion", "numerales": [2849, 2612] },
+  {
+    "termino": "Lectio divina",
+    "formas": ["lectura orante"],
+    "tema": "oracion",
+    "numerales": [2708, 1177]
+  },
+  {
+    "termino": "Hijos de Dios",
+    "formas": ["filiación divina", "filiación adoptiva", "hijos adoptivos"],
+    "tema": "fe",
+    "numerales": [1997]
+  },
+  { "termino": "Gloria de Dios", "tema": "fe", "numerales": [294, 293] },
+  { "termino": "Nombre de Dios", "tema": "fe", "numerales": [203, 2143] },
+  { "termino": "Causas segundas", "tema": "fe", "numerales": [308, 306] },
+  { "termino": "Fe y razón", "formas": ["fe y ciencia"], "tema": "fe", "numerales": [159] },
+  { "termino": "Motivos de credibilidad", "tema": "fe", "numerales": [156] },
+  {
+    "termino": "Vías de acceso a Dios",
+    "formas": ["pruebas de la existencia de Dios", "existencia de Dios"],
+    "tema": "fe",
+    "numerales": [31]
+  },
+  { "termino": "Escatología", "formas": ["escatológico"], "tema": "fe", "numerales": [2771] },
+  { "termino": "Últimos tiempos", "tema": "fe", "numerales": [732, 670] },
+  {
+    "termino": "Sheol",
+    "formas": ["hades", "morada de los muertos", "seno de Abraham"],
+    "tema": "fe",
+    "numerales": [633]
+  },
+  { "termino": "Gehenna", "formas": ["gehena"], "tema": "fe", "numerales": [1034] },
+  {
+    "termino": "Triple oficio de Cristo",
+    "formas": ["sacerdote, profeta y rey"],
+    "tema": "fe",
+    "numerales": [436, 783]
+  },
+  { "termino": "Misterios de la vida de Cristo", "tema": "fe", "numerales": [515, 514] },
+  { "termino": "Vida oculta de Jesús", "tema": "fe", "numerales": [531, 533] },
+  { "termino": "Nazaret", "tema": "fe", "numerales": [533] },
+  { "termino": "San José", "formas": ["José"], "tema": "fe", "numerales": [532, 1014] },
+  {
+    "termino": "Santos Inocentes",
+    "formas": ["matanza de los inocentes", "huida a Egipto"],
+    "tema": "fe",
+    "numerales": [530]
+  },
+  {
+    "termino": "Presentación de Jesús en el Templo",
+    "formas": ["Presentación del Señor"],
+    "tema": "fe",
+    "numerales": [529]
+  },
+  {
+    "termino": "Bautismo de Jesús",
+    "formas": ["Bautismo del Señor"],
+    "tema": "fe",
+    "numerales": [536, 535]
+  },
+  { "termino": "Tentaciones de Jesús", "tema": "fe", "numerales": [539, 538] },
+  {
+    "termino": "Entrada en Jerusalén",
+    "formas": ["Domingo de Ramos", "entrada mesiánica"],
+    "tema": "fe",
+    "numerales": [560, 559],
+    "desde": "La entrada de Jesús en Jerusalén"
+  },
+  { "termino": "Fuego", "tema": "fe", "numerales": [696] },
+  { "termino": "Paloma", "tema": "fe", "numerales": [701] },
+  { "termino": "Nube y luz", "tema": "fe", "numerales": [697] },
+  { "termino": "Fariseos", "formas": ["fariseo"], "tema": "biblia", "numerales": [579, 595] },
+  { "termino": "Saduceos", "formas": ["saduceo"], "tema": "biblia", "numerales": [993, 595] },
+  { "termino": "Sanedrín", "tema": "biblia", "numerales": [596, 591] },
+  { "termino": "Bodas de Caná", "formas": ["Caná"], "tema": "biblia", "numerales": [1613] },
+  {
+    "termino": "Mandamiento nuevo",
+    "formas": ["mandamiento del amor"],
+    "tema": "biblia",
+    "numerales": [1970, 1823]
+  },
+  { "termino": "Regla de oro", "tema": "biblia", "numerales": [1970, 1789] },
+  { "termino": "Primer mandamiento", "tema": "biblia", "numerales": [2084, 2134] },
+  { "termino": "Segundo mandamiento", "tema": "biblia", "numerales": [2142] },
+  { "termino": "Tercer mandamiento", "tema": "biblia", "numerales": [2168, 2175] },
+  { "termino": "Cuarto mandamiento", "tema": "biblia", "numerales": [2197, 2198] },
+  { "termino": "Quinto mandamiento", "tema": "biblia", "numerales": [2258, 2318] },
+  { "termino": "Sexto mandamiento", "tema": "biblia", "numerales": [2331, 2336] },
+  { "termino": "Séptimo mandamiento", "tema": "biblia", "numerales": [2401] },
+  { "termino": "Octavo mandamiento", "tema": "biblia", "numerales": [2464] },
+  { "termino": "Noveno mandamiento", "tema": "biblia", "numerales": [2514, 2529] },
+  { "termino": "Décimo mandamiento", "tema": "biblia", "numerales": [2536, 2534] },
+  {
+    "termino": "Cristo, Cabeza de la Iglesia",
+    "formas": ["Cabeza de la Iglesia"],
+    "tema": "iglesia",
+    "numerales": [792]
+  },
+  {
+    "termino": "Conferencia episcopal",
+    "formas": ["conferencias episcopales"],
+    "tema": "iglesia",
+    "numerales": [887]
+  },
+  {
+    "termino": "Iglesias orientales",
+    "formas": ["Iglesias de Oriente"],
+    "tema": "iglesia",
+    "numerales": [1290]
+  },
+  {
+    "termino": "Iglesias ortodoxas",
+    "formas": ["ortodoxo", "ortodoxos"],
+    "tema": "iglesia",
+    "numerales": [838]
+  },
+  {
+    "termino": "No cristianos",
+    "formas": ["religiones no cristianas"],
+    "tema": "iglesia",
+    "numerales": [839, 843]
+  },
+  {
+    "termino": "Contemplativos",
+    "formas": ["comunidad monástica", "vida monástica"],
+    "tema": "iglesia",
+    "numerales": [925, 1691]
+  },
+  {
+    "termino": "Consagración religiosa",
+    "formas": ["profesión religiosa"],
+    "tema": "iglesia",
+    "numerales": [916]
+  },
+  { "termino": "Sacramentos de curación", "tema": "sacramentos", "numerales": [1421] },
+  {
+    "termino": "Sacramentos al servicio de la comunidad",
+    "tema": "sacramentos",
+    "numerales": [1534]
+  },
+  {
+    "termino": "Agua bautismal",
+    "formas": ["agua bendita"],
+    "tema": "sacramentos",
+    "numerales": [1238]
+  },
+  {
+    "termino": "Vestidura blanca",
+    "formas": ["vestido blanco"],
+    "tema": "sacramentos",
+    "numerales": [1243]
+  },
+  {
+    "termino": "Beso de paz",
+    "formas": ["gesto de la paz"],
+    "tema": "sacramentos",
+    "numerales": [1301]
+  },
+  { "termino": "Ayuno eucarístico", "tema": "sacramentos", "numerales": [1387] },
+  {
+    "termino": "Comunión bajo las dos especies",
+    "formas": ["dos especies"],
+    "tema": "sacramentos",
+    "numerales": [1390]
+  },
+  {
+    "termino": "Especies eucarísticas",
+    "formas": ["pan y vino"],
+    "tema": "sacramentos",
+    "numerales": [1377, 1333]
+  },
+  { "termino": "Fuente y culmen", "tema": "sacramentos", "numerales": [1324] },
+  {
+    "termino": "Confesor",
+    "formas": ["ministro de la Penitencia"],
+    "tema": "sacramentos",
+    "numerales": [1465, 1466]
+  },
+  { "termino": "Reconciliación con la Iglesia", "tema": "sacramentos", "numerales": [1443, 1445] },
+  {
+    "termino": "In persona Christi",
+    "formas": ["en persona de Cristo"],
+    "tema": "sacramentos",
+    "numerales": [1548]
+  },
+  { "termino": "Presbiterio", "tema": "sacramentos", "numerales": [1567] },
+  {
+    "termino": "Virginidad por el Reino",
+    "formas": ["virginidad consagrada"],
+    "tema": "sacramentos",
+    "numerales": [1619, 1618]
+  },
+  {
+    "termino": "Fiestas de precepto",
+    "formas": ["fiesta de guardar", "días de precepto"],
+    "tema": "liturgia",
+    "numerales": [2177]
+  },
+  { "termino": "Rito", "tema": "liturgia", "numerales": [1203, 1125] },
+  {
+    "termino": "Ignorancia invencible",
+    "formas": ["ignorancia"],
+    "tema": "moral",
+    "numerales": [1793, 1791]
+  },
+  { "termino": "Vida moral", "tema": "moral", "numerales": [2031] },
+  {
+    "termino": "Misericordia",
+    "formas": ["misericordia divina"],
+    "tema": "moral",
+    "numerales": [1846, 1847]
+  },
+  { "termino": "Temor de Dios", "tema": "moral", "numerales": [1831, 2217] },
+  {
+    "termino": "Fidelidad conyugal",
+    "formas": ["fidelidad"],
+    "tema": "moral",
+    "numerales": [2365, 2364]
+  },
+  { "termino": "Amor conyugal", "tema": "moral", "numerales": [2361, 1643] },
+  { "termino": "Fecundidad", "tema": "moral", "numerales": [2366] },
+  { "termino": "Noviazgo", "formas": ["novios"], "tema": "moral", "numerales": [2350] },
+  { "termino": "Objeción de conciencia", "tema": "moral", "numerales": [2311, 2242] },
+  { "termino": "Terrorismo", "tema": "moral", "numerales": [2297] },
+  { "termino": "Tortura", "tema": "moral", "numerales": [2297] },
+  {
+    "termino": "Droga",
+    "formas": ["drogas", "estupefacientes"],
+    "tema": "moral",
+    "numerales": [2291],
+    "desde": "El uso de la droga"
+  },
+  { "termino": "Fraude", "tema": "moral", "numerales": [2409], "desde": "Toda forma de tomar" },
+  { "termino": "Juegos de azar", "formas": ["apuestas"], "tema": "moral", "numerales": [2413] },
+  { "termino": "Esclavitud", "tema": "moral", "numerales": [2414] },
+  { "termino": "Vida humana", "tema": "moral", "numerales": [2258] },
+  { "termino": "Diagnóstico prenatal", "tema": "moral", "numerales": [2274] },
+  { "termino": "Obediencia", "tema": "moral", "numerales": [2216, 1900] },
+  {
+    "termino": "Política",
+    "formas": ["comunidad política", "deberes de los ciudadanos"],
+    "tema": "moral",
+    "numerales": [2239]
+  },
+  { "termino": "Medios de comunicación", "tema": "moral", "numerales": [2494] },
+  { "termino": "Arte sacro", "tema": "moral", "numerales": [2502] },
+  { "termino": "Santificado sea tu nombre", "tema": "oracion", "numerales": [2807] },
+  {
+    "termino": "Venga a nosotros tu Reino",
+    "formas": ["venga tu Reino"],
+    "tema": "oracion",
+    "numerales": [2818]
+  },
+  { "termino": "Hágase tu voluntad", "tema": "oracion", "numerales": [2822, 2860] },
+  {
+    "termino": "Pan de cada día",
+    "formas": ["danos hoy nuestro pan"],
+    "tema": "oracion",
+    "numerales": [2837, 2830]
+  },
+  { "termino": "Líbranos del mal", "tema": "oracion", "numerales": [2854] },
+  {
+    "termino": "Oración en la familia",
+    "formas": ["oración en familia"],
+    "tema": "oracion",
+    "numerales": [2685]
+  },
+  {
+    "termino": "Oración continua",
+    "formas": ["orar sin cesar"],
+    "tema": "oracion",
+    "numerales": [2743]
+  },
+  { "termino": "Presencia de Dios", "tema": "oracion", "numerales": [2565] },
+  { "termino": "Tradición de oración", "tema": "oracion", "numerales": [2650] },
+  {
+    "termino": "Alba",
+    "tema": "liturgia",
+    "definicion": "Vestidura blanca y larga, hasta los pies, que llevan los ministros en la liturgia. Recuerda la túnica del Bautismo."
+  },
+  {
+    "termino": "Amito",
+    "tema": "liturgia",
+    "definicion": "Lienzo rectangular que el ministro se pone sobre los hombros y alrededor del cuello, debajo del alba."
+  },
+  {
+    "termino": "Cíngulo",
+    "tema": "liturgia",
+    "definicion": "Cordón con que el ministro se ciñe el alba a la cintura."
+  },
+  {
+    "termino": "Estola",
+    "tema": "liturgia",
+    "definicion": "Banda larga de tela, signo del ministerio ordenado. El sacerdote la lleva alrededor del cuello, y el diácono, cruzada desde el hombro izquierdo."
+  },
+  {
+    "termino": "Casulla",
+    "tema": "liturgia",
+    "definicion": "Vestidura exterior que lleva el sacerdote para celebrar la misa, sobre el alba y la estola, del color del día."
+  },
+  {
+    "termino": "Dalmática",
+    "tema": "liturgia",
+    "definicion": "Vestidura exterior con mangas, propia del diácono en las celebraciones."
+  },
+  {
+    "termino": "Capa pluvial",
+    "formas": ["pluvial"],
+    "tema": "liturgia",
+    "definicion": "Capa larga, abierta por delante, que se usa en procesiones, bendiciones y otras celebraciones fuera de la misa."
+  },
+  {
+    "termino": "Humeral",
+    "formas": ["paño de hombros", "velo humeral"],
+    "tema": "liturgia",
+    "definicion": "Paño largo que el ministro se pone sobre los hombros para llevar el Santísimo o dar la bendición con él."
+  },
+  {
+    "termino": "Sobrepelliz",
+    "formas": ["roquete"],
+    "tema": "liturgia",
+    "definicion": "Vestidura blanca y corta, de mangas amplias, que se lleva sobre la sotana en algunas celebraciones."
+  },
+  {
+    "termino": "Sotana",
+    "tema": "liturgia",
+    "definicion": "Traje talar que usan los clérigos: por costumbre, negro los sacerdotes, morado los obispos, rojo los cardenales y blanco el papa."
+  },
+  {
+    "termino": "Clériman",
+    "formas": ["alzacuello", "clergyman"],
+    "tema": "liturgia",
+    "definicion": "Camisa con cuello blanco que distingue a los clérigos en la vida diaria."
+  },
+  {
+    "termino": "Mitra",
+    "tema": "liturgia",
+    "definicion": "Tocado alto, de dos puntas, que llevan el papa, los obispos y algunos abades en la liturgia."
+  },
+  {
+    "termino": "Báculo",
+    "tema": "liturgia",
+    "definicion": "Bastón en forma de cayado que lleva el obispo como signo de su oficio de pastor."
+  },
+  {
+    "termino": "Solideo",
+    "tema": "liturgia",
+    "definicion": "Casquete redondo que cubre la coronilla. Su color indica el cargo: blanco el papa, rojo los cardenales y morado los obispos."
+  },
+  {
+    "termino": "Palio",
+    "tema": "liturgia",
+    "definicion": "Banda de lana blanca con cruces que el papa y los arzobispos metropolitanos llevan sobre los hombros. También se llama así el dosel con que se cubre al Santísimo en las procesiones."
+  },
+  {
+    "termino": "Pectoral",
+    "formas": ["cruz pectoral"],
+    "tema": "liturgia",
+    "definicion": "Cruz que llevan sobre el pecho los obispos y los abades."
+  },
+  {
+    "termino": "Anillo episcopal",
+    "formas": ["anillo pastoral"],
+    "tema": "liturgia",
+    "definicion": "Anillo que recibe el obispo en su ordenación, signo de fidelidad a la Iglesia."
+  },
+  {
+    "termino": "Ornamentos",
+    "formas": ["vestiduras litúrgicas"],
+    "tema": "liturgia",
+    "definicion": "Vestiduras propias de los ministros para celebrar. Señalan su servicio y dan realce a la celebración."
+  },
+  {
+    "termino": "Colores litúrgicos",
+    "tema": "liturgia",
+    "definicion": "Colores de los ornamentos según el tiempo o la fiesta: blanco, rojo, verde y morado, y en ciertos días rosado. El negro puede usarse en las misas de difuntos."
+  },
+  {
+    "termino": "Cáliz",
+    "tema": "liturgia",
+    "definicion": "Copa en que se consagra el vino durante la misa."
+  },
+  {
+    "termino": "Patena",
+    "tema": "liturgia",
+    "definicion": "Plato en que se pone el pan que se va a consagrar en la misa."
+  },
+  {
+    "termino": "Copón",
+    "formas": ["píxide", "ciborio"],
+    "tema": "liturgia",
+    "definicion": "Vaso con tapa en que se guardan las hostias consagradas en el sagrario."
+  },
+  {
+    "termino": "Custodia",
+    "formas": ["ostensorio"],
+    "tema": "liturgia",
+    "definicion": "Pieza de metal, a menudo en forma de sol, en que se muestra la hostia consagrada para adorarla."
+  },
+  {
+    "termino": "Hostia",
+    "tema": "liturgia",
+    "definicion": "Pan sin levadura, de trigo, que se consagra en la misa. También se llama así al pan ya consagrado."
+  },
+  {
+    "termino": "Vinajeras",
+    "tema": "liturgia",
+    "definicion": "Jarritas con el vino y el agua que se usan en la misa."
+  },
+  {
+    "termino": "Corporal",
+    "tema": "liturgia",
+    "definicion": "Lienzo cuadrado que se extiende sobre el altar para poner encima el cáliz, la patena y el copón."
+  },
+  {
+    "termino": "Purificador",
+    "tema": "liturgia",
+    "definicion": "Paño con que el sacerdote seca el cáliz después de la comunión."
+  },
+  {
+    "termino": "Palia",
+    "tema": "liturgia",
+    "definicion": "Pieza cuadrada y rígida, forrada de tela, con que se puede cubrir el cáliz."
+  },
+  {
+    "termino": "Manutergio",
+    "tema": "liturgia",
+    "definicion": "Toalla pequeña con que el sacerdote se seca las manos después de lavárselas en la misa."
+  },
+  {
+    "termino": "Mantel del altar",
+    "tema": "liturgia",
+    "definicion": "Paño blanco que cubre el altar para la celebración."
+  },
+  {
+    "termino": "Conopeo",
+    "tema": "liturgia",
+    "definicion": "Velo que cubre el sagrario para indicar que allí está el Santísimo."
+  },
+  {
+    "termino": "Lámpara del Santísimo",
+    "formas": ["lámpara del sagrario"],
+    "tema": "liturgia",
+    "definicion": "Luz que arde siempre junto al sagrario como señal de la presencia de Cristo en la Eucaristía."
+  },
+  {
+    "termino": "Credencia",
+    "tema": "liturgia",
+    "definicion": "Mesita junto al altar donde se dejan los objetos que se usarán en la misa."
+  },
+  {
+    "termino": "Acetre",
+    "tema": "liturgia",
+    "definicion": "Recipiente para llevar el agua bendita con que se asperja."
+  },
+  {
+    "termino": "Hisopo",
+    "tema": "liturgia",
+    "definicion": "Instrumento con que se rocía el agua bendita."
+  },
+  {
+    "termino": "Aspersión",
+    "tema": "liturgia",
+    "definicion": "Gesto de rociar agua bendita sobre personas, lugares u objetos, en recuerdo del Bautismo."
+  },
+  {
+    "termino": "Incensario",
+    "formas": ["turíbulo"],
+    "tema": "liturgia",
+    "definicion": "Recipiente con cadenas en que se quema el incienso durante la liturgia."
+  },
+  {
+    "termino": "Naveta",
+    "tema": "liturgia",
+    "definicion": "Recipiente pequeño en que se lleva el incienso."
+  },
+  {
+    "termino": "Incienso",
+    "tema": "liturgia",
+    "definicion": "Resina aromática que se quema en la liturgia como signo de honor y de la oración que sube a Dios."
+  },
+  {
+    "termino": "Cirio pascual",
+    "tema": "liturgia",
+    "definicion": "Vela grande que se enciende en la Vigilia pascual. Representa a Cristo resucitado, luz del mundo."
+  },
+  {
+    "termino": "Ciriales",
+    "formas": ["cirial"],
+    "tema": "liturgia",
+    "definicion": "Candeleros altos que los acólitos llevan en las procesiones."
+  },
+  {
+    "termino": "Cruz procesional",
+    "tema": "liturgia",
+    "definicion": "Cruz con asta que abre la procesión de entrada y otras procesiones."
+  },
+  {
+    "termino": "Crucifijo",
+    "tema": "liturgia",
+    "definicion": "Cruz con la imagen de Jesús crucificado."
+  },
+  {
+    "termino": "Campanilla",
+    "tema": "liturgia",
+    "definicion": "Campana pequeña que puede tocarse durante la consagración para llamar la atención de los fieles."
+  },
+  {
+    "termino": "Reclinatorio",
+    "tema": "liturgia",
+    "definicion": "Mueble para arrodillarse a orar."
+  },
+  {
+    "termino": "Pila bautismal",
+    "tema": "liturgia",
+    "definicion": "Recipiente con el agua en que se bautiza."
+  },
+  {
+    "termino": "Pila de agua bendita",
+    "tema": "liturgia",
+    "definicion": "Recipiente a la entrada de la iglesia. Los fieles mojan la mano y se santiguan en recuerdo de su Bautismo."
+  },
+  {
+    "termino": "Relicario",
+    "tema": "liturgia",
+    "definicion": "Caja o estuche en que se guardan y se muestran las reliquias."
+  },
+  {
+    "termino": "Reliquias",
+    "tema": "liturgia",
+    "definicion": "Restos del cuerpo de un santo, u objetos que le pertenecieron, que se conservan con veneración."
+  },
+  {
+    "termino": "Retablo",
+    "tema": "liturgia",
+    "definicion": "Obra de arte con pinturas o esculturas que se levanta detrás del altar."
+  },
+  {
+    "termino": "Baldaquino",
+    "tema": "liturgia",
+    "definicion": "Estructura que cubre el altar a manera de dosel."
+  },
+  {
+    "termino": "Presbiterio de la iglesia",
+    "tema": "liturgia",
+    "definicion": "Parte de la iglesia, casi siempre más alta, donde están el altar, el ambón y la sede."
+  },
+  {
+    "termino": "Nave",
+    "tema": "liturgia",
+    "definicion": "Espacio central de la iglesia donde se reúnen los fieles."
+  },
+  {
+    "termino": "Sacristía",
+    "tema": "liturgia",
+    "definicion": "Sala donde se guardan los ornamentos y los vasos sagrados, y donde se preparan los ministros."
+  },
+  {
+    "termino": "Sacristán",
+    "tema": "liturgia",
+    "definicion": "Persona que cuida la iglesia y prepara lo necesario para las celebraciones."
+  },
+  {
+    "termino": "Atrio",
+    "tema": "liturgia",
+    "definicion": "Espacio a la entrada de una iglesia, a veces con columnas o rodeado por un muro."
+  },
+  {
+    "termino": "Púlpito",
+    "tema": "liturgia",
+    "definicion": "Tribuna elevada desde la que antes se predicaba."
+  },
+  {
+    "termino": "Campanario",
+    "tema": "liturgia",
+    "definicion": "Torre o muro donde están las campanas de la iglesia."
+  },
+  {
+    "termino": "Misal",
+    "formas": ["Misal romano"],
+    "tema": "liturgia",
+    "definicion": "Libro con las oraciones y las indicaciones para celebrar la misa."
+  },
+  {
+    "termino": "Leccionario",
+    "tema": "liturgia",
+    "definicion": "Libro con las lecturas bíblicas de la misa, ordenadas según los días y los tiempos."
+  },
+  {
+    "termino": "Evangeliario",
+    "tema": "liturgia",
+    "definicion": "Libro que contiene solo los evangelios que se proclaman en la misa."
+  },
+  {
+    "termino": "Ritual",
+    "tema": "liturgia",
+    "definicion": "Libro con los textos y las normas para celebrar un sacramento u otro rito."
+  },
+  {
+    "termino": "Pontifical",
+    "tema": "liturgia",
+    "definicion": "Libro con las celebraciones que preside el obispo, como las ordenaciones y la Confirmación."
+  },
+  {
+    "termino": "Breviario",
+    "tema": "liturgia",
+    "definicion": "Nombre tradicional del libro con la Liturgia de las Horas."
+  },
+  {
+    "termino": "Martirologio",
+    "formas": ["Martirologio romano"],
+    "tema": "liturgia",
+    "definicion": "Libro que recoge, día por día, a los santos y beatos que la Iglesia recuerda."
+  },
+  {
+    "termino": "Bendicional",
+    "tema": "liturgia",
+    "definicion": "Libro con las bendiciones para personas, lugares y objetos."
+  },
+  {
+    "termino": "Rúbricas",
+    "tema": "liturgia",
+    "definicion": "Indicaciones, impresas por lo general en rojo, que explican en los libros litúrgicos cómo se realiza cada acción."
+  },
+  {
+    "termino": "Ordinario de la misa",
+    "tema": "liturgia",
+    "definicion": "Partes de la misa que se repiten en todas las celebraciones, a diferencia de las que cambian cada día."
+  },
+  {
+    "termino": "Propio de la misa",
+    "tema": "liturgia",
+    "definicion": "Oraciones, cantos y lecturas de la misa que cambian según el día o la fiesta."
+  },
+  {
+    "termino": "Ritos iniciales",
+    "tema": "liturgia",
+    "definicion": "Primera parte de la misa: entrada, saludo, acto penitencial, Gloria cuando corresponde y oración colecta."
+  },
+  {
+    "termino": "Acto penitencial",
+    "tema": "liturgia",
+    "definicion": "Momento al comienzo de la misa en que se reconocen los pecados y se pide la misericordia de Dios."
+  },
+  {
+    "termino": "Kyrie",
+    "formas": ["Señor, ten piedad"],
+    "tema": "liturgia",
+    "definicion": "Aclamación griega que significa «Señor, ten piedad» y se canta o se dice al comienzo de la misa."
+  },
+  {
+    "termino": "Gloria",
+    "tema": "liturgia",
+    "definicion": "Himno antiguo de alabanza a Dios que se canta o se dice en la misa de los domingos y las fiestas, salvo en Adviento y Cuaresma."
+  },
+  {
+    "termino": "Oración colecta",
+    "tema": "liturgia",
+    "definicion": "Oración con que el sacerdote cierra los ritos iniciales de la misa y reúne las intenciones de todos."
+  },
+  {
+    "termino": "Salmo responsorial",
+    "tema": "liturgia",
+    "definicion": "Salmo que se canta o se lee después de la primera lectura, con una respuesta del pueblo."
+  },
+  {
+    "termino": "Aleluya",
+    "tema": "liturgia",
+    "definicion": "Aclamación hebrea que significa «alaben al Señor». Se canta antes del Evangelio, salvo en Cuaresma."
+  },
+  {
+    "termino": "Secuencia",
+    "tema": "liturgia",
+    "definicion": "Himno que se canta antes del Aleluya en algunas fiestas, como Pascua y Pentecostés."
+  },
+  {
+    "termino": "Oración universal",
+    "formas": ["oración de los fieles", "preces"],
+    "tema": "liturgia",
+    "definicion": "Peticiones por la Iglesia, el mundo, quienes sufren y la comunidad, con que termina la liturgia de la Palabra."
+  },
+  {
+    "termino": "Santo, Santo, Santo",
+    "formas": ["Sanctus"],
+    "tema": "liturgia",
+    "definicion": "Aclamación que sigue al prefacio y une el canto de la asamblea al de los ángeles."
+  },
+  {
+    "termino": "Elevación",
+    "tema": "liturgia",
+    "definicion": "Gesto del sacerdote de levantar la hostia y el cáliz tras la consagración para mostrarlos a los fieles."
+  },
+  {
+    "termino": "Embolismo",
+    "tema": "liturgia",
+    "definicion": "Oración que sigue al padrenuestro en la misa y desarrolla su última petición: «Líbranos de todos los males»."
+  },
+  {
+    "termino": "Rito de la paz",
+    "tema": "liturgia",
+    "definicion": "Momento de la misa en que se pide la paz y los fieles se la desean unos a otros antes de comulgar."
+  },
+  {
+    "termino": "Cordero de Dios",
+    "formas": ["Agnus Dei"],
+    "tema": "liturgia",
+    "definicion": "Súplica que se canta o se dice en la misa mientras se parte el pan consagrado."
+  },
+  {
+    "termino": "Rito de conclusión",
+    "tema": "liturgia",
+    "definicion": "Parte final de la misa: saludo, bendición y envío."
+  },
+  {
+    "termino": "Monición",
+    "tema": "liturgia",
+    "definicion": "Palabras breves que introducen un momento de la celebración."
+  },
+  {
+    "termino": "Aclamación",
+    "tema": "liturgia",
+    "definicion": "Expresión breve con que la asamblea responde o alaba, como «Amén» o «Aleluya»."
+  },
+  {
+    "termino": "Antífona",
+    "tema": "liturgia",
+    "definicion": "Frase breve que se canta o se recita antes y después de un salmo."
+  },
+  {
+    "termino": "Responsorio",
+    "tema": "liturgia",
+    "definicion": "Canto o recitación en que la asamblea responde con un estribillo a lo que dice el lector o el solista."
+  },
+  {
+    "termino": "Laudes",
+    "tema": "liturgia",
+    "definicion": "Oración de la mañana en la Liturgia de las Horas."
+  },
+  {
+    "termino": "Vísperas",
+    "tema": "liturgia",
+    "definicion": "Oración de la tarde en la Liturgia de las Horas."
+  },
+  {
+    "termino": "Completas",
+    "tema": "liturgia",
+    "definicion": "Última oración del día en la Liturgia de las Horas, antes del descanso."
+  },
+  {
+    "termino": "Hora intermedia",
+    "formas": ["hora tercia", "hora sexta", "hora nona"],
+    "tema": "liturgia",
+    "definicion": "Oración de la Liturgia de las Horas a media mañana, al mediodía o a media tarde."
+  },
+  {
+    "termino": "Oficio de lectura",
+    "tema": "liturgia",
+    "definicion": "Parte de la Liturgia de las Horas con salmos y lecturas más extensas, que puede rezarse a cualquier hora."
+  },
+  {
+    "termino": "Tiempo ordinario",
+    "tema": "liturgia",
+    "definicion": "Semanas del año litúrgico que no pertenecen a Adviento, Navidad, Cuaresma ni Pascua. Su color es el verde."
+  },
+  {
+    "termino": "Tiempo pascual",
+    "formas": ["cincuentena pascual"],
+    "tema": "liturgia",
+    "definicion": "Cincuenta días que van del Domingo de Resurrección a Pentecostés."
+  },
+  {
+    "termino": "Tiempo de Navidad",
+    "tema": "liturgia",
+    "definicion": "Días que van desde la víspera de Navidad hasta la fiesta del Bautismo del Señor."
+  },
+  {
+    "termino": "Miércoles de Ceniza",
+    "tema": "liturgia",
+    "definicion": "Día en que comienza la Cuaresma. Se impone la ceniza y se guardan ayuno y abstinencia."
+  },
+  {
+    "termino": "Ceniza",
+    "formas": ["imposición de la ceniza"],
+    "tema": "liturgia",
+    "definicion": "Signo de conversión y de la fragilidad humana, que se impone en la cabeza o la frente al comenzar la Cuaresma."
+  },
+  {
+    "termino": "Semana Santa",
+    "tema": "liturgia",
+    "definicion": "Semana que va del Domingo de Ramos a la Pascua y recuerda la pasión, muerte y resurrección de Jesús."
+  },
+  {
+    "termino": "Jueves Santo",
+    "tema": "liturgia",
+    "definicion": "Día en que se recuerdan la Última Cena, la institución de la Eucaristía y del sacerdocio, y el mandamiento del amor."
+  },
+  {
+    "termino": "Misa crismal",
+    "tema": "liturgia",
+    "definicion": "Misa en que el obispo, con sus sacerdotes, consagra el crisma y bendice los óleos. Se celebra el Jueves Santo o en un día cercano."
+  },
+  {
+    "termino": "Lavatorio de los pies",
+    "tema": "liturgia",
+    "definicion": "Rito de la misa del Jueves Santo que repite el gesto de Jesús con sus discípulos."
+  },
+  {
+    "termino": "Viernes Santo",
+    "tema": "liturgia",
+    "definicion": "Día en que se recuerda la pasión y muerte de Jesús. No se celebra la misa y se guardan ayuno y abstinencia."
+  },
+  {
+    "termino": "Sábado Santo",
+    "tema": "liturgia",
+    "definicion": "Día en que la Iglesia permanece en silencio junto al sepulcro del Señor, hasta la Vigilia pascual."
+  },
+  {
+    "termino": "Vigilia pascual",
+    "tema": "liturgia",
+    "definicion": "Celebración de la noche de Pascua, la principal del año. En ella se bendice el fuego, se proclaman las lecturas y se celebran el Bautismo y la Eucaristía."
+  },
+  {
+    "termino": "Octava",
+    "tema": "liturgia",
+    "definicion": "Ocho días seguidos en que se prolonga una gran fiesta, como la Pascua o la Navidad."
+  },
+  {
+    "termino": "Solemnidad",
+    "tema": "liturgia",
+    "definicion": "Celebración litúrgica de mayor rango, como la Pascua, la Navidad o la Asunción."
+  },
+  {
+    "termino": "Fiesta litúrgica",
+    "tema": "liturgia",
+    "definicion": "Celebración de rango intermedio, entre la solemnidad y la memoria, como las de los apóstoles."
+  },
+  {
+    "termino": "Memoria litúrgica",
+    "tema": "liturgia",
+    "definicion": "Celebración de un santo o de un misterio con rango menor que la fiesta. Puede ser obligatoria o libre."
+  },
+  {
+    "termino": "Vigilia",
+    "tema": "liturgia",
+    "definicion": "Celebración o tiempo de oración en la víspera de una fiesta."
+  },
+  {
+    "termino": "Corpus Christi",
+    "formas": ["Cuerpo y Sangre de Cristo"],
+    "tema": "liturgia",
+    "definicion": "Solemnidad del Cuerpo y la Sangre de Cristo, en que se acostumbra llevar el Santísimo en procesión."
+  },
+  {
+    "termino": "Cristo Rey",
+    "formas": ["Jesucristo, Rey del Universo"],
+    "tema": "liturgia",
+    "definicion": "Solemnidad con que comienza la última semana del año litúrgico."
+  },
+  {
+    "termino": "Todos los Santos",
+    "tema": "liturgia",
+    "definicion": "Solemnidad del 1 de noviembre, dedicada a todos los santos, conocidos y desconocidos."
+  },
+  {
+    "termino": "Fieles difuntos",
+    "formas": ["Día de los difuntos"],
+    "tema": "liturgia",
+    "definicion": "Conmemoración del 2 de noviembre en que se ora por todos los que han muerto."
+  },
+  {
+    "termino": "Candelaria",
+    "formas": ["Virgen de la Candelaria"],
+    "tema": "liturgia",
+    "definicion": "Nombre popular de la fiesta de la Presentación del Señor, el 2 de febrero, en que se bendicen velas."
+  },
+  {
+    "termino": "Corona de Adviento",
+    "tema": "liturgia",
+    "definicion": "Corona de ramas con cuatro velas que se encienden una a una, los domingos de Adviento."
+  },
+  {
+    "termino": "Exposición del Santísimo",
+    "tema": "liturgia",
+    "definicion": "Celebración en que se muestra la hostia consagrada para adorarla en oración."
+  },
+  {
+    "termino": "Hora santa",
+    "tema": "liturgia",
+    "definicion": "Tiempo de oración ante el Santísimo, por lo general de una hora."
+  },
+  {
+    "termino": "Cuarenta horas",
+    "tema": "liturgia",
+    "definicion": "Adoración continuada del Santísimo que recuerda el tiempo que pasó Jesús en el sepulcro."
+  },
+  {
+    "termino": "Procesión",
+    "tema": "liturgia",
+    "definicion": "Marcha de los fieles, con oración y cantos, como parte de la liturgia o de la devoción popular."
+  },
+  {
+    "termino": "Genuflexión",
+    "tema": "liturgia",
+    "definicion": "Gesto de doblar la rodilla derecha hasta el suelo, en señal de adoración ante el Santísimo."
+  },
+  {
+    "termino": "Letanías",
+    "formas": ["letanía"],
+    "tema": "liturgia",
+    "definicion": "Oración en que se repite una respuesta, como «ruega por nosotros», a una serie de invocaciones."
+  },
+  {
+    "termino": "Canto gregoriano",
+    "tema": "liturgia",
+    "definicion": "Canto tradicional de la liturgia romana, a una sola voz y en latín."
+  },
+  {
+    "termino": "Te Deum",
+    "tema": "liturgia",
+    "definicion": "Himno antiguo de acción de gracias a Dios."
+  },
+  {
+    "termino": "Réquiem",
+    "formas": ["misa de réquiem"],
+    "tema": "liturgia",
+    "definicion": "Nombre tradicional de la misa por los difuntos, tomado de su primera palabra en latín."
+  },
+  {
+    "termino": "Misa votiva",
+    "tema": "liturgia",
+    "definicion": "Misa que se celebra por devoción a un misterio del Señor, a la Virgen o a un santo cuando el calendario lo permite."
+  },
+  {
+    "termino": "Intención de la misa",
+    "formas": ["estipendio"],
+    "tema": "liturgia",
+    "definicion": "Persona o necesidad por la que se ofrece la misa. El estipendio es la ofrenda que puede acompañarla."
+  },
+  {
+    "termino": "Concelebración",
+    "tema": "liturgia",
+    "definicion": "Celebración de una misma misa por varios sacerdotes, presididos por uno de ellos."
+  },
+  {
+    "termino": "Celebración de la Palabra",
+    "tema": "liturgia",
+    "definicion": "Celebración con lecturas bíblicas, oración y canto, que puede hacerse sin sacerdote."
+  },
+  {
+    "termino": "Lector",
+    "tema": "liturgia",
+    "definicion": "Persona que proclama las lecturas en la liturgia. También es un ministerio que se recibe de manera estable."
+  },
+  {
+    "termino": "Acólito",
+    "tema": "liturgia",
+    "definicion": "Persona que ayuda en el altar al sacerdote y al diácono. También es un ministerio que se recibe de manera estable."
+  },
+  {
+    "termino": "Monaguillo",
+    "formas": ["monaguilla"],
+    "tema": "liturgia",
+    "definicion": "Niño o joven que ayuda al sacerdote en la misa y en otras celebraciones."
+  },
+  {
+    "termino": "Ministro extraordinario de la comunión",
+    "tema": "liturgia",
+    "definicion": "Fiel laico autorizado para dar la comunión cuando hace falta y para llevarla a los enfermos."
+  },
+  {
+    "termino": "Salmista",
+    "tema": "liturgia",
+    "definicion": "Persona que canta o proclama el salmo en la misa."
+  },
+  {
+    "termino": "Primera comunión",
+    "tema": "sacramentos",
+    "definicion": "Celebración en que una persona recibe por primera vez la Eucaristía, después de prepararse."
+  },
+  {
+    "termino": "Comunión espiritual",
+    "tema": "sacramentos",
+    "definicion": "Deseo de unirse a Jesús en la Eucaristía cuando no se puede comulgar."
+  },
+  {
+    "termino": "Óleo de los catecúmenos",
+    "tema": "sacramentos",
+    "definicion": "Aceite bendecido con que se unge a quien va a recibir el Bautismo."
+  },
+  {
+    "termino": "Óleo de los enfermos",
+    "tema": "sacramentos",
+    "definicion": "Aceite bendecido con que se administra la Unción de los enfermos."
+  },
+  {
+    "termino": "Partida de bautismo",
+    "formas": ["fe de bautismo"],
+    "tema": "sacramentos",
+    "definicion": "Documento de la parroquia que certifica el Bautismo de una persona."
+  },
+  {
+    "termino": "Amonestaciones matrimoniales",
+    "formas": ["proclamas"],
+    "tema": "sacramentos",
+    "definicion": "Anuncio público de un matrimonio próximo, para que se conozca si hay algún impedimento."
+  },
+  {
+    "termino": "Impedimento matrimonial",
+    "tema": "sacramentos",
+    "definicion": "Circunstancia que, según el derecho de la Iglesia, impide casarse válidamente."
+  },
+  {
+    "termino": "Confesonario",
+    "formas": ["confesionario"],
+    "tema": "sacramentos",
+    "definicion": "Lugar de la iglesia donde se celebra el sacramento de la Penitencia."
+  },
+  {
+    "termino": "RICA",
+    "formas": ["Ritual de la iniciación cristiana de adultos"],
+    "tema": "sacramentos",
+    "definicion": "Ritual con que se acompaña a los adultos que se preparan para el Bautismo, la Confirmación y la Eucaristía."
+  },
+  {
+    "termino": "Escrutinios",
+    "tema": "sacramentos",
+    "definicion": "Celebraciones de Cuaresma en que se ora por los catecúmenos que serán bautizados en Pascua."
+  },
+  {
+    "termino": "Santa Sede",
+    "formas": ["Sede Apostólica"],
+    "tema": "iglesia",
+    "definicion": "El papa y los organismos que le ayudan a gobernar la Iglesia universal."
+  },
+  {
+    "termino": "Ciudad del Vaticano",
+    "formas": ["Vaticano"],
+    "tema": "iglesia",
+    "definicion": "Estado independiente, dentro de Roma, donde reside el papa."
+  },
+  {
+    "termino": "Curia romana",
+    "tema": "iglesia",
+    "definicion": "Conjunto de organismos que ayudan al papa en el servicio a toda la Iglesia."
+  },
+  {
+    "termino": "Dicasterio",
+    "formas": ["congregación romana"],
+    "tema": "iglesia",
+    "definicion": "Cada uno de los grandes organismos de la Curia romana."
+  },
+  {
+    "termino": "Cardenal",
+    "tema": "iglesia",
+    "definicion": "Miembro del Colegio cardenalicio, elegido por el papa como consejero cercano. Los menores de 80 años eligen al nuevo papa."
+  },
+  {
+    "termino": "Colegio cardenalicio",
+    "tema": "iglesia",
+    "definicion": "Conjunto de los cardenales de la Iglesia."
+  },
+  {
+    "termino": "Cónclave",
+    "tema": "iglesia",
+    "definicion": "Reunión de los cardenales, a puerta cerrada, para elegir al papa."
+  },
+  {
+    "termino": "Consistorio",
+    "tema": "iglesia",
+    "definicion": "Reunión de los cardenales convocada por el papa."
+  },
+  {
+    "termino": "Sínodo de los Obispos",
+    "tema": "iglesia",
+    "definicion": "Asamblea convocada por el papa para tratar un tema importante para la Iglesia."
+  },
+  {
+    "termino": "Nuncio apostólico",
+    "formas": ["nuncio", "nunciatura"],
+    "tema": "iglesia",
+    "definicion": "Representante del papa ante las Iglesias de un país y ante su gobierno."
+  },
+  {
+    "termino": "Visita ad limina",
+    "tema": "iglesia",
+    "definicion": "Visita periódica de los obispos a Roma para orar ante las tumbas de Pedro y Pablo e informar al papa."
+  },
+  {
+    "termino": "Arzobispo",
+    "tema": "iglesia",
+    "definicion": "Obispo que está al frente de una arquidiócesis."
+  },
+  {
+    "termino": "Arquidiócesis",
+    "formas": ["archidiócesis"],
+    "tema": "iglesia",
+    "definicion": "Diócesis principal de una región, encabezada por un arzobispo."
+  },
+  {
+    "termino": "Metropolitano",
+    "formas": ["provincia eclesiástica"],
+    "tema": "iglesia",
+    "definicion": "Arzobispo que preside una provincia eclesiástica, formada por varias diócesis vecinas."
+  },
+  {
+    "termino": "Obispo auxiliar",
+    "tema": "iglesia",
+    "definicion": "Obispo que ayuda al obispo diocesano en su servicio."
+  },
+  {
+    "termino": "Obispo coadjutor",
+    "tema": "iglesia",
+    "definicion": "Obispo que ayuda al diocesano y lo sucede cuando deja el cargo."
+  },
+  {
+    "termino": "Obispo emérito",
+    "tema": "iglesia",
+    "definicion": "Obispo que ya dejó el gobierno de su diócesis, por edad u otra causa."
+  },
+  {
+    "termino": "Administrador apostólico",
+    "tema": "iglesia",
+    "definicion": "Persona a quien el papa encarga una diócesis, casi siempre de manera temporal."
+  },
+  {
+    "termino": "Vicario general",
+    "tema": "iglesia",
+    "definicion": "Sacerdote u obispo que ayuda al obispo en el gobierno de toda la diócesis."
+  },
+  {
+    "termino": "Vicario parroquial",
+    "formas": ["coadjutor"],
+    "tema": "iglesia",
+    "definicion": "Sacerdote que ayuda al párroco en la parroquia."
+  },
+  {
+    "termino": "Vicariato apostólico",
+    "tema": "iglesia",
+    "definicion": "Territorio de misión que todavía no es diócesis y que un vicario gobierna en nombre del papa."
+  },
+  {
+    "termino": "Prelatura",
+    "tema": "iglesia",
+    "definicion": "Comunidad de fieles, territorial o personal, al frente de un prelado."
+  },
+  {
+    "termino": "Arciprestazgo",
+    "formas": ["decanato", "vicaría foránea"],
+    "tema": "iglesia",
+    "definicion": "Grupo de parroquias vecinas que coordinan su trabajo pastoral."
+  },
+  {
+    "termino": "Curia diocesana",
+    "tema": "iglesia",
+    "definicion": "Organismos y personas que ayudan al obispo en el gobierno de la diócesis."
+  },
+  {
+    "termino": "Catedral",
+    "tema": "iglesia",
+    "definicion": "Iglesia donde está la cátedra del obispo, centro de la diócesis."
+  },
+  {
+    "termino": "Basílica",
+    "tema": "iglesia",
+    "definicion": "Título que el papa concede a iglesias importantes por su historia, arte o devoción."
+  },
+  {
+    "termino": "Capilla",
+    "tema": "iglesia",
+    "definicion": "Lugar de culto más pequeño que una iglesia parroquial, o espacio dentro de ella con su propio altar."
+  },
+  {
+    "termino": "Oratorio",
+    "tema": "iglesia",
+    "definicion": "Lugar destinado a la oración de una comunidad o un grupo."
+  },
+  {
+    "termino": "Clero",
+    "tema": "iglesia",
+    "definicion": "Conjunto de los ministros ordenados: obispos, presbíteros y diáconos."
+  },
+  {
+    "termino": "Clérigo",
+    "tema": "iglesia",
+    "definicion": "Quien ha recibido el sacramento del Orden."
+  },
+  {
+    "termino": "Clero diocesano",
+    "formas": ["sacerdote diocesano", "clero secular"],
+    "tema": "iglesia",
+    "definicion": "Sacerdotes y diáconos que sirven en una diócesis y no pertenecen a un instituto religioso."
+  },
+  {
+    "termino": "Clero regular",
+    "tema": "iglesia",
+    "definicion": "Sacerdotes y diáconos que pertenecen a un instituto religioso y viven según su regla."
+  },
+  {
+    "termino": "Incardinación",
+    "tema": "iglesia",
+    "definicion": "Vínculo que une a un clérigo con una diócesis o un instituto."
+  },
+  {
+    "termino": "Canónigo",
+    "formas": ["cabildo"],
+    "tema": "iglesia",
+    "definicion": "Sacerdote que forma parte del cabildo, el grupo que atiende el culto de una catedral o de una colegiata."
+  },
+  {
+    "termino": "Capellán",
+    "tema": "iglesia",
+    "definicion": "Sacerdote que atiende a una comunidad particular, como un hospital, un colegio o una cárcel."
+  },
+  {
+    "termino": "Monseñor",
+    "tema": "iglesia",
+    "definicion": "Título de honor que se da a los obispos y a algunos sacerdotes."
+  },
+  {
+    "termino": "Seminario",
+    "formas": ["seminarista"],
+    "tema": "iglesia",
+    "definicion": "Casa donde se forman quienes se preparan para el sacerdocio."
+  },
+  {
+    "termino": "Diácono permanente",
+    "tema": "iglesia",
+    "definicion": "Hombre, casado o célibe, ordenado diácono sin intención de llegar a ser sacerdote."
+  },
+  {
+    "termino": "Abad",
+    "formas": ["abadesa"],
+    "tema": "iglesia",
+    "definicion": "Superior de una abadía o de un monasterio."
+  },
+  {
+    "termino": "Monje",
+    "formas": ["monja"],
+    "tema": "iglesia",
+    "definicion": "Persona consagrada que vive en un monasterio, dedicada a la oración y al trabajo."
+  },
+  {
+    "termino": "Monasterio",
+    "formas": ["abadía"],
+    "tema": "iglesia",
+    "definicion": "Casa donde vive una comunidad de monjes o de monjas."
+  },
+  {
+    "termino": "Convento",
+    "tema": "iglesia",
+    "definicion": "Casa donde vive una comunidad de religiosos o de religiosas."
+  },
+  {
+    "termino": "Clausura",
+    "tema": "iglesia",
+    "definicion": "Parte del monasterio reservada a la comunidad, y modo de vida apartado que la acompaña."
+  },
+  {
+    "termino": "Fraile",
+    "tema": "iglesia",
+    "definicion": "Religioso de una orden mendicante, como los franciscanos o los dominicos."
+  },
+  {
+    "termino": "Orden religiosa",
+    "formas": ["congregación religiosa"],
+    "tema": "iglesia",
+    "definicion": "Comunidad de personas consagradas que hacen votos y siguen una misma regla."
+  },
+  {
+    "termino": "Fundador",
+    "formas": ["fundadora"],
+    "tema": "iglesia",
+    "definicion": "Persona que dio inicio a una comunidad o a un instituto en la Iglesia."
+  },
+  {
+    "termino": "Regla religiosa",
+    "formas": ["regla de vida"],
+    "tema": "iglesia",
+    "definicion": "Normas que orientan la vida de una comunidad religiosa, como la de san Benito."
+  },
+  {
+    "termino": "Noviciado",
+    "formas": ["novicio", "novicia"],
+    "tema": "iglesia",
+    "definicion": "Tiempo de prueba y formación antes de los primeros votos religiosos."
+  },
+  {
+    "termino": "Votos religiosos",
+    "formas": ["votos perpetuos"],
+    "tema": "iglesia",
+    "definicion": "Promesas de castidad, pobreza y obediencia que hacen a Dios los religiosos."
+  },
+  {
+    "termino": "Tercera orden",
+    "formas": ["orden seglar"],
+    "tema": "iglesia",
+    "definicion": "Asociación de laicos que viven en el mundo según el espíritu de una orden religiosa."
+  },
+  {
+    "termino": "Hábito",
+    "tema": "iglesia",
+    "definicion": "Vestido propio de una comunidad religiosa."
+  },
+  {
+    "termino": "Movimiento eclesial",
+    "formas": ["nuevos movimientos"],
+    "tema": "iglesia",
+    "definicion": "Agrupación de fieles que comparten una espiritualidad y una misión en la Iglesia."
+  },
+  {
+    "termino": "Comunidad eclesial de base",
+    "tema": "iglesia",
+    "definicion": "Grupo pequeño de cristianos que se reúne a orar, leer la Palabra y servir a sus vecinos."
+  },
+  {
+    "termino": "Consejo pastoral",
+    "tema": "iglesia",
+    "definicion": "Grupo de fieles que ayuda al párroco o al obispo a planear la acción pastoral."
+  },
+  {
+    "termino": "Pastoral",
+    "formas": ["acción pastoral"],
+    "tema": "iglesia",
+    "definicion": "Trabajo de la Iglesia para anunciar el Evangelio, celebrar la fe y servir a las personas."
+  },
+  {
+    "termino": "Agente de pastoral",
+    "tema": "iglesia",
+    "definicion": "Persona que participa de manera activa en la acción pastoral de su comunidad."
+  },
+  {
+    "termino": "CELAM",
+    "formas": ["Consejo Episcopal Latinoamericano"],
+    "tema": "iglesia",
+    "definicion": "Organismo que reúne a las conferencias episcopales de América Latina y el Caribe."
+  },
+  {
+    "termino": "Conferencia Episcopal de Colombia",
+    "tema": "iglesia",
+    "definicion": "Asamblea de los obispos de Colombia, que coordina su trabajo común."
+  },
+  {
+    "termino": "Derecho canónico",
+    "formas": ["Código de Derecho Canónico"],
+    "tema": "iglesia",
+    "definicion": "Conjunto de las leyes de la Iglesia. Para la Iglesia latina están reunidas en el Código de 1983."
+  },
+  {
+    "termino": "Encíclica",
+    "formas": ["carta encíclica"],
+    "tema": "iglesia",
+    "definicion": "Carta del papa a toda la Iglesia, y a veces a todas las personas, sobre un tema importante."
+  },
+  {
+    "termino": "Exhortación apostólica",
+    "tema": "iglesia",
+    "definicion": "Documento del papa que anima a vivir algún aspecto de la fe, a menudo después de un sínodo."
+  },
+  {
+    "termino": "Constitución apostólica",
+    "tema": "iglesia",
+    "definicion": "Documento solemne del papa sobre asuntos de doctrina o de gobierno de la Iglesia."
+  },
+  {
+    "termino": "Carta apostólica",
+    "formas": ["motu proprio"],
+    "tema": "iglesia",
+    "definicion": "Documento del papa sobre un asunto concreto. Se llama motu proprio cuando lo da por iniciativa propia."
+  },
+  {
+    "termino": "Bula",
+    "tema": "iglesia",
+    "definicion": "Documento papal solemne que antiguamente llevaba un sello de metal."
+  },
+  {
+    "termino": "Carta pastoral",
+    "tema": "iglesia",
+    "definicion": "Escrito de un obispo a los fieles de su diócesis."
+  },
+  {
+    "termino": "Urbi et orbi",
+    "tema": "iglesia",
+    "definicion": "Bendición del papa «a la ciudad y al mundo», en Navidad, en Pascua y después de su elección."
+  },
+  {
+    "termino": "Imprimátur",
+    "tema": "iglesia",
+    "definicion": "Autorización de un obispo para publicar un libro sobre la fe."
+  },
+  {
+    "termino": "Beatificación",
+    "formas": ["beatificar"],
+    "tema": "iglesia",
+    "definicion": "Declaración del papa que permite venerar como beato, en ciertos lugares o comunidades, a un fiel ya fallecido."
+  },
+  {
+    "termino": "Beato",
+    "formas": ["beata"],
+    "tema": "iglesia",
+    "definicion": "Fiel fallecido a quien la Iglesia permite venerar públicamente en ciertos lugares."
+  },
+  {
+    "termino": "Venerable",
+    "formas": ["siervo de Dios"],
+    "tema": "iglesia",
+    "definicion": "Título de quien está en proceso de beatificación. Es siervo de Dios al comienzo, y venerable cuando se reconocen sus virtudes heroicas."
+  },
+  {
+    "termino": "Patrono",
+    "formas": ["santo patrono"],
+    "tema": "iglesia",
+    "definicion": "Santo que una persona, un oficio o un lugar toma como protector y modelo."
+  },
+  {
+    "termino": "Padres de la Iglesia",
+    "tema": "iglesia",
+    "definicion": "Autores cristianos de los primeros siglos, reconocidos por su santidad y por la fidelidad de su enseñanza, como san Agustín."
+  },
+  {
+    "termino": "Doctor de la Iglesia",
+    "formas": ["doctora de la Iglesia"],
+    "tema": "iglesia",
+    "definicion": "Título que la Iglesia da a algunos santos por el valor de su enseñanza, como santa Teresa de Jesús."
+  },
+  {
+    "termino": "Concilio Vaticano II",
+    "formas": ["Vaticano II"],
+    "tema": "iglesia",
+    "definicion": "Concilio ecuménico celebrado entre 1962 y 1965, convocado por san Juan XXIII y concluido por san Pablo VI."
+  },
+  {
+    "termino": "Concilio de Trento",
+    "tema": "iglesia",
+    "definicion": "Concilio ecuménico celebrado entre 1545 y 1563, que respondió a la Reforma protestante."
+  },
+  {
+    "termino": "Concilio de Nicea",
+    "tema": "iglesia",
+    "definicion": "Primer concilio ecuménico, en el año 325. Afirmó que el Hijo es de la misma naturaleza que el Padre."
+  },
+  {
+    "termino": "Protestante",
+    "formas": ["protestantismo"],
+    "tema": "iglesia",
+    "definicion": "Cristiano de las comunidades nacidas de la Reforma del siglo XVI."
+  },
+  {
+    "termino": "Jubileo",
+    "formas": ["Año Santo"],
+    "tema": "iglesia",
+    "definicion": "Año especial de perdón y renovación, que de ordinario se celebra cada 25 años."
+  },
+  {
+    "termino": "Kerigma",
+    "formas": ["kerygma"],
+    "tema": "iglesia",
+    "definicion": "Primer anuncio del Evangelio: Jesús murió y resucitó para salvarnos."
+  },
+  {
+    "termino": "Nueva evangelización",
+    "tema": "iglesia",
+    "definicion": "Esfuerzo por anunciar de nuevo el Evangelio donde la fe se ha debilitado."
+  },
+  {
+    "termino": "Diaconía",
+    "tema": "iglesia",
+    "definicion": "Palabra griega que significa «servicio». Se usa para la ayuda de la Iglesia a los necesitados."
+  },
+  {
+    "termino": "Ofrenda",
+    "tema": "iglesia",
+    "definicion": "Aporte que hacen los fieles para sostener a la Iglesia y ayudar a quien lo necesita."
+  },
+  {
+    "termino": "Diezmo",
+    "tema": "iglesia",
+    "definicion": "Aporte a la Iglesia que, en su origen bíblico, era la décima parte de lo ganado."
+  },
+  {
+    "termino": "Pentateuco",
+    "tema": "biblia",
+    "definicion": "Los cinco primeros libros de la Biblia: Génesis, Éxodo, Levítico, Números y Deuteronomio."
+  },
+  {
+    "termino": "Génesis",
+    "tema": "biblia",
+    "definicion": "Primer libro de la Biblia. Narra los orígenes del mundo y la historia de los patriarcas."
+  },
+  {
+    "termino": "Éxodo",
+    "tema": "biblia",
+    "definicion": "Salida de Israel de Egipto, y libro de la Biblia que la cuenta."
+  },
+  {
+    "termino": "Libros deuterocanónicos",
+    "formas": ["deuterocanónico"],
+    "tema": "biblia",
+    "definicion": "Libros del Antiguo Testamento que la Iglesia católica reconoce y que no están en la Biblia hebrea, como Tobías, Judit o Sabiduría."
+  },
+  {
+    "termino": "Libros apócrifos",
+    "formas": ["apócrifo", "apócrifos"],
+    "tema": "biblia",
+    "definicion": "Escritos antiguos parecidos a los de la Biblia, que la Iglesia no reconoce como inspirados."
+  },
+  {
+    "termino": "Evangelios sinópticos",
+    "formas": ["sinópticos"],
+    "tema": "biblia",
+    "definicion": "Los evangelios de Mateo, Marcos y Lucas, que siguen un esquema parecido."
+  },
+  {
+    "termino": "Evangelista",
+    "tema": "biblia",
+    "definicion": "Cada uno de los autores de los cuatro evangelios: Mateo, Marcos, Lucas y Juan."
+  },
+  {
+    "termino": "Epístola",
+    "formas": ["carta del Nuevo Testamento"],
+    "tema": "biblia",
+    "definicion": "Carta de un apóstol a una comunidad o a una persona, recogida en el Nuevo Testamento."
+  },
+  {
+    "termino": "Apocalipsis",
+    "tema": "biblia",
+    "definicion": "Último libro de la Biblia. Con símbolos anima a los cristianos perseguidos y anuncia la victoria de Cristo."
+  },
+  {
+    "termino": "Hechos de los Apóstoles",
+    "tema": "biblia",
+    "definicion": "Libro del Nuevo Testamento que narra los comienzos de la Iglesia."
+  },
+  {
+    "termino": "Perícopa",
+    "tema": "biblia",
+    "definicion": "Pasaje de la Biblia que forma una unidad y se lee por separado."
+  },
+  {
+    "termino": "Versículo",
+    "tema": "biblia",
+    "definicion": "Cada una de las divisiones numeradas de un capítulo de la Biblia."
+  },
+  {
+    "termino": "Vulgata",
+    "tema": "biblia",
+    "definicion": "Traducción de la Biblia al latín hecha en gran parte por san Jerónimo."
+  },
+  {
+    "termino": "Septuaginta",
+    "formas": ["Biblia de los Setenta"],
+    "tema": "biblia",
+    "definicion": "Traducción antigua del Antiguo Testamento al griego."
+  },
+  {
+    "termino": "Concordancia bíblica",
+    "tema": "biblia",
+    "definicion": "Lista de palabras de la Biblia con los pasajes donde aparece cada una."
+  },
+  {
+    "termino": "Patriarcas",
+    "formas": ["patriarca"],
+    "tema": "biblia",
+    "definicion": "Los padres del pueblo de Israel: Abraham, Isaac y Jacob. En la Iglesia, título de algunos obispos de sedes antiguas."
+  },
+  {
+    "termino": "Arca de la Alianza",
+    "tema": "biblia",
+    "definicion": "Cofre sagrado en que Israel guardaba las tablas de la Ley."
+  },
+  {
+    "termino": "Sinagoga",
+    "tema": "biblia",
+    "definicion": "Lugar donde los judíos se reúnen para leer la Escritura y orar."
+  },
+  {
+    "termino": "Pascua judía",
+    "tema": "biblia",
+    "definicion": "Fiesta en que el pueblo judío recuerda su liberación de la esclavitud en Egipto."
+  },
+  {
+    "termino": "Maná",
+    "tema": "biblia",
+    "definicion": "Alimento que Dios dio a los israelitas en el desierto."
+  },
+  {
+    "termino": "Hosanna",
+    "tema": "biblia",
+    "definicion": "Aclamación hebrea que significa «sálvanos» y expresa alabanza."
+  },
+  {
+    "termino": "INRI",
+    "tema": "biblia",
+    "definicion": "Letras del letrero de la cruz: «Jesús Nazareno, Rey de los Judíos», en latín."
+  },
+  {
+    "termino": "Ángelus",
+    "tema": "oracion",
+    "definicion": "Oración que recuerda la encarnación del Hijo de Dios. Se reza por la mañana, al mediodía y por la tarde."
+  },
+  {
+    "termino": "Regina caeli",
+    "formas": ["Reina del cielo"],
+    "tema": "oracion",
+    "definicion": "Oración a la Virgen que reemplaza al Ángelus durante el tiempo pascual."
+  },
+  {
+    "termino": "Salve",
+    "formas": ["Dios te salve, Reina y Madre"],
+    "tema": "oracion",
+    "definicion": "Oración antigua a la Virgen, que se suele rezar al final del rosario."
+  },
+  {
+    "termino": "Novena",
+    "tema": "oracion",
+    "definicion": "Oración que se repite durante nueve días para preparar una fiesta o pedir una gracia."
+  },
+  {
+    "termino": "Novena de aguinaldos",
+    "formas": ["novena de Navidad"],
+    "tema": "oracion",
+    "definicion": "Novena que se reza en Colombia del 16 al 24 de diciembre, en familia y con villancicos, para preparar la Navidad."
+  },
+  {
+    "termino": "Triduo",
+    "tema": "oracion",
+    "definicion": "Tres días de oración que preparan una fiesta."
+  },
+  {
+    "termino": "Misterios del rosario",
+    "formas": [
+      "misterios gozosos",
+      "misterios dolorosos",
+      "misterios gloriosos",
+      "misterios luminosos"
+    ],
+    "tema": "oracion",
+    "definicion": "Momentos de la vida de Jesús y de María que se meditan al rezar el rosario: gozosos, luminosos, dolorosos y gloriosos."
+  },
+  {
+    "termino": "Coronilla de la Divina Misericordia",
+    "formas": ["Divina Misericordia"],
+    "tema": "oracion",
+    "definicion": "Oración que se reza con el rosario para pedir la misericordia de Dios, difundida por santa Faustina Kowalska."
+  },
+  {
+    "termino": "Escapulario",
+    "tema": "oracion",
+    "definicion": "Dos trozos pequeños de tela unidos por cordones, que se llevan como signo de devoción, sobre todo a la Virgen del Carmen."
+  },
+  {
+    "termino": "Medalla",
+    "tema": "oracion",
+    "definicion": "Objeto con la imagen de Jesús, la Virgen o un santo, que se lleva como signo de devoción."
+  },
+  {
+    "termino": "Virgen de Chiquinquirá",
+    "formas": ["Nuestra Señora del Rosario de Chiquinquirá"],
+    "tema": "oracion",
+    "definicion": "Advocación de la Virgen María, patrona de Colombia. Su fiesta es el 9 de julio."
+  },
+  {
+    "termino": "Advocación mariana",
+    "formas": ["advocación"],
+    "tema": "oracion",
+    "definicion": "Nombre con que se invoca a la Virgen María por un lugar, un misterio o una devoción."
+  },
+  {
+    "termino": "Promesa",
+    "tema": "oracion",
+    "definicion": "Compromiso que una persona hace con Dios, a menudo al pedir o agradecer un favor."
+  },
+  {
+    "termino": "Exvoto",
+    "tema": "oracion",
+    "definicion": "Objeto que se deja en un santuario para agradecer una gracia recibida."
+  },
+  {
+    "termino": "Retiro espiritual",
+    "formas": ["retiro"],
+    "tema": "oracion",
+    "definicion": "Tiempo apartado de las ocupaciones diarias para orar y revisar la vida."
+  },
+  {
+    "termino": "Ejercicios espirituales",
+    "tema": "oracion",
+    "definicion": "Método de oración y discernimiento propuesto por san Ignacio de Loyola."
+  },
+  {
+    "termino": "Discernimiento",
+    "formas": ["discernimiento espiritual"],
+    "tema": "oracion",
+    "definicion": "Búsqueda, en oración, de lo que Dios quiere en una situación concreta."
+  },
+  {
+    "termino": "Acto de contrición",
+    "tema": "oracion",
+    "definicion": "Oración con que se expresa a Dios el dolor por los pecados."
+  },
+  {
+    "termino": "Yo pecador",
+    "formas": ["Yo confieso", "Confíteor"],
+    "tema": "oracion",
+    "definicion": "Oración con que se reconocen los pecados ante Dios y la comunidad, frecuente al comienzo de la misa."
+  },
+  {
+    "termino": "Altar de la reserva",
+    "formas": ["monumento"],
+    "tema": "oracion",
+    "definicion": "Lugar adornado donde se guarda la Eucaristía el Jueves Santo para adorarla."
+  },
+  {
+    "termino": "Apologética",
+    "tema": "fe",
+    "definicion": "Explicación y defensa razonada de la fe."
+  },
+  {
+    "termino": "Catequista",
+    "tema": "fe",
+    "definicion": "Persona que acompaña a otras en el conocimiento y la vivencia de la fe."
+  },
+  {
+    "termino": "Catolicismo popular",
+    "tema": "fe",
+    "definicion": "Maneras en que un pueblo expresa su fe con sus fiestas, imágenes y costumbres."
+  },
+  {
+    "termino": "Cristología",
+    "tema": "fe",
+    "definicion": "Parte de la teología que estudia a Jesucristo."
+  },
+  {
+    "termino": "Eclesiología",
+    "tema": "fe",
+    "definicion": "Parte de la teología que estudia la Iglesia."
+  },
+  {
+    "termino": "Mariología",
+    "tema": "fe",
+    "definicion": "Parte de la teología que estudia a la Virgen María."
+  },
+  {
+    "termino": "Patrística",
+    "tema": "fe",
+    "definicion": "Estudio de la vida y los escritos de los Padres de la Iglesia."
+  },
+  {
+    "termino": "Hagiografía",
+    "tema": "fe",
+    "definicion": "Escrito sobre la vida de un santo, y disciplina que la estudia."
+  },
+  {
+    "termino": "Advenimiento",
+    "tema": "fe",
+    "definicion": "Venida de Cristo: la primera, en Belén; la definitiva, al final de los tiempos."
+  },
+  {
+    "termino": "Aureola",
+    "formas": ["nimbo"],
+    "tema": "fe",
+    "definicion": "Círculo de luz que en el arte rodea la cabeza de Cristo, de la Virgen y de los santos."
+  },
+  {
+    "termino": "Pantocrátor",
+    "tema": "fe",
+    "definicion": "Imagen de Cristo como Señor de todo, que bendice con una mano y sostiene en la otra las Escrituras."
+  },
+  {
+    "termino": "Crismón",
+    "tema": "fe",
+    "definicion": "Símbolo de Cristo formado por las dos primeras letras de su nombre en griego: ji y ro."
+  },
+  {
+    "termino": "Ichthys",
+    "formas": ["ictus", "pez cristiano"],
+    "tema": "fe",
+    "definicion": "Dibujo de un pez que usaban los primeros cristianos. La palabra griega recoge las iniciales de «Jesucristo, Hijo de Dios, Salvador»."
+  },
+  {
+    "termino": "Alfa y omega",
+    "tema": "fe",
+    "definicion": "Primera y última letras del alfabeto griego. Expresan que Cristo es el principio y el fin."
+  },
+  {
+    "termino": "IHS",
+    "tema": "fe",
+    "definicion": "Abreviatura del nombre de Jesús, a partir de sus primeras letras en griego."
+  },
+  {
+    "termino": "Vitral",
+    "formas": ["vidriera"],
+    "tema": "fe",
+    "definicion": "Ventana de vidrios de colores, a menudo con escenas de la Biblia o de los santos."
+  },
+  {
+    "termino": "Iconografía",
+    "tema": "fe",
+    "definicion": "Estudio de las imágenes y de los símbolos con que se representan los temas de la fe."
+  },
+  {
+    "termino": "Abstinencia de carne",
+    "tema": "moral",
+    "definicion": "Práctica de no comer carne en los días que señala la Iglesia, como el Miércoles de Ceniza y el Viernes Santo."
+  },
+  {
+    "termino": "Escrúpulos",
+    "formas": ["escrupuloso"],
+    "tema": "moral",
+    "definicion": "Temor excesivo a pecar, o a no haber sido perdonado, que quita la paz."
+  },
+  {
+    "termino": "Examen particular",
+    "tema": "moral",
+    "definicion": "Revisión diaria de un defecto o de una virtud concreta para crecer poco a poco."
+  },
+  {
+    "termino": "Buen samaritano",
+    "tema": "moral",
+    "definicion": "Personaje de una parábola de Jesús que ayuda a un hombre herido. Es ejemplo de amor al prójimo."
+  }
+]

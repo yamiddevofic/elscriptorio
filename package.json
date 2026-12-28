@@ -1,0 +1,59 @@
+{
+  "name": "el-scriptorio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "dev": "node --watch-path=src/servidor --watch-path=src/dominio --watch-path=src/persistencia --watch-path=src/ia --watch-path=src/conocimiento --env-file-if-exists=.env src/servidor/index.ts",
+    "build": "vite build",
+    "start": "NODE_ENV=production node --env-file-if-exists=.env src/servidor/index.ts",
+    "ingerir": "node --env-file-if-exists=.env src/conocimiento/ingerir.ts",
+    "preparar:publico": "node --env-file-if-exists=.env src/conocimiento/preparar-publico.ts",
+    "indexar": "node --env-file-if-exists=.env src/conocimiento/indexar.ts",
+    "preparar:fuentes": "node --use-env-proxy --env-file-if-exists=.env src/conocimiento/preparar-fuentes.ts",
+    "indexar:fuentes": "node --env-file-if-exists=.env src/conocimiento/indexar-fuentes.ts",
+    "evaluar:fuentes": "node --env-file-if-exists=.env pruebas/evaluacion/biblioteca.ts",
+    "evaluar": "node --env-file-if-exists=.env pruebas/evaluacion/recuperacion.ts",
+    "evaluar:respuestas": "node --env-file-if-exists=.env pruebas/evaluacion/respuestas.ts",
+    "tipos": "tsc --noEmit",
+    "lint": "biome check .",
+    "formato": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "vite build && playwright test",
+    "verificar": "npm run lint && npm run tipos && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "@fontsource-variable/literata": "5.3.1",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@hono/node-server": "2.2.0",
+    "@pothos/core": "4.18.2",
+    "@urql/core": "6.0.4",
+    "graphql": "17.1.0",
+    "graphql-yoga": "6.2.1",
+    "hono": "5.0.5",
+    "lenis": "1.3.32",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router": "8.5.5",
+    "three": "0.188.0",
+    "urql": "5.0.5",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}

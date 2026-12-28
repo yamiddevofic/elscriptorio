@@ -1,0 +1,112 @@
+/* Recursos propios: las fichas y su formulario. */
+
+.recursos {
+  max-width: calc(46rem + 2 * var(--margen));
+}
+
+.recurso {
+  border-top: 1px solid var(--linea);
+}
+
+.recurso > summary,
+.investigacion-recursos summary {
+  padding-block: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.recurso > summary small {
+  display: block;
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.recurso > :not(summary) {
+  margin-block: 0 1rem;
+}
+
+.recurso-nuevo {
+  margin-top: 1.5rem;
+}
+
+.recurso-texto {
+  font-family: var(--lectura);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.recursos .acciones,
+.formulario-recurso .acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.recursos .acciones button,
+.formulario-recurso .acciones button {
+  min-height: 2.75rem;
+}
+
+.recursos .nota:empty,
+.investigacion-recursos .nota:empty {
+  display: none;
+}
+
+.formulario-recurso {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border-radius: 16px;
+  background: var(--superficie);
+}
+
+.formulario-recurso .ancho {
+  grid-column: 1 / -1;
+}
+
+.formulario-recurso label {
+  display: grid;
+  align-content: end;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.formulario-recurso label small {
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.formulario-recurso :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--elevado);
+  color: inherit;
+  font: 1rem / 1.45 var(--interfaz);
+}
+
+.formulario-recurso textarea {
+  min-height: 7rem;
+  max-height: 24rem;
+  field-sizing: content;
+  resize: vertical;
+}
+
+.formulario-recurso .nota {
+  margin: -0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 30rem) {
+  .formulario-recurso {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

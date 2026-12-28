@@ -1,0 +1,669 @@
+.scrib {
+  --borde-scrib: color-mix(in srgb, var(--texto) 16%, var(--fondo));
+}
+
+.scrib-lanzador,
+.scrib-panel {
+  position: fixed;
+  right: var(--lado-lanzador);
+  z-index: 5;
+}
+
+.scrib-lanzador {
+  bottom: var(--base-lanzador);
+  display: grid;
+  place-items: center;
+  width: var(--lanzador);
+  height: var(--lanzador);
+  min-height: var(--lanzador);
+  padding: 0;
+  border: 1px solid var(--borde-scrib);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--texto);
+  box-shadow: 0 6px 20px var(--sombra);
+}
+
+.scrib-lanzador:hover {
+  background: #fff;
+}
+
+.scrib-cara,
+.scrib-marca {
+  display: block;
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.scrib-cara {
+  width: 100%;
+  height: 100%;
+}
+
+/* Antonio: cada gesto se reconoce en pequeño y sin movimiento; moverse solo lo subraya. */
+
+.scrib .monje {
+  width: 100%;
+  height: 100%;
+  stroke: none;
+}
+
+.monje-cabeza {
+  transform-origin: 200px 222px;
+  transition: transform 320ms var(--salida);
+}
+
+.monje-pupilas,
+.monje-ceja,
+.monje-boca {
+  transition: transform 220ms var(--salida);
+}
+
+.monje-mirada {
+  transform-origin: 200px 160px;
+}
+
+.monje-boca {
+  transform-origin: 200px 193px;
+  transform: scaleY(0.62);
+}
+
+.monje-rubor {
+  opacity: 0.5;
+}
+
+.monje-ojos-felices,
+.monje-ojos-dormidos,
+.monje-mano,
+.monje-lupa {
+  opacity: 0;
+}
+
+.monje-lupa {
+  transform: translate(10px, 46px) rotate(18deg);
+  transform-origin: 251px 208px;
+  transition:
+    transform 420ms var(--salida),
+    opacity 200ms;
+}
+
+/* En reposo parpadea un par de veces y se queda quieto. */
+.monje[data-gesto="normal"] .monje-mirada {
+  animation: monje-parpadear 4.5s 1.5s 2;
+}
+
+.scrib-lanzador:is(:hover, :focus-visible) .monje[data-gesto="normal"] .monje-cabeza {
+  transform: rotate(-5deg) translateY(-2px);
+}
+
+.scrib-lanzador:is(:hover, :focus-visible) .monje[data-gesto="normal"] .monje-mirada {
+  opacity: 0;
+}
+
+.scrib-lanzador:is(:hover, :focus-visible) .monje[data-gesto="normal"] .monje-ojos-felices {
+  opacity: 1;
+}
+
+.scrib-lanzador:is(:hover, :focus-visible) .monje[data-gesto="normal"] .monje-boca {
+  transform: none;
+}
+
+.scrib-lanzador:is(:hover, :focus-visible) .monje[data-gesto="normal"] .monje-rubor {
+  opacity: 0.85;
+}
+
+/* Leyendo: se asoma por la lupa y sigue los renglones. */
+.monje[data-gesto="leyendo"] .monje-cabeza {
+  transform: rotate(-4deg);
+}
+
+.monje[data-gesto="leyendo"] .monje-lupa {
+  opacity: 1;
+  transform: none;
+}
+
+.monje[data-gesto="leyendo"] .monje-pupilas {
+  animation: monje-renglones 2.4s ease-in-out 3;
+}
+
+.monje[data-gesto="leyendo"] .monje-ceja-derecha {
+  transform: translateY(-9px);
+}
+
+.monje[data-gesto="leyendo"] .monje-boca {
+  transform: scale(0.5, 0.4);
+}
+
+/* Pensando: ladea la cabeza, mira hacia arriba y se lleva la mano a la barba. */
+.monje[data-gesto="pensando"] .monje-cabeza {
+  transform: rotate(6deg);
+}
+
+.monje[data-gesto="pensando"] .monje-pupilas {
+  transform: translate(-3.5px, -3.6px);
+  animation: monje-buscar 4.2s ease-in-out infinite;
+}
+
+.monje[data-gesto="pensando"] .monje-ceja-derecha {
+  transform: translateY(-7px);
+}
+
+.monje[data-gesto="pensando"] .monje-boca {
+  transform: scale(0.5, 0.4);
+}
+
+.monje[data-gesto="pensando"] .monje-mano {
+  opacity: 1;
+}
+
+/* Explicando: mira de frente, con las cejas en alto, y habla. */
+.monje[data-gesto="explicando"] .monje-ceja {
+  transform: translateY(-5px);
+}
+
+.monje[data-gesto="explicando"] .monje-boca {
+  transform: none;
+  animation: monje-hablar 1.5s ease-in-out infinite;
+}
+
+/* Durmiendo: la cabeza cae y los ojos se cierran. */
+.monje[data-gesto="durmiendo"] .monje-cabeza {
+  transform: rotate(-11deg) translateY(4px);
+}
+
+.monje[data-gesto="durmiendo"] .monje-mirada {
+  opacity: 0;
+}
+
+.monje[data-gesto="durmiendo"] .monje-ojos-dormidos {
+  opacity: 1;
+}
+
+.monje[data-gesto="durmiendo"] .monje-ceja {
+  transform: translateY(3px);
+}
+
+.monje[data-gesto="durmiendo"] .monje-boca {
+  transform: scale(0.36, 0.5);
+}
+
+@keyframes monje-parpadear {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes monje-buscar {
+  0%,
+  40%,
+  100% {
+    transform: translate(-3.5px, -3.6px);
+  }
+  50%,
+  90% {
+    transform: translate(3.5px, -3.6px);
+  }
+}
+
+@keyframes monje-renglones {
+  0%,
+  100% {
+    transform: translate(-3px, 1.5px);
+  }
+  70% {
+    transform: translate(3.5px, 1.5px);
+  }
+}
+
+@keyframes monje-hablar {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  20%,
+  70% {
+    transform: scaleY(0.35);
+  }
+}
+
+/* La señal: siempre en el mismo sitio y con la misma forma; solo cambia lo que lleva dentro. */
+.monje-senal {
+  position: absolute;
+  top: -0.45rem;
+  left: -0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 1.75rem;
+  height: 1.5rem;
+  padding-inline: 0.45rem;
+  border: 2px solid var(--fondo);
+  border-radius: 999px;
+  background: var(--texto);
+  color: var(--fondo);
+  animation: aparecer 200ms;
+}
+
+.monje-senal i {
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: monje-puntos 1.2s ease-in-out infinite;
+}
+
+.monje-senal i:nth-child(2) {
+  animation-delay: 160ms;
+}
+
+.monje-senal i:nth-child(3) {
+  animation-delay: 320ms;
+}
+
+.scrib .monje-senal svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: #ffd45e;
+  stroke: #ffd45e;
+  stroke-width: 2;
+}
+
+.monje-senal b {
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.monje-senal b + b {
+  font-size: 0.6875rem;
+  translate: 0 -0.15rem;
+}
+
+/* Respira unas cuantas veces y deja de moverse: puede haber alguien leyendo. */
+.monje-senal[data-gesto="durmiendo"] {
+  animation: monje-respirar 3s ease-in-out 5;
+}
+
+.scrib-globo {
+  position: absolute;
+  right: calc(100% + 0.6rem);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--borde-scrib);
+  border-radius: 12px;
+  background: var(--elevado);
+  color: var(--texto);
+  box-shadow: 0 6px 18px -8px var(--sombra);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1;
+  white-space: nowrap;
+  animation: globo-llegar 420ms 900ms var(--salida) backwards;
+}
+
+/* Avisa de algo que ya pasó: no espera como la invitación. */
+.scrib-globo-aviso {
+  animation-delay: 0ms;
+}
+
+.scrib-globo::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--borde-scrib);
+  border-width: 1px 1px 0 0;
+  background: var(--elevado);
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+@keyframes globo-llegar {
+  from {
+    opacity: 0;
+    translate: 0.6rem 0;
+  }
+}
+
+/* En el teléfono va encima de Antonio y deja libre el centro. */
+@media (max-width: 48rem) {
+  /* La lista de la barra ocupa la pantalla, y en ella ya está «Preguntar a Antonio». */
+  body:has(.portada .sugerencias) .scrib-lanzador {
+    visibility: hidden;
+  }
+
+  .scrib-globo {
+    right: 0;
+    bottom: calc(100% + 0.65rem);
+  }
+
+  .scrib-globo::after {
+    top: 100%;
+    left: calc(100% - 1.875rem);
+    border-width: 0 1px 1px 0;
+  }
+}
+
+@keyframes monje-puntos {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.3;
+  }
+}
+
+@keyframes monje-respirar {
+  50% {
+    translate: 0 -3px;
+  }
+}
+
+.scrib svg {
+  display: block;
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.scrib-panel {
+  bottom: calc(var(--base-lanzador) + 4.25rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(24rem, 100vw - 2 * var(--lado-lanzador));
+  height: min(36rem, 100dvh - var(--base-lanzador) - 5.5rem);
+  overflow: hidden;
+  border: 1px solid var(--borde-scrib);
+  border-radius: 18px;
+  background: var(--fondo);
+  color: var(--texto);
+  box-shadow: 0 16px 48px var(--sombra);
+}
+
+.scrib-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--borde-scrib);
+}
+
+.scrib-marca {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.scrib-cabecera h2 {
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.scrib-cabecera p,
+.scrib-nota,
+.scrib-privacidad {
+  color: var(--suave);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.scrib-privacidad {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.scrib-privacidad p {
+  margin: 0;
+}
+
+.scrib-cerrar {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  color: var(--suave);
+}
+
+.scrib-cerrar svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.scrib-mensajes {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.scrib-saludo,
+.scrib-usuario {
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.scrib-turno + .scrib-turno {
+  margin-top: 1.25rem;
+}
+
+.scrib-usuario {
+  margin-left: 1.5rem;
+  white-space: pre-wrap;
+}
+
+.scrib .adjunto {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--borde-scrib);
+  color: var(--suave);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.scrib .adjunto figcaption {
+  font-weight: 700;
+}
+
+.scrib .adjunto blockquote {
+  display: -webkit-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  font: inherit;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.scrib-usuario .adjunto {
+  margin-top: 0.5rem;
+}
+
+.scrib-adjunto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.25rem;
+}
+
+.scrib-adjunto .scrib-cerrar {
+  margin-top: -0.75rem;
+}
+
+.scrib-usuario > span,
+.scrib-respuesta > strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.scrib-respuesta {
+  margin: 0.8rem 0 0 0.25rem;
+}
+
+.scrib-respuesta .redaccion:not(:empty) + p,
+.scrib-respuesta p + p {
+  margin-top: 0.65rem;
+}
+
+.scrib-compartir {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+}
+
+.scrib-cita {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  margin-inline: 0.2em;
+  padding-inline: 0.45em;
+  border-radius: 7px;
+  line-height: 1;
+  background: var(--superficie);
+  font-size: 0.85em;
+}
+
+.scrib-formulario {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid var(--borde-scrib);
+}
+
+.scrib-formulario textarea {
+  width: 100%;
+  field-sizing: content;
+  min-height: 3.25rem;
+  max-height: 7rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: inherit;
+  font: 1rem / 1.4 var(--interfaz);
+  resize: vertical;
+}
+
+.scrib-privacidad .enlace,
+.scrib-acciones .enlace {
+  min-height: 2.75rem;
+}
+
+.scrib-acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.scrib-enviar {
+  min-height: 2.75rem;
+  margin-left: auto;
+  border: 0;
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.scrib-enviar:hover {
+  background: color-mix(in srgb, var(--texto) 85%, var(--fondo));
+}
+
+.scrib-enviar:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+body:has(.flotante) .scrib-lanzador,
+body:has(dialog[open]) .scrib-lanzador {
+  visibility: hidden;
+}
+
+@media (max-width: 36rem) {
+  .scrib-panel {
+    bottom: calc(var(--base-lanzador) + var(--lanzador) + 0.6rem);
+    width: calc(100vw - 2 * var(--lado-lanzador));
+    height: min(40rem, 100dvh - 2 * var(--base-lanzador) - var(--lanzador) - 0.6rem);
+    border-radius: 18px;
+  }
+
+  .scrib-cabecera {
+    padding: 0.7rem 0.75rem 0.7rem 1rem;
+  }
+
+  .scrib-formulario {
+    gap: 0.35rem;
+    padding: 0.5rem 1rem 0.85rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .scrib-panel {
+    display: block;
+    overflow: auto;
+  }
+
+  .scrib-cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-block: 0.5rem;
+    background: var(--fondo);
+  }
+
+  .scrib-mensajes {
+    max-height: 30dvh;
+    min-height: 3rem;
+  }
+}
+
+/* Teléfono apaisado: el panel va junto al botón y la pregunta en una fila, para leer más. */
+@media (max-height: 480px) and (min-width: 36.01rem) {
+  .scrib-panel {
+    right: calc(var(--lado-lanzador) + var(--lanzador) + 0.75rem);
+    bottom: 0.75rem;
+    display: grid;
+    width: min(34rem, 100vw - 2 * var(--lado-lanzador) - var(--lanzador) - 0.75rem);
+    height: calc(100dvh - 1.5rem);
+    overflow: hidden;
+  }
+
+  .scrib-mensajes {
+    max-height: none;
+  }
+
+  .scrib-formulario {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    padding-block: 0.25rem 0.6rem;
+  }
+
+  .scrib-privacidad {
+    grid-column: 1 / -1;
+  }
+}

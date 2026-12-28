@@ -1,0 +1,144 @@
+.entrada {
+  color: var(--suave);
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 48rem) {
+  .dialogo .temas {
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  }
+}
+
+/* Hojas: Catecismo, Biblioteca, Acerca de y Configuración. */
+
+.hoja {
+  max-width: calc(var(--ancho) + 2 * var(--margen));
+  margin-inline: auto;
+  padding: clamp(1.5rem, 4vw, 2.75rem) var(--margen) 5rem;
+}
+
+.hoja h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.375rem);
+  line-height: 1.15;
+}
+
+.hoja h1 + p {
+  margin-top: 0.75rem;
+}
+
+.hoja section {
+  margin-top: clamp(2.25rem, 5vw, 3.5rem);
+}
+
+.anuncio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  column-gap: 2.5rem;
+  margin-top: 0.75rem;
+}
+
+.anuncio li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--linea);
+  color: var(--seccion);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.hoja .nota {
+  margin-top: 1.5rem;
+}
+
+/* Índice lateral: el mismo en Configuración y en las secciones de la Biblioteca. */
+
+.con-lateral {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 42rem);
+  align-content: start;
+  gap: clamp(1.5rem, 4vw, 2.25rem) clamp(2rem, 6vw, 5rem);
+}
+
+.con-lateral > h1 {
+  grid-column: 1 / -1;
+}
+
+.lateral {
+  display: flex;
+  flex-direction: column;
+  margin-top: -0.7rem;
+}
+
+.lateral a {
+  display: block;
+  padding: 0.7rem 0;
+  color: var(--suave);
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.lateral a:hover {
+  color: var(--texto);
+}
+
+.lateral a[aria-current] {
+  color: var(--texto);
+  font-weight: 700;
+}
+
+.lateral div + div {
+  margin-top: 1.25rem;
+}
+
+.lateral p {
+  padding: 0.7rem 0 0.2rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* Va detrás del artículo para que el contenido sea lo primero; en pantallas anchas, a su lado. */
+.seccion .lateral {
+  grid-area: 1 / 1;
+}
+
+.seccion article {
+  grid-area: 1 / 2;
+}
+
+.miga {
+  margin-bottom: 0.6rem;
+  font-size: 0.9375rem;
+}
+
+.hoja-texto > * {
+  max-width: 42rem;
+}
+
+.hoja-texto h2 {
+  margin: 2.5rem 0 0.5rem;
+}
+
+@media (max-width: 48rem) {
+  .con-lateral {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .configuracion .lateral {
+    flex-flow: row wrap;
+    column-gap: 1.25rem;
+    margin-top: 0;
+    border-block: 1px solid var(--linea);
+  }
+
+  .seccion .lateral,
+  .seccion article {
+    grid-area: auto;
+  }
+
+  .seccion .lateral {
+    margin-top: 1rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--linea);
+  }
+}

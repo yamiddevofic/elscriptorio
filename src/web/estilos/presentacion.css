@@ -1,0 +1,206 @@
+/* Lo que hay al bajar: qué es y qué se encuentra. */
+
+.presentacion {
+  display: grid;
+  gap: clamp(5rem, 12vw, 9rem);
+  max-width: calc(var(--ancho) + 2 * var(--margen));
+  margin-inline: auto;
+  --entrada: clamp(4rem, 10vw, 7.5rem);
+  /* Las tarjetas entran giradas: que no ensanchen la página. */
+  overflow-x: clip;
+  padding: var(--entrada) var(--margen) clamp(4rem, 10vw, 7.5rem);
+}
+
+.presentacion section {
+  scroll-margin-top: 3rem;
+}
+
+.presentacion h2 {
+  font-size: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+}
+
+.que-es {
+  display: grid;
+  justify-items: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+  text-align: center;
+}
+
+.que-es-texto {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+  max-width: 42rem;
+}
+
+.que-es p {
+  text-wrap: balance;
+}
+
+.que-es a {
+  padding-block: 0.6rem;
+}
+
+/* Las letras que caen del libro. Empieza sobre él, en la primera pantalla; el alto lo pone la escena. */
+.que-es {
+  position: relative;
+}
+
+.que-es .lluvia {
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * var(--entrada) - 12rem);
+  left: calc(-1 * var(--margen));
+  width: calc(100% + 2 * var(--margen));
+  color: var(--texto);
+  pointer-events: none;
+}
+
+.lluvia canvas {
+  display: block;
+  width: 100%;
+  height: 0;
+}
+
+.grabado {
+  width: min(100%, 42rem);
+  margin: 0;
+}
+
+/* La lámina es vertical: en el teléfono se ve casi entera; en una tableta llenaría la pantalla. */
+.grabado img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 39%;
+  border-radius: 20px;
+  background: var(--superficie);
+  filter: brightness(var(--brillo-lamina));
+}
+
+.grabado figcaption {
+  max-width: 34rem;
+  margin: 0.9rem auto 0;
+  color: var(--suave);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.presentacion .destacado {
+  font-weight: 500;
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  line-height: 1.35;
+  letter-spacing: -0.014em;
+}
+
+.que-es p:not(.destacado) {
+  color: var(--suave);
+}
+
+/* Dos mitades iguales: el grabado a un lado y el texto al otro, con el título en el centro. */
+@media (min-width: 60rem) {
+  .que-es {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2.5rem, 5vw, 4.5rem);
+    width: min(100%, 66rem);
+    margin-inline: auto;
+    align-items: center;
+  }
+
+  .que-es h2 {
+    grid-column: 1 / -1;
+  }
+
+  .que-es-texto {
+    justify-items: start;
+    text-align: start;
+  }
+
+  .que-es p {
+    text-wrap: pretty;
+  }
+
+  /* Cuadrado y a este ancho, cabe entero con su título en la pantalla de un portátil. */
+  .grabado img {
+    aspect-ratio: 1;
+    object-position: 50% 85%;
+  }
+}
+
+/* El pie de la portada. Deja sitio abajo para el botón de Antonio. */
+.pie {
+  display: grid;
+  justify-items: center;
+  gap: 1.75rem;
+  width: min(100% - 2 * var(--margen), var(--ancho));
+  margin-inline: auto;
+  padding: clamp(3rem, 7vw, 4.5rem) 0 calc(var(--base-lanzador) + var(--lanzador) + 1rem);
+  border-top: 1px solid var(--linea);
+  text-align: center;
+}
+
+.pie-marca {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 24rem;
+}
+
+.pie-marca p {
+  text-wrap: balance;
+}
+
+.pie-marca .emblema {
+  width: 2.5rem;
+  height: 2.65rem;
+}
+
+.pie ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.75rem;
+}
+
+.pie nav a {
+  display: grid;
+  align-content: center;
+  min-height: 2.75rem;
+}
+
+.pie-autor a {
+  display: inline-grid;
+  align-content: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
+.pie-nota {
+  max-width: 36rem;
+  color: var(--suave);
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
+@media (max-width: 48rem) {
+  .grabado {
+    width: 95%;
+  }
+
+  .grabado img {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+.dialogo:has(.temas) {
+  width: min(58rem, calc(100vw - 2rem));
+}
+
+.dialogo .temas {
+  margin-inline: 0;
+}

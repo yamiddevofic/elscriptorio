@@ -1,0 +1,26 @@
+# Tu instancia completa, abierta desde un dominio solo a tu correo (ADR-011).
+# Sustituye REEMPLAZAR_USUARIO, REEMPLAZAR_CARPETA y REEMPLAZAR_NODE antes de instalarla.
+[Unit]
+Description=El Scriptorio (acceso privado)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=REEMPLAZAR_USUARIO
+Group=REEMPLAZAR_USUARIO
+WorkingDirectory=REEMPLAZAR_CARPETA
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/scriptorio/privado.env
+ExecStart=REEMPLAZAR_NODE src/servidor/index.ts
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=REEMPLAZAR_CARPETA/datos
+
+[Install]
+WantedBy=multi-user.target

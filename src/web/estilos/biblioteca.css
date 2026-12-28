@@ -1,0 +1,242 @@
+/* Biblioteca: colecciones reunidas por su uso. */
+
+.grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.grupos h3 {
+  font-size: 1.125rem;
+}
+
+.grupos li {
+  border-top: 1px solid var(--linea);
+}
+
+.grupos ul {
+  margin-top: 0.75rem;
+}
+
+.grupos a {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.1rem 0;
+  text-decoration: none;
+}
+
+.grupos strong {
+  color: var(--seccion);
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+.grupos a:is(:hover, [data-senalada]) strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.grupos span {
+  color: var(--suave);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.resultados-biblioteca ul {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.resultados-biblioteca small {
+  display: block;
+  color: var(--suave);
+}
+
+.resultados-biblioteca {
+  margin-block: 1.25rem;
+}
+
+/* El estante, y debajo la misma biblioteca en una lista. */
+.biblioteca-cabecera {
+  display: grid;
+}
+
+.estante {
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.estante-escena {
+  height: clamp(12rem, 30vw, 24rem);
+}
+
+.estante canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity var(--cambio);
+  touch-action: pan-y;
+}
+
+.estante canvas[data-listo] {
+  opacity: 1;
+}
+
+.estante-rotulo {
+  display: grid;
+  align-content: start;
+  max-width: none;
+  /* Alto fijo: si creciera al señalar una obra, movería la lista bajo el dedo o el ratón. */
+  height: 3.25rem;
+  overflow: hidden;
+  margin-block: 0 clamp(1.5rem, 3vw, 2.25rem);
+  color: var(--suave);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: center;
+  animation: aparecer var(--cambio) var(--salida);
+}
+
+.estante-rotulo a {
+  display: grid;
+  color: inherit;
+  text-decoration: none;
+}
+
+.estante-rotulo strong {
+  color: var(--texto);
+  font: 500 1.1875rem / 1.4 var(--lectura);
+}
+
+/* El título y el detalle enteros están en la lista. */
+.estante-rotulo :is(strong, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cada apartado: de qué trata a la izquierda, lo que contiene a la derecha. */
+.biblioteca > section {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+  gap: 1rem clamp(2rem, 5vw, 4.5rem);
+  margin-top: 0;
+  padding-block: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--linea);
+}
+
+.biblioteca > section > header .nota {
+  margin-top: 0.4rem;
+}
+
+.obras li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
+  align-items: baseline;
+  gap: 0.15rem 1.5rem;
+  position: relative;
+  padding-block: 0.8rem;
+}
+
+.obras li:first-child {
+  padding-top: 0;
+}
+
+.obras li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.obras a {
+  font: 500 1.0625rem / 1.4 var(--lectura);
+  text-decoration: none;
+}
+
+/* Todo el renglón abre la obra. */
+.obras a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.obras small {
+  color: var(--suave);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.obras a:is(:hover, :focus-visible, [data-senalada]) {
+  color: var(--seccion);
+}
+
+.tus-investigaciones details {
+  border-top: 1px solid var(--linea);
+}
+
+.tus-investigaciones summary {
+  padding-block: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.tus-investigaciones summary small {
+  margin-left: 0.35rem;
+  color: var(--suave);
+  font-weight: 400;
+}
+
+.tus-investigaciones h3 {
+  margin: 0.25rem 0;
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.tus-investigaciones details p {
+  max-width: 42rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.enlaces-recursos {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 0.75rem 1rem;
+}
+
+.enlaces-recursos:empty {
+  display: none;
+}
+
+.enlaces-recursos li {
+  overflow-wrap: anywhere;
+}
+
+.enlaces-recursos small {
+  display: block;
+  color: var(--suave);
+}
+
+:is(.tus-investigaciones, .tus-recursos) > div > a {
+  display: inline-grid;
+  align-content: center;
+  min-height: 2.75rem;
+}
+
+@media (max-width: 60rem) {
+  .biblioteca > section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .estante {
+    margin-inline: calc(-0.5 * var(--margen));
+  }
+
+  .obras li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

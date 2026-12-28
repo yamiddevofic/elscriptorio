@@ -1,0 +1,26 @@
+[Unit]
+Description=El Scriptorio
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=scriptorio
+Group=scriptorio
+WorkingDirectory=/opt/scriptorio/app
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/scriptorio/scriptorio.env
+StateDirectory=scriptorio
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node src/servidor/index.ts
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/scriptorio
+
+[Install]
+WantedBy=multi-user.target

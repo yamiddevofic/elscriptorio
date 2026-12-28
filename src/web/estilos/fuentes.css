@@ -1,0 +1,59 @@
+/* Lo que complementa al Catecismo en una respuesta: notas propias y documentos oficiales. */
+
+.materiales li {
+  border-top: 1px solid var(--linea);
+}
+
+.materiales a {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.7rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.materiales a:hover span {
+  text-decoration: underline;
+}
+
+.materiales small {
+  flex: none;
+  min-width: 2.6rem;
+  color: var(--suave);
+  font-size: inherit;
+}
+
+.materiales .glosa-cifra {
+  color: var(--parte);
+}
+
+.materiales span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.contexto {
+  margin-top: 1rem;
+  font-size: 0.9375rem;
+}
+
+.contexto summary {
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.documentos-relacionados {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.65rem;
+  padding-left: 1.25rem;
+}
+
+.documentos-relacionados small {
+  display: block;
+  color: var(--suave);
+  line-height: 1.4;
+}

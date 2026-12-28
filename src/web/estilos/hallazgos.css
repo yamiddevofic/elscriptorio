@@ -1,0 +1,302 @@
+/* «Lo que encontrarás»: cuatro tarjetas iguales, con una hoja de muestra que sale del borde. */
+.encontraras {
+  text-align: center;
+}
+
+.encontraras ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: clamp(1.75rem, 4vw, 3rem);
+}
+
+/* Título, texto y hoja comparten renglón con la tarjeta de al lado, aunque un texto sea más largo. */
+.encontraras li {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  gap: 0;
+  overflow: hidden;
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1rem, 3vw, 2.25rem) 0;
+  border-radius: 24px;
+  background: var(--superficie);
+}
+
+.encontraras h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+
+.encontraras h3 a {
+  text-decoration: none;
+}
+
+/* Toda la tarjeta lleva a su página, con un solo enlace para el lector de pantalla. */
+.encontraras h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 24px;
+}
+
+.encontraras h3 a:focus-visible {
+  outline: none;
+}
+
+.encontraras h3 a:focus-visible::after {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+.encontraras li:has(a:hover) h3 a {
+  text-decoration: underline;
+}
+
+.encontraras li > p {
+  max-width: 38ch;
+  margin-top: 0.5rem;
+  color: var(--suave);
+  text-wrap: balance;
+}
+
+.vitrina {
+  display: grid;
+  align-content: center;
+  width: min(100%, 28rem);
+  height: 19rem;
+  overflow: hidden;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid var(--linea);
+  border-bottom: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--elevado);
+  line-height: 1.35;
+}
+
+/* Las cuatro partes, separadas en cruz como los cristales de una ventana. */
+.vitrina-partes {
+  --ciclo: 9s;
+  grid-template: repeat(2, 1fr) / repeat(2, minmax(0, 1fr));
+  align-content: stretch;
+}
+
+.vitrina-partes > span {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  color: var(--parte);
+}
+
+.vitrina-partes > span:nth-child(even) {
+  border-left: 1px solid var(--linea);
+}
+
+.vitrina-partes > span:nth-child(n + 3) {
+  border-top: 1px solid var(--linea);
+}
+
+.vitrina-partes .dibujo {
+  width: 4.25rem;
+  fill: var(--elevado);
+}
+
+.vitrina-partes small {
+  max-width: 10rem;
+  min-height: 2.7em;
+  color: var(--texto);
+  font-weight: 600;
+  font-size: 0.875rem;
+  text-wrap: balance;
+}
+
+.vitrina-respuesta {
+  gap: 1.75rem;
+  justify-items: center;
+  padding: 0 clamp(1rem, 6%, 2rem);
+}
+
+.vitrina-respuesta b,
+.vitrina-nota {
+  padding: 0.75rem 1.1rem;
+  border-radius: 14px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 500;
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+
+.vitrina-dialogo {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 1rem;
+  width: 100%;
+}
+
+.vitrina-dialogo .monje {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+.vitrina-lineas {
+  display: grid;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.renglon {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.15rem;
+}
+
+.renglon i {
+  height: 0.5rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--texto) 20%, transparent);
+}
+
+.renglon[data-marcado] i {
+  height: 1.15rem;
+  background: var(--marca);
+}
+
+.renglon .llamada {
+  font-size: 0.8125rem;
+}
+
+.vitrina-documentos {
+  grid-auto-rows: 1fr;
+  align-content: stretch;
+}
+
+.vitrina-documentos > span {
+  display: grid;
+  align-content: center;
+  padding: 0 1rem;
+  background: var(--elevado);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.vitrina-documentos > span + span {
+  border-top: 1px solid var(--linea);
+}
+
+.vitrina-documentos small {
+  color: var(--suave);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.vitrina-cuaderno {
+  justify-items: center;
+  padding: 0 clamp(1.25rem, 10%, 3rem);
+}
+
+.vitrina-nota {
+  margin-top: 1.4rem;
+}
+
+@media (max-width: 48rem) {
+  .encontraras ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vitrina {
+    height: 17.5rem;
+  }
+}
+
+/*
+ * Al bajar, cada tarjeta se posa como un folio sobre la mesa y luego cobra vida lo que lleva.
+ * Lo mueve el propio scroll. Donde el navegador no lo admite, o sin movimiento, ya está puesta.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .encontraras li {
+      --lado: -2.5rem;
+      --giro: -5deg;
+      view-timeline: --tarjeta block;
+      animation: posar linear both;
+      animation-timeline: --tarjeta;
+      animation-range: entry 0% cover 34%;
+    }
+
+    .encontraras li:nth-child(even) {
+      --lado: 2.5rem;
+      --giro: 5deg;
+    }
+
+    .vitrina-partes > span > *,
+    .vitrina-respuesta b,
+    .vitrina-documentos > span,
+    .vitrina-nota,
+    .renglon i,
+    .renglon .llamada {
+      animation: surgir linear both;
+      animation-timeline: --tarjeta;
+      animation-range: cover calc(14% + var(--turno, 0) * 4%) cover calc(30% + var(--turno, 0) * 4%);
+    }
+
+    .vitrina :nth-child(2) {
+      --turno: 1;
+    }
+
+    .vitrina :nth-child(3) {
+      --turno: 2;
+    }
+
+    .vitrina :nth-child(4) {
+      --turno: 3;
+    }
+
+    /* Cada línea se escribe de izquierda a derecha, y al final aparece su cita. */
+    .renglon i {
+      transform-origin: left;
+      animation-name: escribir;
+    }
+
+    .renglon .llamada,
+    .vitrina-nota {
+      --turno: 3;
+    }
+
+    /* Los documentos salen de una pila. */
+    .vitrina-documentos > span {
+      animation-name: repartir;
+    }
+  }
+}
+
+@keyframes posar {
+  from {
+    transform: translate(var(--lado), 7rem) rotate(var(--giro));
+  }
+}
+
+@keyframes surgir {
+  from {
+    transform: translateY(1.25rem) scale(0.6);
+  }
+}
+
+@keyframes escribir {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes repartir {
+  from {
+    transform: translateY(calc(var(--turno, 0) * -100%));
+  }
+}

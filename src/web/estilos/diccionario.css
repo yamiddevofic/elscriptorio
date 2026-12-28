@@ -1,0 +1,59 @@
+/* El diccionario: las letras y cada palabra con su definición. */
+
+.diccionario .filtros {
+  margin-top: 1.5rem;
+}
+
+.letras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-block: 1.5rem 0;
+}
+
+.letras button {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: var(--suave);
+  font: 600 1rem / 1 var(--interfaz);
+  cursor: pointer;
+}
+
+.letras button:hover {
+  border-color: var(--borde);
+  color: var(--texto);
+}
+
+.letras button[aria-current] {
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.hoja .diccionario-titulo {
+  margin-block: 1.5rem 0.25rem;
+}
+
+.terminos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.termino {
+  padding-block: 1.1rem 0.4rem;
+  border-top: 1px solid var(--linea);
+}
+
+.hoja .termino > * {
+  margin-block: 0 0.4rem;
+}
+
+.termino-definicion {
+  font-family: var(--lectura);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}

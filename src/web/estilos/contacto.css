@@ -1,0 +1,178 @@
+/* Contacto: los canales a un lado y el formulario de PQRS al otro. */
+
+.contacto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 2.25rem) clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.contacto h1 {
+  grid-column: 1 / -1;
+}
+
+.contacto .destacado {
+  font-weight: 500;
+  font-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  line-height: 1.35;
+}
+
+.contacto-canales {
+  display: grid;
+  gap: 1rem;
+}
+
+.contacto-canales p:not(.destacado),
+.contacto-canales li span {
+  color: var(--suave);
+}
+
+.contacto-canales ul {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.contacto-canales li span {
+  display: block;
+  font-size: 0.9375rem;
+}
+
+.contacto-canales li a {
+  display: inline-grid;
+  align-content: center;
+  min-height: 2.75rem;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  font-size: 1.125rem;
+}
+
+.pqrs {
+  display: grid;
+  gap: 1.1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: 20px;
+  background: var(--superficie);
+}
+
+.pqrs fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.pqrs legend {
+  padding: 0;
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+
+.pqrs fieldset label {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+/* El botón de opción sigue ahí para el teclado y el lector; lo que se ve es la ficha entera. */
+.pqrs fieldset input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pqrs fieldset label > span {
+  display: grid;
+  align-content: center;
+  gap: 0.1rem;
+  height: 100%;
+  min-height: 3.75rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  background: var(--elevado);
+  line-height: 1.3;
+}
+
+.pqrs fieldset small {
+  color: var(--suave);
+  font-size: 0.8125rem;
+}
+
+.pqrs fieldset input:checked + span {
+  border-color: var(--texto);
+  box-shadow: inset 0 0 0 1px var(--texto);
+}
+
+.pqrs fieldset input:focus-visible + span {
+  outline: 3px solid var(--texto);
+  outline-offset: 2px;
+}
+
+.pqrs > label {
+  font-weight: 600;
+}
+
+.pqrs > label small {
+  color: var(--suave);
+  font-weight: 400;
+  font-size: 0.875rem;
+}
+
+.pqrs textarea,
+.pqrs > label input {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  margin-top: 0.4rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--elevado);
+  color: inherit;
+  font: 1rem / 1.45 var(--interfaz);
+  resize: vertical;
+}
+
+.pqrs textarea {
+  field-sizing: content;
+  min-height: 7rem;
+  max-height: 18rem;
+}
+
+.pqrs-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.pqrs-acciones button {
+  min-height: 2.9rem;
+  padding-inline: 0.75rem;
+}
+
+.pqrs .principal {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.pqrs .principal:hover {
+  background: color-mix(in srgb, var(--texto) 85%, var(--fondo));
+}
+
+.pqrs > p {
+  color: var(--suave);
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 48rem) {
+  .contacto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

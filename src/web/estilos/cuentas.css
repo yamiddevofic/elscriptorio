@@ -1,0 +1,111 @@
+.ingreso {
+  max-width: calc(36rem + 2 * var(--margen));
+}
+
+.ingreso .ingreso-panel {
+  margin-top: 1.5rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--linea);
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.ingreso-opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  border: 0;
+}
+
+.ingreso-opciones legend {
+  margin-bottom: 0.65rem;
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+
+.ingreso-opciones button[aria-pressed="true"] {
+  border-color: var(--texto);
+  color: var(--texto);
+}
+
+.ingreso-formulario {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 30rem;
+  margin-top: 1.5rem;
+}
+
+.ingreso-formulario label {
+  margin-top: 0.65rem;
+  color: var(--texto);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.ingreso-formulario input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+
+.ingreso-formulario input:focus-visible {
+  outline: 2px solid var(--texto);
+  outline-offset: 2px;
+}
+
+.ingreso-formulario button,
+.ingreso-panel button {
+  justify-self: start;
+  margin-top: 0.75rem;
+  padding-inline: 1.1rem;
+}
+
+.ingreso-access {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  max-width: 30rem;
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linea);
+}
+
+.ingreso-access > span {
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+
+.ingreso-access .boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.ingreso-access .boton:hover,
+.ingreso-access .boton:focus-visible {
+  border-color: var(--texto);
+  color: var(--texto);
+}
+
+.ingreso-error {
+  color: var(--parte-3);
+  font-weight: 600;
+}
+
+.ingreso-mensaje {
+  max-width: 35rem;
+  padding: 0.9rem 1rem;
+  border-left: 3px solid var(--parte);
+  background: var(--superficie);
+}

@@ -1,0 +1,638 @@
+/* Lectura de un pasaje, y lo que se hace con él: subrayar, comentar, preguntar y compartir. */
+
+.icono {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.con-icono,
+.lectura header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.9375rem;
+}
+
+.lectura header button[hidden] {
+  display: none;
+}
+
+.lectura {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 45.5rem) minmax(0, 18rem);
+  justify-content: space-between;
+  align-content: start;
+  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+}
+
+.lectura header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  max-width: 45.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.lectura header h1 {
+  flex: 1 1 16rem;
+}
+
+.hoja.lectura header .nota {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+/* El tema se dice una vez y encabeza sus numerales. */
+.hoja .tema-de-lectura {
+  margin-top: 0;
+  padding-top: 1.5rem;
+}
+
+.tema-de-lectura + .tema-de-lectura {
+  margin-top: 1rem;
+  border-top: 1px solid var(--linea);
+}
+
+.tema-de-lectura h2 {
+  font-size: 1.1875rem;
+}
+
+.tema-de-lectura .numeral {
+  padding-block: 1rem;
+}
+
+.tema-de-lectura .numeral + .numeral {
+  border-top: 0;
+}
+
+.tema-de-lectura .numeral-texto {
+  margin-top: 0;
+}
+
+/* Sin el texto a mano, la página es un índice: un renglón por tema. */
+.indice-oficial {
+  margin-block: 1.25rem 1.5rem;
+}
+
+.indice-oficial li + li {
+  border-top: 1px solid var(--linea);
+}
+
+.indice-oficial a {
+  display: grid;
+  grid-template-columns: 7.25rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-block: 1.05rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.indice-oficial .numeral-cifra {
+  grid-row: auto;
+  font-size: 1.0625rem;
+  white-space: nowrap;
+}
+
+.indice-oficial .icono {
+  align-self: center;
+  color: var(--suave);
+  transition: translate var(--breve) var(--salida);
+}
+
+.indice-oficial a:is(:hover, :focus-visible) {
+  color: var(--parte);
+}
+
+.indice-oficial a:is(:hover, :focus-visible) .icono {
+  color: inherit;
+  translate: 3px -3px;
+}
+
+.capitulos-vecinos {
+  align-self: start;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--linea);
+}
+
+.capitulos-vecinos h2 {
+  margin-bottom: 0.4rem;
+  color: var(--suave);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+}
+
+.capitulos-vecinos a {
+  display: block;
+  padding-block: 0.55rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.capitulos-vecinos a:hover {
+  color: var(--texto);
+}
+
+.capitulos-vecinos a[aria-current] {
+  margin-left: calc(-1.5rem - 1px);
+  padding-left: 1.5rem;
+  border-left: 2px solid var(--parte);
+  color: var(--texto);
+  font-weight: 650;
+}
+
+.numeral h2 {
+  display: contents;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.numeral-cifra a {
+  text-decoration: none;
+}
+
+.numeral-cifra a:hover {
+  text-decoration: underline;
+}
+
+.numeral-texto[data-plegado] > p:nth-last-of-type(1)::after {
+  content: "…";
+}
+
+/* Los textos sin número de la edición oficial, antes del numeral al que preceden. */
+.previo {
+  grid-column: 2;
+  margin-bottom: 1.5rem;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--parte);
+  font-family: var(--lectura);
+}
+
+.previo p + p {
+  margin-top: 0.4rem;
+}
+
+.previo .previo-titulo {
+  margin-top: 1.1rem;
+  font: 600 1rem / 1.4 var(--interfaz);
+}
+
+.previo .previo-titulo:first-child {
+  margin-top: 0;
+}
+
+.subrayado {
+  background: var(--marca);
+  border-radius: 3px;
+  text-decoration: underline 1px;
+  text-decoration-color: var(--borde);
+  cursor: pointer;
+}
+
+.subrayado[data-comentado] {
+  text-decoration: underline 2px;
+  text-decoration-color: var(--texto);
+}
+
+.numeral-acciones {
+  display: flex;
+  gap: 0.15rem;
+  margin: 0.6rem 0 0 -0.6rem;
+}
+
+.numeral-acciones button,
+.flotante button:not(.enlace, .con-icono) {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  color: var(--suave);
+}
+
+.numeral-acciones button:hover,
+.numeral-acciones button:focus-visible {
+  color: var(--texto);
+}
+
+/* Con ratón, las acciones de un numeral no compiten con su texto hasta que hacen falta. */
+@media (hover: hover) {
+  .numeral-acciones {
+    opacity: 0.45;
+    transition: opacity var(--breve);
+  }
+
+  .numeral:hover .numeral-acciones,
+  .numeral-acciones:focus-within {
+    opacity: 1;
+  }
+}
+
+.comentarios {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+  font: 0.9375rem / 1.55 var(--interfaz);
+}
+
+.comentarios li {
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: var(--superficie);
+}
+
+.comentarios p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comentarios .enlace {
+  margin-right: 1rem;
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+
+[data-peligro] {
+  color: var(--parte-3) !important;
+}
+
+.pasar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  max-width: 45.5rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--linea);
+  font-variant-numeric: tabular-nums;
+}
+
+.pasar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+
+.pasar a:hover {
+  text-decoration: underline;
+}
+
+.relacionado {
+  display: grid;
+  align-content: start;
+  gap: 2rem;
+}
+
+.hoja .relacionado section,
+.turno .de-tu-cuaderno {
+  margin-top: 0;
+}
+
+.turno .de-tu-cuaderno {
+  max-width: 45.5rem;
+  margin-top: 1.5rem;
+}
+
+.relacionado h2,
+.de-tu-cuaderno :is(h2, h3) {
+  margin: 0 0 0.35rem;
+  color: var(--suave);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+}
+
+.respuesta .con-icono {
+  margin-top: 1rem;
+}
+
+/* Barra que aparece junto a lo seleccionado. */
+
+.flotante {
+  position: absolute;
+  z-index: 3;
+  top: var(--y);
+  left: clamp(8.5rem, var(--x), 100% - 8.5rem);
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: var(--texto);
+  color: var(--fondo);
+  box-shadow: 0 8px 28px -10px rgb(0 0 0 / 45%);
+  translate: -50% calc(-100% - 0.6rem);
+  animation: aparecer var(--breve);
+}
+
+.flotante[data-debajo] {
+  translate: -50% 0.6rem;
+}
+
+/* Por encima del chat de Antonio. */
+.flotante:has(.con-icono) {
+  z-index: 6;
+}
+
+.flotante .con-icono {
+  border: 0;
+  white-space: nowrap;
+}
+
+.flotante button:not(.enlace) {
+  color: inherit;
+}
+
+.flotante button:not(.enlace):hover {
+  background: color-mix(in srgb, var(--fondo) 18%, transparent);
+}
+
+.flotante .enlace {
+  padding: 0.6rem 0.8rem;
+  color: inherit;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.flotante .enlace[data-peligro] {
+  color: inherit !important;
+}
+
+/* El teléfono pone su propio menú sobre la selección: las herramientas van abajo. */
+@media (pointer: coarse) {
+  .flotante,
+  .flotante[data-debajo] {
+    position: fixed;
+    inset: auto 0 max(0.75rem, env(safe-area-inset-bottom)) 0;
+    width: max-content;
+    margin-inline: auto;
+    translate: none;
+  }
+
+  .flotante button:not(.enlace) {
+    height: 3rem;
+  }
+
+  .flotante button:not(.enlace, .con-icono) {
+    width: 3.25rem;
+  }
+}
+
+/* Ventanas */
+
+.dialogo {
+  position: relative;
+  width: min(34rem, 100vw - 2rem);
+  max-height: min(44rem, 100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--linea);
+  border-radius: 18px;
+  background: var(--fondo);
+  color: var(--texto);
+  animation: asomar 220ms var(--salida);
+}
+
+.dialogo::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.dialogo > div,
+.dialogo form {
+  display: grid;
+  gap: 1rem;
+}
+
+.dialogo > div {
+  padding: 1.5rem;
+}
+
+.dialogo > div > h2 {
+  max-width: calc(100% - 2.75rem);
+}
+
+/* Las citas compartidas y sus botones no deben forzar el ancho del diálogo. */
+.dialogo:has(.cita) > div,
+.dialogo:has(.cita) :is(.cita, .opciones, .redes) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.dialogo:has(.cita) .cita :is(blockquote, figcaption) {
+  overflow-wrap: anywhere;
+}
+
+.dialogo:has(.cita) :is(.opciones button, .redes a) {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.dialogo-cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--suave);
+}
+
+.dialogo-cerrar:hover {
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.dialogo-cerrar svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.dialogo .enlace {
+  justify-self: start;
+  min-height: 2.75rem;
+}
+
+.cita {
+  margin: 0;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radio);
+  background: var(--superficie);
+}
+
+.cita blockquote,
+.cita-breve {
+  max-height: 14rem;
+  margin: 0;
+  overflow: auto;
+  font-family: var(--lectura);
+  white-space: pre-line;
+}
+
+.cita figcaption {
+  margin-top: 0.6rem;
+  color: var(--suave);
+  font-size: 0.875rem;
+}
+
+.cita-breve {
+  max-height: 7.5rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.dialogo label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.dialogo textarea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: inherit;
+  font: 1rem / 1.55 var(--interfaz);
+  resize: vertical;
+}
+
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.opciones button {
+  font-size: 0.9375rem;
+}
+
+.principal {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: var(--fondo);
+}
+
+.principal:hover {
+  background: var(--texto);
+  opacity: 0.86;
+}
+
+.redes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+}
+
+.redes a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.redes a:hover {
+  border-color: var(--texto);
+}
+
+.dialogo .nota:empty {
+  display: none;
+}
+
+@media (max-width: 60rem) {
+  .lectura {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 60rem) {
+  .capitulos-vecinos {
+    padding: 1.5rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--linea);
+  }
+
+  .capitulos-vecinos a[aria-current] {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+    color: var(--parte);
+  }
+}
+
+@media (max-width: 48rem) {
+  .indice-oficial a {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .indice-oficial .numeral-cifra {
+    grid-column: 1 / -1;
+    font-size: 0.9375rem;
+  }
+
+  .previo {
+    grid-column: 1;
+  }
+
+  .numeral-acciones {
+    margin-top: 0.4rem;
+  }
+
+  .dialogo {
+    width: 100vw;
+    max-width: none;
+    margin-bottom: 0;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .dialogo:has(.cita) {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+  }
+
+  .opciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opciones button {
+    min-height: 2.9rem;
+    padding-inline: 0.5rem;
+    line-height: 1.2;
+  }
+}

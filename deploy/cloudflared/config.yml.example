@@ -1,0 +1,11 @@
+# Copiar a /etc/cloudflared/config.yml y sustituir el identificador.
+tunnel: REEMPLAZAR_UUID_DEL_TUNEL
+credentials-file: /etc/cloudflared/REEMPLAZAR_UUID_DEL_TUNEL.json
+
+ingress:
+  - hostname: scriptorio.yamid.dev
+    service: http://127.0.0.1:4310
+  # Tu instancia completa. No la agregues sin haber creado antes su aplicación de Access (ADR-011).
+  # - hostname: TU_SUBDOMINIO_PRIVADO.yamid.dev
+  #   service: http://127.0.0.1:4312
+  - service: http_status:404
