@@ -135,19 +135,37 @@ const MARGEN = 96;
 /** Un texto más largo no se leería en una imagen. */
 export const MAX_IMAGEN = 700;
 
-function enLineas(lienzo: CanvasRenderingContext2D, texto: string, ancho: number): string[] {
-  return texto.split('\n').flatMap((parrafo) => {
-    const lineas: string[] = [];
-    let actual = '';
-    for (const palabra of parrafo.split(' ')) {
-      const prueba = actual ? `${actual} ${palabra}` : palabra;
-      if (actual && lienzo.measureText(prueba).width > ancho) {
-        lineas.push(actual);
-        actual = palabra;
-      } else actual = prueba;
-    }
-    return [...lineas, actual];
-  });
+function enLineas(lienzo: CanvasRenderingContext2D, texto: string, ancho: number): string[][] {
+  return texto
+    .split(/\n+/u)
+    .map((parrafo) => parrafo.trim())
+    .filter(Boolean)
+    .map((parrafo) => {
+      const lineas: string[] = [];
+      let actual = '';
+      for (const palabra of parrafo.split(/\s+/u)) {
+        if (lienzo.measureText(palabra).width > ancho) {
+          if (actual) lineas.push(actual);
+          actual = '';
+          let parte = '';
+          for (const caracter of palabra) {
+            if (parte && lienzo.measureText(parte + caracter).width > ancho) {
+              lineas.push(parte);
+              parte = caracter;
+            } else parte += caracter;
+          }
+          actual = parte;
+          continue;
+        }
+        const prueba = actual ? `${actual} ${palabra}` : palabra;
+        if (actual && lienzo.measureText(prueba).width > ancho) {
+          lineas.push(actual);
+          actual = palabra;
+        } else actual = prueba;
+      }
+      if (actual) lineas.push(actual);
+      return lineas;
+    });
 }
 
 /** Dibuja la cita en un cuadrado con los colores del tema actual. */
@@ -159,29 +177,55 @@ export async function comoImagen({ texto, referencia: de }: Compartible): Promis
   if (!c) return null;
   const { color, backgroundColor } = getComputedStyle(document.documentElement);
   await Promise.all([
-    document.fonts.load('500 48px "Literata Variable"', texto),
-    document.fonts.load('600 30px "Schibsted Grotesk Variable"', de),
+    document.fonts.load('500 68px "Literata Variable"', texto),
+    document.fonts.load('600 24px "Schibsted Grotesk Variable"', de),
   ]);
   c.fillStyle = backgroundColor;
   c.fillRect(0, 0, LADO, LADO);
   c.fillStyle = color;
 
-  const alto = LADO - 2 * MARGEN - 140;
+  const ancho = LADO - 2 * MARGEN;
+  const tamanoPie = 24;
+  const altoLineaPie = tamanoPie * 1.4;
+  c.font = `600 ${tamanoPie}px "Schibsted Grotesk Variable", system-ui, sans-serif`;
+  const lineasPie = enLineas(c, de, ancho).flat();
+  const altoPie = 3 + 20 + lineasPie.length * altoLineaPie;
+  const yRegla = LADO - MARGEN - altoPie;
+  const inicioTexto = MARGEN + 24;
+  const finTexto = yRegla - 48;
+  const altoDisponible = finTexto - inicioTexto;
+
   let cuerpo = 68;
-  let lineas: string[];
-  do {
-    cuerpo -= 2;
+  let parrafos: string[][] = [];
+  let altoTexto = 0;
+  for (let tamano = 68; tamano >= 24; tamano -= 2) {
+    cuerpo = tamano;
     c.font = `500 ${cuerpo}px "Literata Variable", Georgia, serif`;
-    lineas = enLineas(c, texto, LADO - 2 * MARGEN);
-  } while (cuerpo > 24 && lineas.length * cuerpo * 1.45 > alto);
+    parrafos = enLineas(c, texto, ancho);
+    const interlineado = cuerpo * 1.32;
+    altoTexto = parrafos.reduce(
+      (alto, lineas, indice) =>
+        alto + lineas.length * interlineado + (indice > 0 ? cuerpo * 0.55 : 0),
+      0,
+    );
+    if (altoTexto <= altoDisponible) break;
+  }
+
   c.textBaseline = 'top';
-  lineas.forEach((linea, i) => {
-    c.fillText(linea, MARGEN, MARGEN + i * cuerpo * 1.45);
+  let y = inicioTexto + Math.max(0, (altoDisponible - altoTexto) / 2);
+  parrafos.forEach((lineas, indice) => {
+    if (indice > 0) y += cuerpo * 0.55;
+    for (const linea of lineas) {
+      c.fillText(linea, MARGEN, y);
+      y += cuerpo * 1.32;
+    }
   });
 
-  c.font = '600 30px "Schibsted Grotesk Variable", system-ui, sans-serif';
-  c.fillRect(MARGEN, LADO - MARGEN - 74, 64, 3);
-  c.fillText(de, MARGEN, LADO - MARGEN - 40);
+  c.font = `600 ${tamanoPie}px "Schibsted Grotesk Variable", system-ui, sans-serif`;
+  c.fillRect(MARGEN, yRegla, 64, 3);
+  lineasPie.forEach((linea, indice) => {
+    c.fillText(linea, MARGEN, yRegla + 22 + indice * altoLineaPie);
+  });
   return new Promise((resolver) => lienzo.toBlob(resolver, 'image/png'));
 }
 
