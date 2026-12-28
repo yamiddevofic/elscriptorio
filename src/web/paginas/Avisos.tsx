@@ -7,9 +7,7 @@ export function NoEncontrada() {
       <h1>Esta página no existe</h1>
       <p>Puede que la dirección tenga un error o que el contenido haya cambiado de lugar.</p>
       <p>
-        <Link to="/" viewTransition>
-          Volver al escritorio
-        </Link>
+        <Link to="/">Volver al escritorio</Link>
       </p>
     </article>
   );

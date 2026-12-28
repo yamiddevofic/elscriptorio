@@ -95,7 +95,7 @@ export function Marco() {
         Ir al contenido
       </a>
       <header className="cabecera" data-fija={(pathname === '/' && abajo) || undefined}>
-        <Link to="/" className="marca" viewTransition>
+        <Link to="/" className="marca">
           <Emblema />
           <span>El Scriptorio</span>
         </Link>

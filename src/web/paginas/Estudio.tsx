@@ -67,7 +67,7 @@ export function Estudio() {
           className="enlace"
           onClick={() => {
             empezarDeNuevo();
-            navegar('/', { viewTransition: true });
+            navegar('/');
           }}
         >
           Empezar un estudio nuevo

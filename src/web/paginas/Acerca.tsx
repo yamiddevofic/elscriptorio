@@ -14,13 +14,11 @@ export function Acerca() {
       </p>
       <h2>Consulta y recuperación de información</h2>
       <p>
-        <Link to="/" viewTransition>
-          La barra principal
-        </Link>{' '}
-        clasifica la entrada en una de tres operaciones: búsqueda de términos en los numerales,
-        apertura directa de un numeral o pregunta en lenguaje natural al asistente. La interfaz
-        permite confirmar o cambiar la operación antes de enviarla. La búsqueda combina coincidencia
-        léxica y, cuando el índice semántico está disponible, similitud mediante embeddings.
+        <Link to="/">La barra principal</Link> clasifica la entrada en una de tres operaciones:
+        búsqueda de términos en los numerales, apertura directa de un numeral o pregunta en lenguaje
+        natural al asistente. La interfaz permite confirmar o cambiar la operación antes de
+        enviarla. La búsqueda combina coincidencia léxica y, cuando el índice semántico está
+        disponible, similitud mediante embeddings.
       </p>
       <h2>Texto base y trazabilidad</h2>
       <p>
