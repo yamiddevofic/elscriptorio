@@ -48,6 +48,26 @@
   margin-top: 0.2rem;
 }
 
+.antiguo-subrayado {
+  cursor: text;
+}
+
+.antiguo-anotaciones {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linea);
+  font-family: var(--interfaz);
+}
+
+.antiguo-anotaciones h3 {
+  margin-bottom: 0.85rem;
+  font-size: 1rem;
+}
+
+.antiguo-anotaciones .cita-breve {
+  margin-bottom: 0.5rem;
+}
+
 /* Adonde lleva una cita. */
 .antiguo-texto :target {
   background: var(--superficie);

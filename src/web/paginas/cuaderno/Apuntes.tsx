@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { CATECISMOS_ANTIGUOS, rutaAntigua } from '../../../conocimiento/catecismos-antiguos.ts';
 import { adjuntar } from '../../../dominio/adjunto.ts';
 import { NOMBRE_AGENTE } from '../../../dominio/agente.ts';
 import { referencia } from '../../../dominio/cita.ts';
 import { llano } from '../../../dominio/palabras.ts';
 import { Borrar } from '../../componentes/Borrar.tsx';
 import { DeTuCuaderno } from '../../componentes/DeTuCuaderno.tsx';
+import { FormularioAnotacionAstete } from '../../componentes/FormularioAnotacionAstete.tsx';
 import { FormularioApunte } from '../../componentes/FormularioApunte.tsx';
 import { Imagenes } from '../../componentes/Imagenes.tsx';
-import type { ApunteVista } from '../../consultas-cuaderno.ts';
-import { borrarApunte, useCuaderno } from '../../cuaderno.ts';
+import type { AnotacionAsteteVista, ApunteVista } from '../../consultas-cuaderno.ts';
+import { borrarAnotacionAstete, borrarApunte, useCuaderno } from '../../cuaderno.ts';
 import { diaDe } from '../../fechas.ts';
 import { compartiendo, preguntando } from '../../pasaje.ts';
 import { crearEnsayo } from './ensayos.ts';
 
 /** Subrayados, comentarios y notas sueltas, en una sola lista. */
 export function Apuntes() {
-  const { apuntes } = useCuaderno();
+  const { apuntes, anotacionesAstete } = useCuaderno();
   const [parametros, ponerParametros] = useSearchParams();
   const navegar = useNavigate();
   const contiene = parametros.get('contiene') ?? '';
@@ -26,6 +28,16 @@ export function Apuntes() {
     const suyo = llano(`${a.numero ?? ''} ${a.cita ?? ''} ${a.texto} ${descripciones}`);
     return buscadas.every((p) => suyo.includes(p));
   });
+  const secciones = new Map(
+    CATECISMOS_ANTIGUOS.find((c) => c.id === 'astete')?.secciones.map((s) => [s.id, s.titulo]) ??
+      [],
+  );
+  const visiblesAstete = anotacionesAstete.filter((a) =>
+    buscadas.every((palabra) =>
+      llano(`${secciones.get(a.seccion) ?? ''} ${a.cita} ${a.texto}`).includes(palabra),
+    ),
+  );
+  const totalApuntes = apuntes.length + anotacionesAstete.length;
 
   const escribirEnsayo = async () => {
     const id = await crearEnsayo('Ensayo sin título', visibles.map(comoBloque).join('\n\n'));
@@ -37,7 +49,7 @@ export function Apuntes() {
       <title>Apuntes · El Scriptorio</title>
       <h2 id="apartado">Apuntes</h2>
       <FormularioApunte rotulo="Nota nueva" guia="Escribe una nota o pega una imagen" />
-      {apuntes.length > 0 && (
+      {totalApuntes > 0 && (
         <input
           type="search"
           value={contiene}
@@ -48,13 +60,13 @@ export function Apuntes() {
           }
         />
       )}
-      {apuntes.length === 0 && (
+      {apuntes.length === 0 && anotacionesAstete.length === 0 && (
         <p className="nota">
           Aquí se reúne lo que subrayes y comentes al leer el <Link to="/catecismo">Catecismo</Link>
           , junto con tus notas sueltas.
         </p>
       )}
-      {apuntes.length > 0 && visibles.length === 0 && (
+      {totalApuntes > 0 && visibles.length === 0 && visiblesAstete.length === 0 && (
         <p role="status">Ningún apunte contiene esas palabras.</p>
       )}
       <ul className="fichas">
@@ -62,6 +74,20 @@ export function Apuntes() {
           <Ficha key={apunte.id} apunte={apunte} />
         ))}
       </ul>
+      {visiblesAstete.length > 0 && (
+        <section className="apuntes-astete" aria-labelledby="apuntes-astete-titulo">
+          <h3 id="apuntes-astete-titulo">Fragmentos de Astete</h3>
+          <ul className="fichas">
+            {visiblesAstete.map((anotacion) => (
+              <FichaAstete
+                key={anotacion.id}
+                anotacion={anotacion}
+                titulo={secciones.get(anotacion.seccion) ?? anotacion.seccion}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
       {visibles.length > 1 && (
         <button type="button" onClick={escribirEnsayo}>
           Escribir un ensayo con estos {visibles.length} apuntes
@@ -71,6 +97,45 @@ export function Apuntes() {
         <DeTuCuaderno texto={contiene} titulo="También se parece" />
       )}
     </section>
+  );
+}
+
+function FichaAstete({ anotacion, titulo }: { anotacion: AnotacionAsteteVista; titulo: string }) {
+  const [cambiando, setCambiando] = useState(false);
+  const terminar = () => setCambiando(false);
+  return (
+    <li>
+      <p className="ficha-origen">
+        <Link to={`${rutaAntigua('astete', anotacion.seccion)}#p-${anotacion.desdeBloque}`}>
+          Astete · {titulo}
+        </Link>
+        <time dateTime={anotacion.actualizado}>{diaDe(anotacion.actualizado)}</time>
+      </p>
+      <blockquote>{anotacion.cita}</blockquote>
+      {cambiando ? (
+        <FormularioAnotacionAstete
+          rango={anotacion}
+          cita={anotacion.cita}
+          anotacion={anotacion}
+          alTerminar={terminar}
+          alCancelar={terminar}
+        />
+      ) : (
+        <>
+          {anotacion.texto && <p className="ficha-texto">{anotacion.texto}</p>}
+          <p className="ficha-acciones">
+            <button type="button" className="enlace" onClick={() => setCambiando(true)}>
+              {anotacion.texto ? 'Cambiar comentario' : 'Comentar'}
+            </button>
+            <Borrar
+              texto="Quitar subrayado"
+              confirmar="Sí, quitar"
+              alBorrar={() => void borrarAnotacionAstete(anotacion.id)}
+            />
+          </p>
+        </>
+      )}
+    </li>
   );
 }
 

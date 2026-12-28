@@ -1,8 +1,10 @@
+import type { AnotacionAstete } from '../dominio/anotacion-astete.ts';
 import {
   type Apunte,
   claveDeEntrada,
   type Ensayo,
   type Entrada,
+  type NuevaAnotacionAstete,
   type RepositorioCuaderno,
 } from '../dominio/cuaderno.ts';
 import type { Imagen, NuevaImagen } from '../dominio/imagen.ts';
@@ -24,6 +26,28 @@ export function repositorioCuaderno(
     'UPDATE apunte SET texto = ?, actualizado = ? WHERE id = ? AND cuenta_id IS ? RETURNING *',
   );
   const borrarApunte = base.prepare('DELETE FROM apunte WHERE id = ? AND cuenta_id IS ?');
+
+  const anotacionesAstete = base.prepare(`
+    SELECT id, seccion, desde_bloque AS desdeBloque, desde,
+           hasta_bloque AS hastaBloque, hasta, cita, texto, creado, actualizado
+      FROM anotacion_astete
+     WHERE cuenta_id IS :cuentaId
+     ORDER BY actualizado DESC, id DESC`);
+  const crearAnotacionAstete = base.prepare(`
+    INSERT INTO anotacion_astete
+      (seccion, desde_bloque, desde, hasta_bloque, hasta, cita, texto, creado, actualizado, cuenta_id)
+    VALUES
+      (:seccion, :desdeBloque, :desde, :hastaBloque, :hasta, :cita, :texto, :fecha, :fecha, :cuentaId)
+    RETURNING id, seccion, desde_bloque AS desdeBloque, desde,
+              hasta_bloque AS hastaBloque, hasta, cita, texto, creado, actualizado`);
+  const cambiarAnotacionAstete = base.prepare(`
+    UPDATE anotacion_astete SET texto = ?, actualizado = ?
+     WHERE id = ? AND cuenta_id IS ?
+     RETURNING id, seccion, desde_bloque AS desdeBloque, desde,
+               hasta_bloque AS hastaBloque, hasta, cita, texto, creado, actualizado`);
+  const borrarAnotacionAstete = base.prepare(
+    'DELETE FROM anotacion_astete WHERE id = ? AND cuenta_id IS ?',
+  );
 
   // Una imagen es de quien sea dueño de su apunte: cada consulta pasa por él.
   const SUYA = 'apunte_id IN (SELECT id FROM apunte WHERE cuenta_id IS :cuentaId)';
@@ -97,6 +121,20 @@ export function repositorioCuaderno(
       return fila && conImagenes([fila])[0];
     },
     borrarApunte: (id) => void borrarApunte.run(id, cuentaId),
+    anotacionesAstete: () => anotacionesAstete.all({ cuentaId }) as unknown as AnotacionAstete[],
+    crearAnotacionAstete(nueva: NuevaAnotacionAstete) {
+      return crearAnotacionAstete.get({
+        ...nueva,
+        fecha: ahora(),
+        cuentaId,
+      }) as unknown as AnotacionAstete;
+    },
+    cambiarAnotacionAstete(id, texto) {
+      return cambiarAnotacionAstete.get(texto, ahora(), id, cuentaId) as
+        | AnotacionAstete
+        | undefined;
+    },
+    borrarAnotacionAstete: (id) => void borrarAnotacionAstete.run(id, cuentaId),
     ponerImagen(apunteId, nueva: NuevaImagen) {
       const fila = ponerImagen.get({ ...nueva, apunteId, fecha: ahora(), cuentaId });
       return fila && comoImagen(fila as unknown as FilaImagen);

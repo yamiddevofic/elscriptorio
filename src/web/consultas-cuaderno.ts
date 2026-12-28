@@ -1,12 +1,14 @@
 import { gql } from '@urql/core';
-import { Client, cacheExchange, fetchExchange } from 'urql';
+import { Client, fetchExchange } from 'urql';
+import type { AnotacionAstete } from '../dominio/anotacion-astete.ts';
 import type { Imagen } from '../dominio/imagen.ts';
 import type { MaterialVista } from './consultas.ts';
 
-/** El cuaderno tiene su propia API: solo existe cuando la aplicación corre en este equipo. */
+/** El servidor resuelve el cuaderno local o el de la cuenta de esta sesión. */
 export const clienteCuaderno = new Client({
   url: '/cuaderno/graphql',
-  exchanges: [cacheExchange, fetchExchange],
+  // No se comparte una caché entre sesiones: cambiar de cuenta no debe mostrar notas ajenas.
+  exchanges: [fetchExchange],
   preferGetMethod: false,
 });
 
@@ -19,6 +21,8 @@ export interface ApunteVista {
   imagenes: Imagen[];
   actualizado: string;
 }
+
+export type AnotacionAsteteVista = AnotacionAstete;
 
 /** `datos` va en base64. */
 export interface ImagenNueva extends Omit<Imagen, 'id'> {
@@ -67,6 +71,76 @@ export const APUNTES = gql<{ apuntes: ApunteVista[] }, Nada>`
     }
   }
   ${APUNTE}
+`;
+
+const ANOTACION_ASTETE = gql`
+  fragment CamposAnotacionAstete on AnotacionAstete {
+    id
+    seccion
+    desdeBloque
+    desde
+    hastaBloque
+    hasta
+    cita
+    texto
+    creado
+    actualizado
+  }
+`;
+
+export const ANOTACIONES_ASTETE = gql<{ anotacionesAstete: AnotacionAsteteVista[] }, Nada>`
+  query AnotacionesAstete {
+    anotacionesAstete {
+      ...CamposAnotacionAstete
+    }
+  }
+  ${ANOTACION_ASTETE}
+`;
+
+export const CREAR_ANOTACION_ASTETE = gql<
+  { anotacion: AnotacionAsteteVista },
+  Omit<AnotacionAsteteVista, 'id' | 'creado' | 'actualizado'>
+>`
+  mutation CrearAnotacionAstete(
+    $seccion: String!
+    $desdeBloque: Int!
+    $desde: Int!
+    $hastaBloque: Int!
+    $hasta: Int!
+    $cita: String!
+    $texto: String
+  ) {
+    anotacion: crearAnotacionAstete(
+      seccion: $seccion
+      desdeBloque: $desdeBloque
+      desde: $desde
+      hastaBloque: $hastaBloque
+      hasta: $hasta
+      cita: $cita
+      texto: $texto
+    ) {
+      ...CamposAnotacionAstete
+    }
+  }
+  ${ANOTACION_ASTETE}
+`;
+
+export const CAMBIAR_ANOTACION_ASTETE = gql<
+  { anotacion: AnotacionAsteteVista },
+  { id: number; texto: string }
+>`
+  mutation CambiarAnotacionAstete($id: Int!, $texto: String!) {
+    anotacion: cambiarAnotacionAstete(id: $id, texto: $texto) {
+      ...CamposAnotacionAstete
+    }
+  }
+  ${ANOTACION_ASTETE}
+`;
+
+export const BORRAR_ANOTACION_ASTETE = gql<{ borrarAnotacionAstete: number }, { id: number }>`
+  mutation BorrarAnotacionAstete($id: Int!) {
+    borrarAnotacionAstete(id: $id)
+  }
 `;
 
 export const CREAR_APUNTE = gql<

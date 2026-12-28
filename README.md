@@ -1,8 +1,20 @@
 # El Scriptorio
 
-Biblioteca católica para estudiar con ayuda de la inteligencia artificial. Hoy permite estudiar el Catecismo de la Iglesia Católica: preguntar, buscar, leer cada numeral en su página, subrayarlo, comentarlo, compartirlo y escribir ensayos con sus citas. Las demás secciones están en preparación.
+Biblioteca católica para estudiar con ayuda de la inteligencia artificial. Hoy permite estudiar el Catecismo de la Iglesia Católica y leer el catecismo antiguo de Astete. En el Catecismo actual puedes preguntar, buscar, leer cada numeral en su página, subrayarlo, comentarlo, compartirlo y escribir ensayos con sus citas. En Astete puedes seleccionar, preguntar y compartir fragmentos; tus subrayados y comentarios quedan en el cuaderno.
 
 La IA es una ayuda para el estudio. No es una autoridad de la Iglesia ni sustituye a un sacerdote o a un catequista.
+
+## Autoría
+
+El Scriptorio fue concebido y dirigido por **Yamid Horacio Rodríguez** (`@yamiddevofic`). El desarrollo del código contó con asistencia de **Opus 5.6**.
+
+Copyright © 2026 Yamid Horacio Rodríguez.
+
+## Licencia
+
+El código fuente original de El Scriptorio se ofrece bajo la GNU Affero General Public License, versión 3 o posterior (`AGPL-3.0-or-later`). Consulta el archivo [LICENSE](LICENSE).
+
+La licencia aplica al código fuente original de la aplicación. El texto histórico del _Catecismo de la doctrina cristiana_ de Astete de 1787, usado en la instancia pública, es de dominio público y no queda sujeto a esta licencia. El Catecismo de la Iglesia Católica actual, la edición PDF usada para cargarlo, los documentos descargados, las imágenes y otros recursos siguen las condiciones de sus respectivos titulares. `datos/` está excluido del repositorio.
 
 ## Requisitos
 
@@ -34,7 +46,7 @@ La aplicación queda en <http://127.0.0.1:4310>. Si en el mismo equipo ya corre 
 
 **Antonio** es el asistente de estudio, nombrado en honor a san Antonio de Padua. Su botón con forma de monje franciscano abre el chat desde cualquier página y permanece visible mientras el panel está abierto. La barra principal también permite preguntar a Antonio, buscar palabras o abrir un numeral. El chat conserva la conversación al navegar dentro de la pestaña. Mientras lees el Catecismo está despierto y a ratos saca una lupa; solo se duerme en la portada y en la biblioteca, tras tres minutos sin actividad. Cada respuesta se puede compartir entera, con **Compartir la respuesta**, o solo una parte: selecciona el texto y elige **Compartir fragmento**. Lo compartido dice siempre que lo redactó una IA e incluye los numerales que cita. Las preguntas pueden guardarse en el historial del cuaderno cuando está habilitado.
 
-Para **preguntar sobre un texto**, selecciónalo y elige **Preguntar**. Vale en el Catecismo, el catecismo antiguo, tus notas, tus recursos y tus ensayos. El chat se abre allí mismo con el fragmento: escribe tu duda, o envía sin escribir para que lo explique. También responde a cómo estudiar mejor el Catecismo, con consejos prácticos que no son doctrina.
+Para **preguntar sobre un texto**, selecciónalo y elige **Preguntar**. Vale en el Catecismo, el catecismo antiguo, tus notas, tus recursos y tus ensayos. En Astete también puedes compartir la selección, subrayarla o comentarla desde la barra de lectura. El chat se abre allí mismo con el fragmento: escribe tu duda, o envía sin escribir para que lo explique. También responde a cómo estudiar mejor el Catecismo, con consejos prácticos que no son doctrina.
 
 Antonio puede consultar documentos oficiales complementarios sobre liturgia, signos, historia, santos y oración. Para preparar el catálogo local y sus embeddings ejecuta
 
@@ -77,7 +89,7 @@ En **Cuaderno → Preguntas** puedes guardar dudas para investigarlas después, 
 
 La lupa realiza una búsqueda. En las páginas interiores la barra está en la cabecera y propone secciones y numerales mientras escribes. Para solicitar una respuesta de IA, elige **Preguntar a Antonio**.
 
-Reúne tus subrayados, comentarios, notas, ensayos e historial. En `MODO=local` se guarda en `datos/scriptorio.db`, sin cifrar y solo para quien administra ese equipo. En el servicio público, el cuaderno requiere una cuenta verificada y cada persona ve solo sus propios datos. **Protege las copias de seguridad de la base como datos personales.**
+Reúne tus subrayados, comentarios, notas, ensayos e historial. Los fragmentos anotados de Astete aparecen en **Apuntes** con su sección y enlace de vuelta al texto. En `MODO=local` se guarda en `datos/scriptorio.db`, sin cifrar y solo para quien administra ese equipo. En el servicio público, el cuaderno requiere una cuenta verificada y cada persona ve solo sus propios datos; la selección, la pregunta y el compartir de Astete siguen disponibles sin cuenta. **Protege las copias de seguridad de la base como datos personales.**
 
 En un apunte puedes poner hasta seis **imágenes**: elígelas con **Añadir imágenes** o pégalas en el texto. Se reducen en el navegador, se guardan en la misma base y no se envían a otro servicio. Antonio no las lee.
 

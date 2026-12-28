@@ -1,12 +1,18 @@
 import { useSyncExternalStore } from 'react';
+import type { AnotacionAstete } from '../dominio/anotacion-astete.ts';
 import { cliente } from './cliente.ts';
 import { CUADERNO } from './consultas.ts';
 import {
+  ANOTACIONES_ASTETE,
+  type AnotacionAsteteVista,
   APUNTES,
   type ApunteVista,
+  BORRAR_ANOTACION_ASTETE,
   BORRAR_APUNTE,
   BORRAR_IMAGEN,
+  CAMBIAR_ANOTACION_ASTETE,
   CAMBIAR_APUNTE,
+  CREAR_ANOTACION_ASTETE,
   CREAR_APUNTE,
   clienteCuaderno,
   type EntradaVista,
@@ -27,6 +33,7 @@ interface Estado {
   autenticada: boolean;
   cuenta: CuentaVista | null;
   apuntes: ApunteVista[];
+  anotacionesAstete: AnotacionAsteteVista[];
 }
 
 const SIN_CUADERNO: Omit<Estado, 'listo'> = {
@@ -35,6 +42,7 @@ const SIN_CUADERNO: Omit<Estado, 'listo'> = {
   autenticada: false,
   cuenta: null,
   apuntes: [],
+  anotacionesAstete: [],
 };
 
 let estado: Estado = { listo: false, ...SIN_CUADERNO };
@@ -47,17 +55,38 @@ const publicar = (cambio: Partial<Estado>) => {
 const leerApuntes = async () =>
   (await clienteCuaderno.query(APUNTES, {}).toPromise()).data?.apuntes ?? null;
 
+const leerAnotacionesAstete = async () =>
+  (await clienteCuaderno.query(ANOTACIONES_ASTETE, {}).toPromise()).data?.anotacionesAstete ?? null;
+
 async function averiguar(): Promise<Omit<Estado, 'listo'>> {
   const { cuenta, metodos } = await estadoCuenta();
   if (metodos) {
-    const apuntes = cuenta && (await leerApuntes());
     const conCuentas = { ...SIN_CUADERNO, disponible: true, requiereCuenta: true };
-    return apuntes ? { ...conCuentas, autenticada: true, cuenta, apuntes } : conCuentas;
+    if (!cuenta) return conCuentas;
+    const [apuntes, anotacionesAstete] = await Promise.all([
+      leerApuntes(),
+      leerAnotacionesAstete(),
+    ]);
+    return apuntes
+      ? {
+          ...conCuentas,
+          autenticada: true,
+          cuenta,
+          apuntes,
+          anotacionesAstete: anotacionesAstete ?? [],
+        }
+      : conCuentas;
   }
   const { data } = await cliente.query(CUADERNO, {}).toPromise();
   if (!data?.cuaderno) return SIN_CUADERNO;
-  const apuntes = (await leerApuntes()) ?? [];
-  return { ...SIN_CUADERNO, disponible: true, autenticada: true, apuntes };
+  const [apuntes, anotacionesAstete] = await Promise.all([leerApuntes(), leerAnotacionesAstete()]);
+  return {
+    ...SIN_CUADERNO,
+    disponible: true,
+    autenticada: true,
+    apuntes: apuntes ?? [],
+    anotacionesAstete: anotacionesAstete ?? [],
+  };
 }
 
 const abrir = async () =>
@@ -67,6 +96,8 @@ const abrir = async () =>
 let apertura: Promise<void> = Promise.resolve();
 
 export function abrirCuaderno(): Promise<void> {
+  // Al cambiar de sesión se vacía primero la vista; nunca se conserva contenido de otra cuenta.
+  publicar({ listo: false, ...SIN_CUADERNO });
   apertura = abrir();
   return apertura;
 }
@@ -138,6 +169,45 @@ export async function borrarApunte(id: number): Promise<boolean> {
   if (error) return false;
   publicar({ apuntes: estado.apuntes.filter((a) => a.id !== id) });
   return true;
+}
+
+export async function crearAnotacionAstete(
+  nueva: Omit<AnotacionAstete, 'id' | 'creado' | 'actualizado'>,
+): Promise<AnotacionAstete | null> {
+  try {
+    const { data } = await clienteCuaderno.mutation(CREAR_ANOTACION_ASTETE, nueva).toPromise();
+    if (!data) return null;
+    publicar({ anotacionesAstete: [data.anotacion, ...estado.anotacionesAstete] });
+    return data.anotacion;
+  } catch {
+    return null;
+  }
+}
+
+export async function cambiarAnotacionAstete(id: number, texto: string): Promise<boolean> {
+  try {
+    const { data } = await clienteCuaderno
+      .mutation(CAMBIAR_ANOTACION_ASTETE, { id, texto })
+      .toPromise();
+    if (!data) return false;
+    publicar({
+      anotacionesAstete: estado.anotacionesAstete.map((a) => (a.id === id ? data.anotacion : a)),
+    });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function borrarAnotacionAstete(id: number): Promise<boolean> {
+  try {
+    const { data } = await clienteCuaderno.mutation(BORRAR_ANOTACION_ASTETE, { id }).toPromise();
+    if (!data) return false;
+    publicar({ anotacionesAstete: estado.anotacionesAstete.filter((a) => a.id !== id) });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Anota en el historial. Si falla no se avisa: no debe interrumpir el estudio. */

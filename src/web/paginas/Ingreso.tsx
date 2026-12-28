@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { abrirCuaderno, useCuaderno } from '../cuaderno.ts';
 import {
   cerrarSesion,
@@ -32,6 +32,7 @@ const mensajeDe = (error: unknown) => {
 
 export function Ingreso() {
   const navegar = useNavigate();
+  const { state } = useLocation();
   const { listo, disponible, requiereCuenta, autenticada, cuenta } = useCuaderno();
   const [modo, setModo] = useState<Modo>('entrar');
   const [correo, setCorreo] = useState('');
@@ -74,7 +75,17 @@ export function Ingreso() {
       } else {
         await iniciarSesion(correo, clave);
         await abrirCuaderno();
-        navegar('/cuaderno', { viewTransition: true });
+        const volver =
+          state &&
+          typeof state === 'object' &&
+          'volver' in state &&
+          typeof state.volver === 'string' &&
+          state.volver.startsWith('/') &&
+          !state.volver.startsWith('//') &&
+          !state.volver.includes('\\')
+            ? state.volver
+            : '/cuaderno';
+        navegar(volver, { viewTransition: true, replace: true });
       }
     } catch (fallo) {
       setError(mensajeDe(fallo));
