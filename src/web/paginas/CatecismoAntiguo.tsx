@@ -199,21 +199,21 @@ function Seccion({ catecismo, seccion }: { catecismo: Catecismo; seccion: Seccio
           </Link>
         </p>
       </div>
-      <Libro
-        clave={seccion.id}
-        rotulo="Pasar de sección"
-        avance={lugar / catecismo.secciones.length}
-        anterior={anterior && { ruta: rutaAntigua(id, anterior.id), texto: anterior.titulo }}
-        siguiente={siguiente && { ruta: rutaAntigua(id, siguiente.id), texto: siguiente.titulo }}
-      >
-        <header>
-          <h1>{seccion.titulo}</h1>
-        </header>
-        <Advertencia />
-        <Suspense fallback={<Cargando texto="Abriendo el libro…" />}>
+      <Suspense fallback={<Cargando texto="Abriendo el libro…" />}>
+        <Libro
+          clave={seccion.id}
+          rotulo="Pasar de sección"
+          avance={lugar / catecismo.secciones.length}
+          anterior={anterior && { ruta: rutaAntigua(id, anterior.id), texto: anterior.titulo }}
+          siguiente={siguiente && { ruta: rutaAntigua(id, siguiente.id), texto: siguiente.titulo }}
+        >
+          <header>
+            <h1>{seccion.titulo}</h1>
+          </header>
+          <Advertencia />
           <Texto id={id} seccion={seccion.id} origen={`${titulo}, ${autor}: ${seccion.titulo}`} />
-        </Suspense>
-      </Libro>
+        </Libro>
+      </Suspense>
       <p className="nota">
         {autor}, 1787. <a href={`${facsimil}${seccion.desde}`}>Compáralo con el facsímil</a>, desde
         la página {seccion.desde} del archivo.
