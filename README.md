@@ -4,6 +4,18 @@ Biblioteca católica para estudiar con ayuda de la inteligencia artificial. Hoy 
 
 La IA es una ayuda para el estudio. No es una autoridad de la Iglesia ni sustituye a un sacerdote o a un catequista.
 
+## Autoría
+
+El Scriptorio fue concebido y dirigido por **Yamid Horacio Rodríguez** (`@yamiddevofic`). El desarrollo del código contó con asistencia de **Opus 5.6**.
+
+Copyright © 2026 Yamid Horacio Rodríguez.
+
+## Licencia
+
+El código fuente original de El Scriptorio se ofrece bajo la GNU Affero General Public License, versión 3 o posterior (`AGPL-3.0-or-later`). Consulta el archivo [LICENSE](LICENSE).
+
+La licencia aplica al código fuente original de la aplicación. El texto histórico del *Catecismo de la doctrina cristiana* de Astete de 1787, usado en la instancia pública, es de dominio público y no queda sujeto a esta licencia. El Catecismo de la Iglesia Católica actual, la edición PDF usada para cargarlo, los documentos descargados, las imágenes y otros recursos siguen las condiciones de sus respectivos titulares. `datos/` está excluido del repositorio.
+
 ## Requisitos
 
 - Node 24.15 o posterior.
