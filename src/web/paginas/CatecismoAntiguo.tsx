@@ -21,7 +21,6 @@ import {
 } from '../componentes/Dibujos.tsx';
 import { Cargando } from '../componentes/Estados.tsx';
 import { ExploradorCatecismo } from '../componentes/ExploradorCatecismo.tsx';
-import { Icono } from '../componentes/Iconos.tsx';
 import { AbrirPor, Libro } from '../componentes/Libro.tsx';
 import { borrarAnotacionAstete, useCuaderno } from '../cuaderno.ts';
 import { comentandoAstete, lugarDeNodo, textoActivo } from '../pasaje.ts';
