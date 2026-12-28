@@ -1,7 +1,23 @@
 /* Lectura de los catecismos antiguos: preguntas y respuestas breves, en columna de libro. */
 
+/* Una línea bajo el título, como en el Catecismo actual: así los temas se ven sin bajar. */
+.hoja .antiguo-aviso {
+  max-width: none;
+  margin-top: 0.65rem;
+}
+
+.hoja .antiguo-origen .nota {
+  margin-top: 0;
+}
+
+.hoja .antiguo-procedencia {
+  max-width: 64ch;
+  margin-top: 0.75rem;
+}
+
 .antiguo-origen {
   max-width: 64ch;
+  margin-top: 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--linea);
 }
@@ -36,4 +52,29 @@
 .antiguo-texto :target {
   background: var(--superficie);
   box-shadow: 0 0 0 0.5rem var(--superficie);
+}
+
+/* «Bienaventuranzas» es más larga que los demás: en pantallas estrechas la letra se ajusta a su hueco. */
+.antiguo .temas strong {
+  font-size: min(1.0625rem, 1.55vw);
+}
+
+@media (max-width: 48rem) {
+  .antiguo .temas {
+    grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
+  }
+
+  .antiguo .temas strong {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .antiguo .temas {
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+
+  .antiguo .temas strong {
+    font-size: min(0.8125rem, 3.2vw);
+  }
 }

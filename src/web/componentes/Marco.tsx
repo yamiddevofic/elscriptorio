@@ -17,6 +17,8 @@ export function Marco() {
   const navegar = useNavigate();
   const { disponible, requiereCuenta, autenticada } = useCuaderno();
   const rutaCatecismo = useRutaCatecismo();
+  // El catecismo antiguo cuelga de la Biblioteca; donde es el del menú, solo se señala ese.
+  const enElCatecismo = pathname.startsWith(rutaCatecismo);
   const contenido = useRef<HTMLElement>(null);
   const botonMenu = useRef<HTMLButtonElement>(null);
   const navegacion = useRef<HTMLElement>(null);
@@ -117,7 +119,12 @@ export function Marco() {
           <NavLink to={rutaCatecismo} viewTransition onClick={() => setMenuMovil(false)}>
             Catecismo
           </NavLink>
-          <NavLink to="/biblioteca" viewTransition onClick={() => setMenuMovil(false)}>
+          <NavLink
+            to="/biblioteca"
+            end={enElCatecismo}
+            viewTransition
+            onClick={() => setMenuMovil(false)}
+          >
             Biblioteca
           </NavLink>
           {disponible && (

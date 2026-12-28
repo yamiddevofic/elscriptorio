@@ -11,6 +11,7 @@ test('un catecismo antiguo se lee entero, sección por sección', async ({ page 
 
   // Se recorre igual que el actual: por tema o en el orden del libro.
   await expect(page.locator('.temas').getByRole('link')).toHaveCount(6);
+  await expect(page.locator('.temas')).toContainText('Primera parte');
   await page.getByRole('button', { name: 'Por capítulo' }).click();
   await expect(page.locator('.partes section')).toHaveCount(6);
   await accesible(page);

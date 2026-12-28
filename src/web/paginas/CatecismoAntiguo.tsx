@@ -63,18 +63,50 @@ function Advertencia() {
 
 type Asunto = {
   titulo: string;
+  /** En qué parte del libro está, o qué dice de ellas. */
+  detalle: string;
   ruta: [seccion: string, bloque?: number];
   color: number;
   dibujo: ReactNode;
 };
 /** Los asuntos de siempre, y dónde los trata este libro. */
 const ASUNTOS: Asunto[] = [
-  { titulo: 'Credo', ruta: ['credo'], color: 1, dibujo: <LibroDibujado /> },
-  { titulo: 'Sacramentos', ruta: ['sacramentos'], color: 2, dibujo: <Caliz /> },
-  { titulo: 'Mandamientos', ruta: ['mandamientos'], color: 3, dibujo: <Tablas /> },
-  { titulo: 'Virtudes', ruta: ['virtudes', 76], color: 3, dibujo: <Corazon /> },
-  { titulo: 'Bienaventuranzas', ruta: ['dones', 67], color: 3, dibujo: <Balanza /> },
-  { titulo: 'Oración', ruta: ['oracion'], color: 4, dibujo: <Vela /> },
+  {
+    titulo: 'Credo',
+    detalle: 'Primera parte',
+    ruta: ['credo'],
+    color: 1,
+    dibujo: <LibroDibujado />,
+  },
+  {
+    titulo: 'Sacramentos',
+    detalle: 'Cuarta parte',
+    ruta: ['sacramentos'],
+    color: 2,
+    dibujo: <Caliz />,
+  },
+  {
+    titulo: 'Mandamientos',
+    detalle: 'Tercera parte',
+    ruta: ['mandamientos'],
+    color: 3,
+    dibujo: <Tablas />,
+  },
+  {
+    titulo: 'Virtudes',
+    detalle: 'Teologales',
+    ruta: ['virtudes', 76],
+    color: 3,
+    dibujo: <Corazon />,
+  },
+  {
+    titulo: 'Bienaventuranzas',
+    detalle: 'Son ocho',
+    ruta: ['dones', 67],
+    color: 3,
+    dibujo: <Balanza />,
+  },
+  { titulo: 'Oración', detalle: 'Segunda parte', ruta: ['oracion'], color: 4, dibujo: <Vela /> },
 ];
 const DE_CADA_PARTE: [color: number, dibujo: ReactNode][] = [
   [4, <Vela key="d" />],
@@ -86,7 +118,7 @@ const DE_CADA_PARTE: [color: number, dibujo: ReactNode][] = [
 ];
 
 function Portada({ catecismo }: { catecismo: Catecismo }) {
-  const { id, titulo, autor, edicion, resumen, origen, partes } = catecismo;
+  const { id, titulo, autor, anio, edicion, origen, partes } = catecismo;
   // Donde este es el Catecismo del menú, no se llega a él desde la Biblioteca.
   const esElDeAqui = useLibroAntiguo()?.id === id;
   const rutaA = (seccion: string, bloque?: number) =>
@@ -103,10 +135,15 @@ function Portada({ catecismo }: { catecismo: Catecismo }) {
         </p>
       )}
       <h1>{titulo}</h1>
-      <p className="entrada">
-        {autor}. {resumen}
+      <p className="entrada">Elige cómo quieres recorrerlo.</p>
+      <p className="nota antiguo-aviso">
+        {autor}, {anio}. Es de su época y varias normas ya no están vigentes: lo que la Iglesia
+        enseña hoy está en el{' '}
+        <Link to="/catecismo" viewTransition>
+          Catecismo actual
+        </Link>
+        .
       </p>
-      <Advertencia />
       <ExploradorCatecismo
         temas={ASUNTOS.map(({ ruta, color, ...a }) => ({
           ...a,
@@ -125,7 +162,10 @@ function Portada({ catecismo }: { catecismo: Catecismo }) {
         }))}
         alElegirCapitulo={`Abre un capítulo para leerlo en el orden de ${autor}.`}
       />
-      <p className="nota antiguo-origen">
+      <div className="antiguo-origen">
+        <Advertencia />
+      </div>
+      <p className="nota antiguo-procedencia">
         {edicion}. Obra en dominio público. Texto de la{' '}
         <a href={origen}>transcripción de Wikisource</a> (
         <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>), con las
