@@ -57,10 +57,10 @@ function cajaDelLibro(distancia: number, medidas: Medidas) {
   const [seno, coseno] = [Math.sin(inclinacion), Math.cos(inclinacion)];
   const puntos = [-1, 1].flatMap((lado) =>
     [-1, 1].map((fondo) => {
-      const z = (fondo * largo * 1.06) / 2;
+      const z = (fondo * largo * 1.1) / 2;
       const grueso = 0.2;
       return enPantalla(
-        [lado * ancho * 1.03, alto - z * seno + grueso * coseno, z * coseno + grueso * seno],
+        [lado * ancho * 1.08, alto - z * seno + grueso * coseno, z * coseno + grueso * seno],
         distancia,
         medidas,
       );

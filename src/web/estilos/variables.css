@@ -20,6 +20,8 @@
   --junta: light-dark(#8d6a45, #20160e);
   --papel: light-dark(#fbf6ea, #1f1b16);
   --canto: light-dark(#e4d8bf, #2f2820);
+  /* Las nubes y los poros de la piel, sobre cualquiera de los dos papeles. */
+  --piel: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cfilter id='p' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.014 .018' numOctaves='7' seed='8' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .34 0 0 0 0 .15 .2 0 0 0 -.066'/%3E%3C/filter%3E%3Crect width='480' height='480' filter='url(%23p)'/%3E%3C/svg%3E");
   --pliegue: light-dark(rgb(96 70 34 / 17%), rgb(0 0 0 / 42%));
   --sombra-hoja: light-dark(rgb(52 32 12 / 34%), rgb(0 0 0 / 62%));
 

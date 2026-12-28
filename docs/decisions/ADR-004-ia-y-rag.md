@@ -159,7 +159,15 @@ La barra es una sola y decide quién atiende lo escrito (`dominio/intencion.ts` 
 
 La certeza sale de reglas para los numerales, los términos y los temas; para el resto, del parecido por significado, corregido según si la búsqueda por palabras lleva al mismo sitio. Los umbrales se ajustaron con `npm run evaluar:directas`, que mide sobre todo la precisión: enseñar un texto que no responde es peor que mandar la pregunta a Antonio. Resultado:
 
-@@DIRECTAS@@
+| Preguntas (27 de diciembre de 2026) | Muestra el texto | Es el pasaje previsto |
+|---|---|---|
+| 63 con las que se ajustó | 49 | 48 (98 %) |
+| 30 apartadas, que no se miraron al ajustar | 24 | 24 (100 %) |
+| 20 que tocan a Antonio | 0 | Ninguna se muestra, como debe ser |
+
+La única discrepancia es «virtudes cardinales»: enseña el resumen del capítulo (1834) y no el desarrollo que esperaba la prueba. Además, Antonio se abstiene en los 8 temas ajenos al libro y en ninguna de las 93 preguntas que el libro sí trata.
+
+**Son aciertos mecánicos:** dicen que aparece el pasaje previsto, no que alguien con formación doctrinal haya aprobado cada caso.
 
 ### Límites
 

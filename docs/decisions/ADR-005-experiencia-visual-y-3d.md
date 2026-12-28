@@ -25,6 +25,8 @@ Más tarde, ese mismo día, pidió para la portada:
 
 El 27 de diciembre de 2026 pidió que la portada fuera un scriptorio de verdad, interactivo, con el Catecismo abierto sobre la mesa; que buscar y leer se sintiera como estar dentro de ese libro, con sus páginas que se pasan; y que lo de abajo de la portada continuara la misma mesa. Todo sin perder el estilo sobrio.
 
+Al verlo, ese mismo día pidió una estética más medieval, sin perder el estilo ni los detalles, y que la física, la coherencia y la interacción fueran más realistas e inmersivas. Esto sustituye, para la escena y las páginas de lectura, a la indicación del día 25 de evitar la estética medieval. La interfaz sigue siendo neutra.
+
 ## Decisión
 
 **Interfaz neutra.** Blanco, negro y grises. El color se reserva para distinguir las partes del Catecismo. Los valores están en `estilos/variables.css` y una prueba comprueba su contraste en los dos temas.
@@ -46,28 +48,36 @@ El 27 de diciembre de 2026 pidió que la portada fuera un scriptorio de verdad, 
 
 **Icono de la aplicación.** Un escritorio con un libro abierto y una pluma, en trazo negro sobre blanco.
 
-**La portada es la mesa del scriptorio.** Una mesa de madera vista desde arriba, con luz de ventana de día y de vela en el tema oscuro. Está en `src/web/escena/`.
+**La portada es la mesa del scriptorio.** Una mesa de roble ante un muro de sillares con arcos ojivales ciegos. De día entra el sol por una ventana; en el tema oscuro alumbra una vela. Está en `src/web/escena/`.
 
 | Qué hay | Qué hace |
 |---|---|
-| El Catecismo, abierto por su índice | Se hojea arrastrando o con los botones. Tocar un renglón entra en el libro y abre ese capítulo |
-| La vela | Cambia entre el tema claro y el oscuro |
-| Los libros apilados | Llevan a la Biblioteca |
-| El cuaderno, donde está habilitado | Lleva al Cuaderno |
+| El Catecismo, abierto por su índice | Se hojea arrastrando o con los botones. Al acercar el puntero al borde, la esquina se despega. Tocar un renglón entra en el libro y abre ese capítulo |
+| La vela | Cambia entre el tema claro y el oscuro: se enciende, o se apaga y echa humo |
+| Los libros apilados | Llevan a la Biblioteca. Al señalarlos se separan un poco |
+| El tintero con su pluma, donde el cuaderno está habilitado | Lleva al Cuaderno |
 
 - **Entrar en el libro.** Al buscar, preguntar o tocar un capítulo desde la portada, la cámara baja hasta la página y su papel llena la pantalla. Detrás ya está la página de destino, del mismo color. Dura menos de dos segundos y no retrasa la búsqueda, que sale al mismo tiempo.
 - **El índice es de verdad.** Sale de `indice.ts` (`pliegos.ts` lo reparte en páginas). En la instalación pública el libro es el de Astete, porque es el que allí se puede leer (ADR-013).
 - **Nada solo con el ratón.** Todo lo que hace la escena tiene su enlace o botón fuera de ella. Para el teclado y los lectores de pantalla, el lienzo no existe.
-- **Todo se dibuja en el momento:** la madera, el papel y las páginas impresas se generan en el navegador (`materia.ts`, `imprenta.ts`). No hay fotografías ni modelos que descargar ni derechos que comprobar.
-- **Título y barra legibles.** Antes no se dibujaba nada detrás de ellos. Ahora hay pared o madera, y una prueba de navegador mide el contraste real de cada texto sobre lo dibujado, en los dos temas: 4,5:1 o más.
+- **Un taller medieval, sin recargar.** El libro es un códice de tapas de cuero, con cantoneras, broches y dos cintas de registro. Sus páginas son de pergamino, con pauta, hiedra en los márgenes y letras rubricadas en rojo y azul. Alrededor hay un cirio en su candelero, libros de tapas gofradas, un tintero de barro, una pluma, la navaja del copista y hojas con el prólogo de san Juan en latín. El adorno no lleva texto propio ni copia ningún manuscrito, y el centro del muro queda liso, que es donde se lee.
+- **La luz sale de donde se ve.** De día, sombras y relieve del muro obedecen a la misma ventana. De noche, a la llama: si tiembla, tiemblan las sombras. En el teléfono la vela es baja y su luz se sube para que las dos páginas se lean.
+- **Lo que se mueve tiene peso** (`fisica.ts`, sin Three.js y con sus pruebas):
+  - La hoja sigue justo al dedo por donde se la cogió. Soltada, cae al lado al que se inclina; si lleva impulso, sigue. Al levantarla se comba hacia delante y al caer, el aire la retrasa y la frena.
+  - Las cintas cuelgan, saltan la repisa del atril y se apoyan en la mesa.
+  - La mano y las hojas mueven el aire: se ladea la llama, se balancea la pluma, se levantan las esquinas sueltas y se aparta el polvo. El polvo solo se ve donde le da la luz.
+- **Todo se dibuja en el momento:** la piedra, la madera, el pergamino, el cuero y las páginas se generan en el navegador (`piedra.ts`, `materia.ts`, `ornamento.ts`, `imprenta.ts`). No hay fotografías ni modelos que descargar ni derechos que comprobar.
+- **Título y barra legibles.** Antes no se dibujaba nada detrás de ellos. Ahora hay piedra o madera, y una prueba de navegador mide el contraste real de cada texto sobre lo dibujado, en los dos temas: 4,5:1 o más. Por eso los enlaces de la cabecera van en tinta en la portada, y no en el gris de las demás páginas: el gris se perdía sobre la sombra de los arcos.
+- **Quieta, es un dibujo.** Con «reducir movimiento» o en pausa, la mesa se dibuja una vez con todo en su sitio. Una prueba comprueba que de noche la luz sale de la vela desde ese primer dibujo.
 - **Sin WebGL** queda un fondo liso con la mesa hecha en CSS, y todo funciona igual.
 - **Se adapta al equipo:** mide lo que tarda cada cuadro y, si no llega, baja la resolución y el detalle. Se detiene al salir de la vista.
 
 **Al bajar, la misma mesa.** La madera avanza con la página, al mismo paso: Lenis avisa a la escena en el mismo cuadro en que mueve el texto. «Qué es El Scriptorio» es un pliego abierto sobre ella, y «Lo que encontrarás», hojas sueltas. Las letras siguen componiendo el grabado de Durero; al subir, se deshace. Las tarjetas son siempre cuatro e iguales: donde el cuaderno no está habilitado, la suya lo dice y no enlaza. Todo lo mueve la persona con el desplazamiento: si se detiene, se detiene.
 
-**Leer y buscar, dentro del libro** (`componentes/Libro.tsx`, `hojear.ts`, `estilos/libro.css`). El Catecismo, los resultados de una búsqueda y el catecismo antiguo se leen en páginas de papel: dos enfrentadas en pantallas anchas, una en el teléfono.
+**Leer y buscar, dentro del libro** (`componentes/Libro.tsx`, `hojear.ts`, `estilos/libro.css`). El Catecismo, los resultados de una búsqueda y el catecismo antiguo se leen en páginas de pergamino: dos enfrentadas en pantallas anchas, una en el teléfono.
 
-- **Se pasa página** con los botones del pie, tocando el margen, con las flechas del teclado o deslizando el dedo. La hoja gira en 3D durante tres cuartos de segundo. Después de la última página viene el capítulo siguiente.
+- **Se pasa página** con los botones del pie, tocando el margen, con las flechas del teclado o deslizando el dedo. La hoja se comba y cae con la misma física que la de la portada, en unos 700 ms. Después de la última página viene el capítulo siguiente.
+- **Como un libro de horas, pero para leer:** cada pasaje empieza con una letra capital en oro sobre azul y, donde el margen es ancho, lo recorre una hiedra. La piel apenas tiñe el papel: una prueba comprueba el contraste también en su mancha más oscura.
 - **El texto es uno solo.** Las páginas son columnas de CSS del mismo documento: se puede seleccionar, buscar con el navegador, copiar e imprimir. Lo que gira es una copia que se retira al terminar.
 - **Al enfocar o buscar algo** que está en otra página, el libro se abre por ella.
 - **Con poco alto** (un teléfono apaisado) o al imprimir, el texto corre seguido, sin páginas.
@@ -103,12 +113,12 @@ Los dibujos orientan. No se presentan como iconografía oficial.
 - Entre 150 y 250 ms para respuestas a una acción, y hasta 500 ms para cambios de pantalla.
 - Se anima posición, escala y opacidad, no propiedades que recalculen la página.
 - Los dibujos se mueven por turnos, uno o dos a la vez. Solo la llama de la vela es continua.
-- La escena de la portada respira despacio: la llama, la luz y una inclinación leve al mover el ratón. El botón de pausa la detiene.
-- Pasar una página dura 760 ms y entrar en el libro, menos de dos segundos. Son las dos excepciones al límite de 500 ms: las pidió el responsable y solo ocurren cuando la persona lo hace.
+- La escena de la portada respira despacio: la llama, el polvo, la luz y una inclinación leve al mover el ratón. El botón de pausa la detiene.
+- Pasar una página dura unos 700 ms y entrar en el libro, menos de dos segundos. Son las dos excepciones al límite de 500 ms: las pidió el responsable y solo ocurren cuando la persona lo hace.
 - El estante de la Biblioteca entra una vez y luego solo se mueve al señalar un libro o al desplazar la página, que lo deja ver desde más arriba. Repite la lista que tiene debajo, que es la que leen el teclado y los lectores de pantalla.
 - Lo que se liga al desplazamiento vuelve atrás al subir y nunca retiene la página.
 - Durante la lectura no se mueve nada, salvo la hoja que la persona pasa.
-- Con «reducir movimiento» activo, o con las animaciones en pausa, todo queda quieto y completo.
+- Con «reducir movimiento» activo, o con las animaciones en pausa, todo queda quieto y completo. Lo que pide el equipo se guarda al cambiar y no se consulta en cada dibujo: en Chrome, leerlo antes de tiempo anulaba el aviso y a veces el desplazamiento suave seguía encendido. El tema claro y oscuro hace lo mismo.
 
 **Desplazamiento suave (26 de diciembre de 2026, a petición del responsable):** [Lenis](https://github.com/darkroomengineering/lenis), en `src/web/desplazamiento.ts`.
 
@@ -125,9 +135,26 @@ Los dibujos orientan. No se presentan como iconografía oficial.
 
 El 25 de diciembre de 2026, en este equipo y con Chromium sin ventana: portada a 60 fps y 121 KB de JavaScript inicial. Es anterior a la escena actual.
 
-Con la escena, el estante y Lenis (26 de diciembre de 2026): 160 KB de JavaScript inicial y 134 KB más de Three.js, comprimidos, que se cargan aparte. **Los cuadros por segundo no se han medido** ni en este equipo ni en un teléfono real.
+Con la escena, el estante y Lenis (26 de diciembre de 2026): 160 KB de JavaScript inicial y 134 KB más de Three.js, comprimidos, que se cargan aparte. Es anterior a la mesa.
 
-@@MEDICION@@
+**Con el scriptorio medieval (27 de diciembre de 2026):**
+
+| Qué | Resultado | Límite |
+|---|---|---|
+| JavaScript inicial, comprimido | 168,7 KB | 170 KB: queda muy justo |
+| Three.js y la escena, aparte | 147 KB y 21 KB | — |
+| La hoja que se pasa y su física, aparte | 2,7 KB | — |
+| Hasta que aparece la escena | Unos 4 s en desarrollo; antes se ve la mesa en CSS | — |
+
+Cuadros por segundo a 1440 × 900 en la Intel UHD 620, con la ventana sin mostrar:
+
+| Momento | Equipo casi libre | Equipo muy ocupado |
+|---|---|---|
+| Primera hoja, mientras se ajusta la resolución | 23–25 | 18–19 |
+| Las siguientes | 41–44 | 17–30 |
+| Al bajar | 27–40 | 16–36 |
+
+**La meta de 30 no se cumple siempre:** falla en el primer segundo, en algunos tramos al bajar y cuando otros programas ocupan el equipo. Si no llega, la escena baja su resolución; si aun así va muy lenta, queda como un dibujo quieto. **No se ha medido en un teléfono real.**
 
 ## Alternativas
 

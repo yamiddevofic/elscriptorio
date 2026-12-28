@@ -3,10 +3,12 @@ import {
   type Material,
   PCFShadowMap,
   PerspectiveCamera,
+  Plane,
   Raycaster,
   Scene,
   SRGBColorSpace,
   Vector2,
+  Vector3,
 } from 'three';
 import { alDesplazar, avanzaSuave } from '../desplazamiento.ts';
 import { alCambiarMovimiento, estaQuieto } from '../movimiento.ts';
@@ -29,8 +31,14 @@ const MUESTRA = 40;
 const EN_REPOSO = 33;
 /** Lo que dura entrar en el libro, en segundos. */
 const ENTRAR = 1.05;
+/** Bajando esto, en pantallas, ya no queda a la vista nada que dé sombra sobre la mesa. */
+const LEJOS = 1.15;
 /** En una página más estrecha que esto, un renglón no se acierta con el dedo. */
 const PAGINA_TOCABLE = 240;
+/** A qué altura sobre la mesa pasa la mano, y lo más deprisa que cuenta, en medidas de la escena. */
+const MANO = { alto: 0.55, rapida: 9 };
+/** Desde aquí hacia fuera, señalar la página le despega la esquina. */
+const JUNTO_AL_BORDE = 0.62;
 /** Lo que hay que mover el puntero para que sea arrastrar y no tocar. */
 const ARRASTRE = 7;
 
@@ -67,12 +75,12 @@ export async function montar(
   pintor.outputColorSpace = SRGBColorSpace;
   pintor.shadowMap.enabled = true;
   pintor.shadowMap.type = PCFShadowMap;
-  // La luz no se mueve: la sombra solo se rehace cuando pasa una hoja.
+  // La sombra solo se rehace cuando se mueve algo que la da, o la llama.
   pintor.shadowMap.autoUpdate = false;
 
   const detalle = conTarjeta ? 1 : 0.5;
   const [mesa, imprenta] = await Promise.all([
-    crearMesa(detalle),
+    crearMesa(detalle, () => repintar()),
     abrirImprenta(encargo.libro, detalle),
   ]);
   if (senal.aborted) {
@@ -114,6 +122,10 @@ export async function montar(
     pintado = este;
     mirar(camara, encuadre, medidas, scrollDeAhora(), balanceo, entrada);
     pintor.render(escena, camara);
+  };
+  const repintar = () => {
+    pintado = { cuadro: -1, scroll: -1 };
+    pintar();
   };
   const rehacerSombras = () => {
     pintor.shadowMap.needsUpdate = true;
@@ -229,12 +241,12 @@ export async function montar(
     const suave = Math.min(1, paso * 2.6);
     balanceo.x += (puntero.x * 0.055 + Math.sin(reloj * 0.17) * 0.012 - balanceo.x) * suave;
     balanceo.y += (puntero.y * 0.025 + Math.sin(reloj * 0.23) * 0.006 - balanceo.y) * suave;
-    if (catecismo.mover(paso)) {
-      ultimoGesto = ahora;
-      rehacerSombras();
-    }
+    const pasa = catecismo.mover(paso);
+    if (pasa) ultimoGesto = ahora;
+    const aire = catecismo.aire();
+    if (aire) mesa.soplar(aire.de, aire.velocidad);
     if (entrando) entrada = Math.min(1, entrada + paso / ENTRAR);
-    mesa.respirar(reloj, energia);
+    if (mesa.respirar(paso, reloj, energia) || pasa) rehacerSombras();
     // Mientras Lenis mueve la página, dibuja su aviso.
     if (!avanzaSuave()) pintar();
     if (!demasiadoLento) return;
@@ -253,13 +265,14 @@ export async function montar(
     if (quieto) {
       balanceo.x = 0;
       balanceo.y = 0;
-      catecismo.mover(60);
+      catecismo.detener();
+      mesa.asentar();
       rehacerSombras();
-      mesa.respirar(6, 0);
     }
     const enMarcha = !quieto && !document.hidden && enLaPortada();
     lienzo.toggleAttribute('data-animado', enMarcha);
-    if (!enMarcha) return pintar();
+    // Es el último dibujo hasta que algo cambie: no se puede dar por hecho con el de este mismo cuadro.
+    if (!enMarcha) return repintar();
     antes = performance.now();
     pedido = requestAnimationFrame(cuadro);
   };
@@ -267,7 +280,7 @@ export async function montar(
   let ancho = 0;
   const recomponer = () => {
     componer();
-    pintar();
+    repintar();
   };
 
   const rayo = new Raycaster();
@@ -279,13 +292,10 @@ export async function montar(
     punta.set((x / medidas.ancho) * 2 - 1, 1 - (y / medidas.alto) * 2);
     rayo.setFromCamera(punta, camara);
     const [pagina] = rayo.intersectObjects(catecismo.paginas, false);
-    if (pagina?.uv)
-      return {
-        que: 'pagina',
-        lado: pagina.object.name === 'izquierda' ? 'izquierda' : 'derecha',
-        x: pagina.uv.x,
-        y: 1 - pagina.uv.y,
-      };
+    if (pagina?.uv) {
+      const lado = pagina.object.name === 'izquierda' ? 'izquierda' : 'derecha';
+      return { que: 'pagina', lado, ...catecismo.enPagina(lado, pagina.uv) };
+    }
     for (const [cosa, objeto] of Object.entries(mesa.cosas) as [Cosa, (typeof mesa.cosas)[Cosa]][])
       if (encargo.nombres[cosa] && objeto.visible && rayo.intersectObject(objeto, true).length > 0)
         return { que: 'cosa', cosa };
@@ -308,6 +318,25 @@ export async function montar(
     !!e.target.closest('main') &&
     !e.target.closest('a, button, input, .barra, .presentacion, h1, .lema');
 
+  /** Dónde pasa la mano sobre la mesa, para que mueva el aire y lo que encuentre. */
+  const aLaAltura = new Plane(new Vector3(0, 1, 0), -MANO.alto);
+  const [aqui, alli] = [new Vector3(), new Vector3()];
+  let cuando = 0;
+  const pasarLaMano = (x: number, y: number) => {
+    if (detenida() || !enLaPortada()) return;
+    punta.set((x / medidas.ancho) * 2 - 1, 1 - (y / medidas.alto) * 2);
+    rayo.setFromCamera(punta, camara);
+    if (!rayo.ray.intersectPlane(aLaAltura, aqui)) return;
+    const [ahora, antes] = [performance.now(), cuando];
+    cuando = ahora;
+    const v = aqui.clone().sub(alli);
+    alli.copy(aqui);
+    // Si hace rato que no se movía, no se sabe a qué velocidad venía.
+    if (ahora - antes > 90) return;
+    v.multiplyScalar(1000 / Math.max(6, ahora - antes)).clampLength(0, MANO.rapida);
+    mesa.soplar([aqui.x, aqui.y, aqui.z], [v.x, 0, v.z]);
+  };
+
   const decir = (texto: string, x: number, y: number) => {
     rotulo.textContent = texto;
     rotulo.toggleAttribute('data-visible', !!texto);
@@ -320,6 +349,15 @@ export async function montar(
     main.style.cursor = !tocado ? '' : tocado.que === 'cosa' || suya ? 'pointer' : 'grab';
     if (tocado?.que === 'cosa') decir(encargo.nombres[tocado.cosa] ?? '', x, y);
     else decir('', x, y);
+    if (detenida()) return;
+    mesa.senalar(tocado?.que === 'cosa' ? tocado.cosa : null);
+    const [alBorde, lado] =
+      tocado?.que !== 'pagina'
+        ? [0, 0 as const]
+        : tocado.lado === 'derecha'
+          ? [tocado.x, 1 as const]
+          : [1 - tocado.x, -1 as const];
+    catecismo.asomar(alBorde > JUNTO_AL_BORDE ? lado : 0);
   };
 
   let mano: {
@@ -331,10 +369,13 @@ export async function montar(
     prisa: number;
   } | null = null;
   const pasar = (paso: 1 | -1) => {
-    if (!catecismo.tomar(paso, false)) return;
+    if (!catecismo.tomar(paso, null)) return;
     ultimoGesto = performance.now();
     if (!lienzo.hasAttribute('data-animado')) atender();
   };
+  /** A qué distancia del lomo cae el puntero, en anchos de página. */
+  const desdeElLomo = (x: number) =>
+    (x - (encuadre.caja.izquierda + encuadre.caja.derecha) / 2) / anchoDePagina();
   const abrirEn = (tocado: Tocado) => {
     if (tocado.que === 'cosa') return encargo.tocar(tocado.cosa);
     const suya = entradaEn(tocado);
@@ -352,6 +393,7 @@ export async function montar(
         puntero.x = (x / window.innerWidth) * 2 - 1;
         puntero.y = (y / window.innerHeight) * 2 - 1;
       }
+      pasarLaMano(x, y);
       if (!mano) {
         if (e.pointerType === 'mouse') senalar(x, y, esDeLaEscena(e));
         return;
@@ -359,12 +401,11 @@ export async function montar(
       const dx = x - mano.x;
       if (!mano.paso && Math.abs(dx) > ARRASTRE && mano.tocado.que === 'pagina' && !detenida()) {
         const paso = dx < 0 ? 1 : -1;
-        if (catecismo.tomar(paso, true)) mano.paso = paso;
+        if (catecismo.tomar(paso, desdeElLomo(mano.x))) mano.paso = paso;
       }
       if (!mano.paso) return;
       ultimoGesto = performance.now();
-      const recorrido = Math.abs(dx) / (anchoDePagina() * 1.7);
-      catecismo.llevar(mano.paso === 1 ? recorrido : 1 - recorrido);
+      catecismo.llevar(desdeElLomo(x));
       mano.prisa = (x - mano.ultimo) / 14;
       mano.ultimo = x;
       main.style.cursor = 'grabbing';
@@ -377,7 +418,10 @@ export async function montar(
       if (e.button !== 0 || !esDeLaEscena(e)) return;
       const { clientX: x, clientY: y } = e;
       const tocado = loQueHayEn(x, y);
-      if (tocado) mano = { x, y, paso: 0, tocado, ultimo: x, prisa: 0 };
+      if (!tocado) return;
+      mano = { x, y, paso: 0, tocado, ultimo: x, prisa: 0 };
+      // Mientras se lleva una hoja no se selecciona el texto de alrededor.
+      raiz.style.userSelect = 'none';
     },
     opciones,
   );
@@ -385,6 +429,7 @@ export async function montar(
     if (!mano) return;
     const { paso, tocado, prisa, x, y } = mano;
     mano = null;
+    raiz.style.userSelect = '';
     main.style.cursor = '';
     if (paso) catecismo.dejar(prisa);
     else if (!cancelado && Math.hypot(e.clientX - x, e.clientY - y) < ARRASTRE) abrirEn(tocado);
@@ -405,6 +450,7 @@ export async function montar(
     if (detenida()) return;
     ultimoGesto = performance.now();
     main.toggleAttribute('data-lejos', window.scrollY > medidas.alto * 0.06);
+    mesa.alejar(window.scrollY > medidas.alto * LEJOS);
     if (enLaPortada() !== enPortada) {
       enPortada = enLaPortada();
       atender();
@@ -429,8 +475,9 @@ export async function montar(
     }),
     alCambiarTema(() => {
       mesa.ambientar(esOscuro());
+      if (detenida()) mesa.asentar();
       rehacerSombras();
-      pintar();
+      repintar();
     }),
     alEntrar({
       puede: () => !detenida() && enLaPortada(),
@@ -453,7 +500,29 @@ export async function montar(
     }),
   ];
 
+  senal.addEventListener('abort', () => {
+    cancelAnimationFrame(pedido);
+    tamano.disconnect();
+    for (const f of dejar) f();
+    raiz.removeAttribute('data-mesa');
+    main.removeAttribute('data-lejos');
+    main.style.cursor = '';
+    raiz.style.userSelect = '';
+    escena.traverse((objeto) => {
+      const { geometry, material } = objeto as { geometry?: BufferGeometry; material?: Material };
+      geometry?.dispose();
+      material?.dispose();
+    });
+    mesa.cerrar();
+    imprenta.cerrar();
+    catecismo.cerrar();
+    pintor.dispose();
+    pintor.forceContextLoss();
+  });
+
   componer();
+  await mesa.lista();
+  if (senal.aborted) return null;
   atender();
   lienzo.dataset.listo = '';
   // Lo que se verá al entrar en el libro o al pasar la primera hoja se imprime con calma.
@@ -469,25 +538,6 @@ export async function montar(
     pintor.initTexture(siguiente().textura);
     setTimeout(imprimir, 250);
   };
-  setTimeout(imprimir, 1200);
-
-  senal.addEventListener('abort', () => {
-    cancelAnimationFrame(pedido);
-    tamano.disconnect();
-    for (const f of dejar) f();
-    raiz.removeAttribute('data-mesa');
-    main.removeAttribute('data-lejos');
-    main.style.cursor = '';
-    escena.traverse((objeto) => {
-      const { geometry, material } = objeto as { geometry?: BufferGeometry; material?: Material };
-      geometry?.dispose();
-      material?.dispose();
-    });
-    mesa.cerrar();
-    imprenta.cerrar();
-    catecismo.cerrar();
-    pintor.dispose();
-    pintor.forceContextLoss();
-  });
+  setTimeout(() => !senal.aborted && mesa.adelantar().then(imprimir), 1200);
   return { pasar };
 }

@@ -52,9 +52,9 @@ describe.each(PANTALLAS)('en $ancho × $alto', (medidas) => {
 });
 
 describe('la hoja', () => {
-  const puntas = (giro: number) => {
+  const puntas = (giro: number, resto = {}) => {
     const { frente, poner } = crearHoja();
-    poner(giro);
+    poner({ giro, ...resto });
     const lugares = frente.getAttribute('position');
     return Array.from({ length: lugares.count }, (_, i) => [lugares.getX(i), lugares.getY(i)]);
   };
@@ -67,6 +67,20 @@ describe('la hoja', () => {
   it('a mitad de camino se levanta', () => {
     const alta = (giro: number) => Math.max(...puntas(giro).map(([, y]) => y ?? 0));
     expect(alta(0.5)).toBeGreaterThan(alta(0) * 2);
+  });
+  it('por mucho que se combe, no atraviesa el libro', () => {
+    for (const curva of [-1, 1])
+      for (let giro = 0; giro <= 1; giro += 0.05) {
+        const derecha = puntas(0);
+        for (const [i, [, y]] of puntas(giro, { curva }).entries())
+          expect(y ?? -1).toBeGreaterThanOrEqual((derecha[i]?.[1] ?? 0) - 1e-6);
+      }
+  });
+  it('la esquina se despega sin mover el resto', () => {
+    const [tendida, despegada] = [puntas(0), puntas(0, { esquina: 1 })];
+    // El primer punto es el de arriba junto al lomo; el último, la esquina de abajo.
+    expect(despegada[0]).toEqual(tendida[0]);
+    expect(despegada.at(-1)?.[1] ?? 0).toBeGreaterThan((tendida.at(-1)?.[1] ?? 0) + 0.1);
   });
 });
 

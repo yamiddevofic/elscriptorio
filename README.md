@@ -87,7 +87,9 @@ La IA recibe con cada pregunta hasta tres cosas parecidas de tu cuaderno. Puede 
 
 ## Portada
 
-La portada es la mesa de un scriptorio en 3D (`src/web/escena/scriptorio.ts`), con el Catecismo abierto por su índice. Se hojea arrastrando la página o con los botones, y tocar un capítulo o buscar algo entra en el libro. La vela cambia el tema claro y oscuro; los libros llevan a la Biblioteca. Todo lo que se hace en la mesa tiene también su enlace o su botón, y sin WebGL la portada funciona igual.
+La portada es la mesa de un scriptorio medieval en 3D (`src/web/escena/scriptorio.ts`): un muro de piedra con arcos y, sobre el roble, el Catecismo como un códice abierto por su índice. Se hojea arrastrando la página o con los botones, y tocar un capítulo o buscar algo entra en el libro. La vela cambia el tema claro y oscuro; los libros llevan a la Biblioteca, y el tintero, al Cuaderno. Todo lo que se hace en la mesa tiene también su enlace o su botón, y sin WebGL la portada funciona igual.
+
+Las hojas, las cintas, la llama y el polvo se mueven con peso y con el aire que levanta la mano. Esa física está en `src/web/escena/fisica.ts`, sin Three.js, y tiene sus propias pruebas. Lo que decide cada parte de la escena está en [ADR-005](docs/decisions/ADR-005-experiencia-visual-y-3d.md).
 
 El botón de pausa detiene la escena, las demás animaciones y el desplazamiento suave, y se recuerda en el navegador. Con «reducir movimiento» en el sistema, todo aparece quieto.
 
@@ -171,7 +173,8 @@ La aplicación incluye aislamiento del cuaderno por cuenta y un acceso opcional 
 - **Ninguna respuesta redactada por la IA tiene aprobación doctrinal.** `llama3.2:3b` cita un numeral previsto en los siete casos de `npm run evaluar:respuestas`, pero eso es un acierto mecánico. Los fallos de doctrina, matiz, premisa, cita literal y abstención que se observaron ya no los redacta la IA: se copian las frases del Catecismo. Los demás temas pueden tener errores parecidos.
 - **La selección de esas frases está pendiente de revisión** por alguien con formación doctrinal, igual que sus dos aclaraciones y el mensaje de auxilio (`src/dominio/delicados.ts`, `src/ia/literal.ts`). La lista de lo que hay que mirar está en [ADR-004](docs/decisions/ADR-004-ia-y-rag.md).
 - En `npm run evaluar`, el 27 de diciembre de 2026: por palabras, 51/63; con significado, 63/63; con significado y diccionario, 63/63 (puesto medio recíproco 0,93). Son aciertos mecánicos: que aparezca el pasaje previsto.
-  @@PRUEBAS@@
+- Al escribir en la barra (`npm run evaluar:directas`, el mismo día): de 63 preguntas de ajuste muestra 49 y acierta 48; de 30 apartadas, muestra 24 y acierta las 24. También son aciertos mecánicos.
+- La escena de la portada no siempre llega a 30 cuadros por segundo en un equipo modesto y no se ha probado en un teléfono real. Las medidas están en [ADR-005](docs/decisions/ADR-005-experiencia-visual-y-3d.md).
 - De los proveedores de nube se ha comprobado que su dirección responde, no una conversación real: no había claves para hacerlo.
 - El texto oficial corrige unas treinta erratas de la página web y tiene dos variantes por revisar (ADR-003).
 - No funciona sin conexión con el servidor. Se puede añadir a la pantalla de inicio, pero falta el Service Worker.

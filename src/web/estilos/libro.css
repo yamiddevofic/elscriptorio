@@ -11,7 +11,9 @@
 
 .libro,
 .pliego {
-  --pagina: light-dark(#fffdf7, #26211b);
+  --pagina: light-dark(#fdf6e5, #26211b);
+  --hiedra: url("../imagenes/hiedra.svg");
+  --junto-al-borde: clamp(0.4rem, 0.7vw, 0.9rem);
   --margen-fuera: clamp(1.25rem, 3.4vw, 3.5rem);
   --hondo: linear-gradient(
     90deg,
@@ -37,9 +39,11 @@
   height: var(--alto-libro);
   margin-inline: var(--izquierda) var(--derecha);
   border-radius: 3px;
-  background: var(--pagina);
+  background: var(--piel), var(--pagina);
   box-shadow: 0 26px 46px -30px var(--sombra-hoja);
   touch-action: pan-y;
+  /* La cara derecha empieza la piel donde la dejó la izquierda. */
+  container-type: inline-size;
 }
 
 /* Los cantos de las hojas, a los lados. */
@@ -92,19 +96,50 @@
     columns: 2;
   }
 
-  .libro-paginas,
-  .cara[data-lado="izquierda"],
-  .cara[data-lado="derecha"] {
-    background: var(--hondo), var(--pagina);
+  .libro-paginas {
+    background: var(--hondo), var(--piel), var(--pagina);
   }
 
-  .cara[data-lado="izquierda"],
-  .cara[data-lado="derecha"] {
-    background-size: 200% 100%;
+  .cara[data-lado="izquierda"] {
+    background:
+      var(--hondo) 0 0 / 200% 100%,
+      var(--piel),
+      var(--pagina);
   }
 
   .cara[data-lado="derecha"] {
-    background-position: 100% 0;
+    background:
+      var(--hondo) 100% 0 / 200% 100%,
+      var(--piel) calc(480px - 50cqi) 0,
+      var(--pagina);
+  }
+}
+
+/* Donde el margen es ancho, lo recorre una hiedra, como en los libros de horas. */
+@media (min-width: 75rem) and (min-height: 34.01rem) {
+  .libro-paginas {
+    background:
+      var(--hiedra) var(--junto-al-borde) 0 / 1.75rem auto repeat-y,
+      var(--hiedra) calc(100% - var(--junto-al-borde)) 0 / 1.75rem auto repeat-y,
+      var(--hondo),
+      var(--piel),
+      var(--pagina);
+  }
+
+  .cara[data-lado="izquierda"] {
+    background:
+      var(--hiedra) var(--junto-al-borde) 0 / 1.75rem auto repeat-y,
+      var(--hondo) 0 0 / 200% 100%,
+      var(--piel),
+      var(--pagina);
+  }
+
+  .cara[data-lado="derecha"] {
+    background:
+      var(--hiedra) calc(100% - var(--junto-al-borde)) 0 / 1.75rem auto repeat-y,
+      var(--hondo) 100% 0 / 200% 100%,
+      var(--piel) calc(480px - 50cqi) 0,
+      var(--pagina);
   }
 }
 
@@ -115,7 +150,7 @@
   padding: clamp(1.25rem, 3.5svh, 2.5rem) var(--margen-fuera);
   border: 1px solid var(--linea);
   border-radius: 3px;
-  background: var(--pagina);
+  background: var(--piel), var(--pagina);
   box-shadow:
     3px 4px 0 -1px var(--pagina),
     3px 4px 0 var(--linea),
@@ -124,7 +159,7 @@
 
 @media (min-width: 60rem) {
   .pliego {
-    background: var(--hondo), var(--pagina);
+    background: var(--hondo), var(--piel), var(--pagina);
   }
 
   .pliego:not(:has(> .folio)) > * {
@@ -146,24 +181,42 @@
   position: absolute;
   top: 0;
   bottom: 0;
+  left: 50%;
   width: 50%;
   transform-style: preserve-3d;
-}
-
-.libro-hoja[data-sentido="adelante"] {
-  left: 50%;
-  transform-origin: 0 50%;
-}
-
-.libro-hoja[data-sentido="atras"] {
-  left: 0;
-  transform-origin: 100% 50%;
 }
 
 .libro-hoja[data-entera] {
   left: 0;
   width: 100%;
+}
+
+/* Cada tira cuelga del borde de la anterior y gira un poco más, o un poco menos, que ella. */
+.tira {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 100%;
   transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+
+.libro-hoja > .tira {
+  left: 0;
+  width: calc(100% / var(--tiras));
+}
+
+/* Un poco más ancho que su tira: así no se ve la mesa por las uniones. */
+.corte {
+  position: absolute;
+  inset: 0 -0.6px 0 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.corte.dorso {
+  transform: rotateY(180deg);
 }
 
 .cara {
@@ -173,25 +226,21 @@
   width: 50%;
   overflow: hidden;
   border-radius: 3px;
-  background: var(--pagina);
+  background: var(--piel), var(--pagina);
 }
 
 .cara[data-lado="derecha"] {
   left: 50%;
 }
 
-.cara[data-lado="entera"],
-.libro-hoja > .cara {
+.cara[data-lado="entera"] {
   left: 0;
   width: 100%;
 }
 
-.libro-hoja > .cara {
-  backface-visibility: hidden;
-}
-
-.libro-hoja > .dorso {
-  transform: rotateY(180deg);
+.corte > .cara {
+  left: calc(-100% * var(--n));
+  width: calc(100% * var(--tiras));
 }
 
 .cara-texto {
@@ -202,11 +251,30 @@
 .cara-sombra {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(40 24 8 / 34%), rgb(40 24 8 / 6%) 45%, rgb(40 24 8 / 22%));
+  background: rgb(40 24 8 / 26%);
   opacity: 0;
 }
 
 /* Lo que se imprime en la página. */
+
+/* Cada pasaje empieza con una capital, en oro sobre el color de su parte. */
+.libro
+  .tema-de-lectura:first-of-type
+  .numeral:first-of-type
+  .numeral-texto
+  > p:first-child::first-letter {
+  float: left;
+  margin: 0.09em 0.16em 0 0;
+  padding: 0.09em 0.17em 0.13em;
+  border: 2px solid #b98a32;
+  border-radius: 2px;
+  background: var(--capital, #27479a);
+  color: #f7dc94;
+  font-weight: 500;
+  font-size: 2.9em;
+  line-height: 0.82;
+}
+
 .libro .numeral {
   display: block;
   padding-block: 0 1.1rem;
@@ -331,7 +399,7 @@
   .libro-paginas {
     height: auto;
     padding: 1.5rem var(--margen-fuera);
-    background: var(--pagina);
+    background: var(--piel), var(--pagina);
   }
 
   .libro-ventana {

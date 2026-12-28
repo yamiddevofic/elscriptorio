@@ -51,6 +51,16 @@
   opacity: 1;
 }
 
+/* Sobre la piedra en sombra el gris de la interfaz no se lee: aquí los enlaces van en tinta. */
+:root:has(.fondo) .cabecera nav a {
+  color: var(--texto);
+}
+
+:root:has(.fondo) .cabecera nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
 /* Al entrar en el libro, su papel llena la pantalla y ya es el de la página siguiente. */
 .fondo::after {
   content: "";
@@ -105,7 +115,7 @@
   transition: opacity 600ms;
 }
 
-.fondo:has(canvas[data-listo]) + .hojear {
+:root:not([data-entrando]) .fondo:has(canvas[data-listo]) + .hojear {
   opacity: 1;
 }
 

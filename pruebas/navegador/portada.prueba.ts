@@ -54,6 +54,34 @@ const contrastes = (page: Page) =>
     return [0];
   });
 
+/** Lo clara que se ve la franja central del libro, de 0 a 255. */
+const luzDelLibro = async (page: Page) => {
+  // La escena aparece poco a poco: se mira cuando ya se ve entera.
+  await expect(lienzo(page)).toHaveCSS('opacity', '1');
+  const [x = 0, y = 0, width = 1, height = 1] = await page.evaluate(() => {
+    const estilo = getComputedStyle(document.querySelector('main') as Element);
+    const de = (lado: string) => Number.parseFloat(estilo.getPropertyValue(`--libro-${lado}`));
+    const [izquierda, arriba] = [de('izquierda'), de('arriba')];
+    const [ancho, alto] = [de('derecha') - izquierda, de('abajo') - arriba];
+    return [izquierda + ancho * 0.35, arriba + alto * 0.25, ancho * 0.3, alto * 0.35];
+  });
+  const foto = await page.screenshot({ clip: { x, y, width, height } });
+  return page.evaluate(async (datos) => {
+    const imagen = new Image();
+    imagen.src = `data:image/png;base64,${datos}`;
+    await imagen.decode();
+    const copia = new OffscreenCanvas(imagen.width, imagen.height);
+    const plano = copia.getContext('2d');
+    if (!plano) throw new Error('Sin contexto 2D.');
+    plano.drawImage(imagen, 0, 0);
+    const { data } = plano.getImageData(0, 0, imagen.width, imagen.height);
+    let suma = 0;
+    for (let i = 0; i < data.length; i += 4)
+      suma += ((data[i] ?? 0) + (data[i + 1] ?? 0) + (data[i + 2] ?? 0)) / 3;
+    return suma / (data.length / 4);
+  }, foto.toString('base64'));
+};
+
 test('la primera pantalla presenta el título, qué es y la barra', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('¿Qué quieres comprender hoy?');
@@ -218,10 +246,10 @@ test('el grabado va al lado del texto en escritorio y al 95 % en el teléfono', 
 });
 
 test.describe('con la escena encendida', () => {
-  test.describe.configure({ mode: 'serial', timeout: 45_000 });
+  test.describe.configure({ mode: 'serial', timeout: 100_000 });
   test.use({ conEscena: true });
   // Sin tarjeta gráfica la dibuja el procesador, y tarda.
-  const conCalma = expect.configure({ timeout: 20_000 });
+  const conCalma = expect.configure({ timeout: 45_000 });
 
   for (const esquema of ['light', 'dark'] as const)
     test(`el scriptorio se anima y todo se lee sobre él (${esquema})`, async ({ page }) => {
@@ -275,6 +303,20 @@ test.describe('con la escena encendida', () => {
     await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
     await conCalma(lienzo(page)).not.toHaveAttribute('data-animado', '');
     await expect(page.locator('.lema')).toBeVisible();
+  });
+
+  test('quieta y de noche, la luz sale de la vela desde el primer dibujo', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    await page.goto('/');
+    await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
+    const primera = await luzDelLibro(page);
+    // Al volver del día la mesa se dibuja de nuevo, ya con todo en su sitio.
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+    await expect.poll(() => luzDelLibro(page), { timeout: 20_000 }).toBeGreaterThan(primera + 20);
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'dark' });
+    await expect
+      .poll(async () => Math.abs((await luzDelLibro(page)) - primera), { timeout: 20_000 })
+      .toBeLessThan(3);
   });
 
   test('las animaciones se detienen con un botón y la elección se recuerda', async ({ page }) => {

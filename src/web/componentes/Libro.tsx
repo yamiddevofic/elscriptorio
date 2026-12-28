@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { type Foto, fotografiar, type Sentido, volar } from '../hojear.ts';
+import type { Foto, Sentido } from '../hojear.ts';
 import { estaQuieto } from '../movimiento.ts';
 import { Icono } from './Iconos.tsx';
 
@@ -28,6 +28,9 @@ interface Props {
   avance: number;
   children: ReactNode;
 }
+
+/** Lo que hace volar las hojas llega después que el texto: mientras tanto, las páginas cambian sin más. */
+let vuelo: typeof import('../hojear.ts') | null = null;
 
 /** Con tan poco alto, o en papel, pasar páginas estorba: el texto corre seguido. */
 const SEGUIDO = window.matchMedia('(max-height: 34rem), print');
@@ -92,8 +95,8 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
   };
 
   const fotografiarAhora = (sentido: Sentido) =>
-    paginas.current && !estaQuieto() && !SEGUIDO.matches
-      ? fotografiar(paginas.current, sentido, medir().dos)
+    vuelo && paginas.current && !estaQuieto() && !SEGUIDO.matches
+      ? vuelo.fotografiar(paginas.current, sentido, medir().dos)
       : null;
 
   const alVecino = (sentido: Sentido) => {
@@ -111,7 +114,7 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
     }
     const foto = fotografiarAhora(sentido);
     colocar(destino);
-    if (foto && paginas.current) volar(paginas.current, foto);
+    if (foto && paginas.current) vuelo?.volar(paginas.current, foto);
   };
 
   // Lo que escuchan los avisos del navegador es siempre lo último.
@@ -125,7 +128,7 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
     const viene = pendiente.current;
     pendiente.current = null;
     actual.current.colocar(viene?.sentido === -1 ? Number.POSITIVE_INFINITY : 0);
-    if (viene?.foto && paginas.current) volar(paginas.current, viene.foto);
+    if (viene?.foto && paginas.current) vuelo?.volar(paginas.current, viene.foto);
   }, [clave]);
 
   useEffect(() => {
@@ -133,6 +136,12 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
     const t = texto.current;
     const p = paginas.current;
     if (!v || !t || !p) return;
+    import('../hojear.ts').then(
+      (m) => {
+        vuelo = m;
+      },
+      () => null,
+    );
     const control = new AbortController();
     const { signal } = control;
     const seguir = () => {

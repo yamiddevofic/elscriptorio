@@ -34,13 +34,18 @@ export function elegirTema(preferencia: Preferencia) {
   else fijar(preferencia);
 }
 
-const oscuroEnElSistema = window.matchMedia('(prefers-color-scheme: dark)');
+const sistema = window.matchMedia('(prefers-color-scheme: dark)');
+// Se guarda: leer `sistema.matches` antes de que llegue el aviso de Chrome lo anula (movimiento.ts).
+let oscuroEnElSistema = sistema.matches;
 
 /** Si lo que se ve ahora es el tema oscuro, lo elija la persona o el sistema. */
 export const esOscuro = (): boolean =>
-  actual() === 'sistema' ? oscuroEnElSistema.matches : actual() === 'oscuro';
+  actual() === 'sistema' ? oscuroEnElSistema : actual() === 'oscuro';
 
-oscuroEnElSistema.addEventListener('change', avisar);
+sistema.addEventListener('change', (cambio) => {
+  oscuroEnElSistema = cambio.matches;
+  avisar();
+});
 avisar();
 
 /** Avisa cuando cambian los colores, los elija la persona o el sistema. */

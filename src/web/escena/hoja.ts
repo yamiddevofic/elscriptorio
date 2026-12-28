@@ -1,4 +1,5 @@
 import { BufferAttribute, BufferGeometry } from 'three';
+import { enElAire } from './fisica.ts';
 import { LIBRO } from './mirada.ts';
 
 /** Curva de la hoja en reposo: se levanta junto al lomo y se tiende hacia el borde. */
@@ -9,18 +10,28 @@ const COLUMNAS = 22;
 const FILAS = 7;
 
 const suave = (t: number) => t * t * (3 - 2 * t);
-const entre0y1 = (t: number) => Math.min(1, Math.max(0, t));
 const reposo = (u: number) => LOMO + (BORDE - LOMO) * suave(Math.min(u / TENDIDA, 1));
 
-/** Al pasar la página, la esquina de abajo va por delante y el lomo llega el último. */
-function angulo(u: number, v: number, giro: number) {
-  const retraso = (1 - u) * 0.72 + (1 - v) * 0.28;
+/** Cómo está una hoja en un momento dado. */
+export interface Postura {
+  /** De 0, tendida a la derecha, a 1, a la izquierda. */
+  giro: number;
+  /** Cuánto se comba: en positivo el borde va por delante; en negativo, el aire lo retrasa. */
+  curva?: number;
+  /** Cuánto se despega la esquina de abajo, de 0 a 1. */
+  esquina?: number;
+}
+
+/** Hacia dónde mira el papel en cada punto. La hoja no puede atravesar los dos lados del libro. */
+function angulo(u: number, v: number, { giro, curva = 0, esquina = 0 }: Postura) {
   const a = reposo(u);
-  return a + (Math.PI - 2 * a) * suave(entre0y1(giro * 1.5 - 0.5 * retraso));
+  const tendida = a + (Math.PI - 2 * a) * enElAire(giro, curva, u, v);
+  const despega = Math.max(0, u + v * 0.85 - 1.12) * 1.9 * esquina;
+  return tendida + (giro < 0.5 ? despega : -despega);
 }
 
 /**
- * Una hoja sujeta por el lomo. Con `giro` 0 descansa a la derecha; con 1, a la izquierda. La forma
+ * Una hoja sujeta por el lomo. La forma
  * se calcula aquí y no en la tarjeta: son pocos puntos, y así la luz y la sombra le caen de verdad.
  */
 export function crearHoja(vuelo = 1) {
@@ -51,7 +62,7 @@ export function crearHoja(vuelo = 1) {
     return forma;
   });
 
-  const poner = (giro: number, altura = 0) => {
+  const poner = (postura: Postura, altura = 0) => {
     const ancho = LIBRO.ancho * vuelo;
     const largo = LIBRO.largo * vuelo;
     for (let f = 0; f <= FILAS; f++) {
@@ -61,12 +72,12 @@ export function crearHoja(vuelo = 1) {
       for (let c = 0; c <= COLUMNAS; c++) {
         const u = c / COLUMNAS;
         if (c > 0) {
-          const a = angulo(u - 0.5 / COLUMNAS, v, giro);
+          const a = angulo(u - 0.5 / COLUMNAS, v, postura);
           x += (Math.cos(a) * ancho) / COLUMNAS;
           y += (Math.sin(a) * ancho) / COLUMNAS;
         }
         const i = f * (COLUMNAS + 1) + c;
-        const a = angulo(u, v, giro);
+        const a = angulo(u, v, postura);
         lugares.setXYZ(i, x, y + altura, (v - 0.5) * largo);
         normales.setXYZ(i, -Math.sin(a), Math.cos(a), 0);
       }
@@ -78,7 +89,7 @@ export function crearHoja(vuelo = 1) {
       forma.computeBoundingBox();
     }
   };
-  poner(0);
+  poner({ giro: 0 });
   const [frente, dorso] = caras as [BufferGeometry, BufferGeometry];
   return { frente, dorso, poner };
 }
