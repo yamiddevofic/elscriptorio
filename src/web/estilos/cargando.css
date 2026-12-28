@@ -181,13 +181,17 @@
   background: var(--fondo);
 }
 
+#telon[hidden] {
+  display: none;
+}
+
 #telon[data-levantado] {
   opacity: 0;
   transition: opacity 600ms ease-out;
   pointer-events: none;
 }
 
-:root:has(#telon:not([data-levantado])) {
+:root:has(#telon:not([hidden]):not([data-levantado])) {
   overflow: hidden;
   scrollbar-gutter: stable;
 }

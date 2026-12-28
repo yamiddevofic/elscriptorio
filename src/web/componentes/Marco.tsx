@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } fr
 import { cercania, sinBarra } from '../acercarse.ts';
 import { useCuaderno } from '../cuaderno.ts';
 import { frenar } from '../desplazamiento.ts';
-import { levantarTelon } from '../telon.ts';
+import { levantarTelon, prepararTelon } from '../telon.ts';
 import { useRutaCatecismo } from '../usos.ts';
 import { Barra } from './Barra.tsx';
 import { Emblema } from './Emblema.tsx';
@@ -23,6 +23,7 @@ export function Marco() {
   const botonMenu = useRef<HTMLButtonElement>(null);
   const navegacion = useRef<HTMLElement>(null);
   const anterior = useRef(pathname);
+  const rutaAnteriorTelon = useRef(pathname);
   const visita = useRef(key);
   const regresoConfiguracion = useRef('/');
   const [menuMovil, setMenuMovil] = useState(false);
@@ -41,9 +42,13 @@ export function Marco() {
     frenar();
   }, [key, pathname]);
 
-  // En la portada lo levanta el scriptorio, cuando está completo.
+  // Al volver a la portada se cubre primero; el scriptorio lo levanta cuando termina de cargar.
   useLayoutEffect(() => {
-    if (pathname !== '/') levantarTelon({ deUnaVez: true });
+    const regresaALaPortada = pathname === '/' && rutaAnteriorTelon.current !== '/';
+    rutaAnteriorTelon.current = pathname;
+    if (pathname === '/') {
+      if (regresaALaPortada) prepararTelon();
+    } else levantarTelon({ deUnaVez: true });
   }, [pathname]);
 
   // Al cambiar de página, el foco va al contenido para que el lector de pantalla lo anuncie.
