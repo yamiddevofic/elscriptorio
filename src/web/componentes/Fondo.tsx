@@ -6,7 +6,7 @@ import { LIBRO_PUBLICO } from '../consultas.ts';
 import { useCuaderno } from '../cuaderno.ts';
 import type { Scriptorio } from '../escena/scriptorio.ts';
 import { libroDeLaMesa } from '../pliegos.ts';
-import { levantarTelon } from '../telon.ts';
+import { detenerLimiteTelon, levantarTelon, reiniciarLimiteTelon } from '../telon.ts';
 import { elegirTema, esOscuro } from '../tema.ts';
 import { entrarAlLibro } from '../umbral.ts';
 import { useLibroAntiguo } from '../usos.ts';
@@ -58,7 +58,11 @@ export function Fondo() {
   }, []);
 
   useEffect(() => {
-    if (!sabido || !marco.current) return;
+    if (!sabido || !marco.current) {
+      reiniciarLimiteTelon();
+      return;
+    }
+    detenerLimiteTelon();
     const control = new AbortController();
     // Al retirar la escena se pierde su lienzo: cada una trae el suyo.
     const lienzo = document.createElement('canvas');

@@ -16,11 +16,22 @@ function iniciarLimite() {
 
 if (telon) iniciarLimite();
 
+/** Deja de contar cuando la escena ya empezó a prepararse. */
+export function detenerLimiteTelon() {
+  clearTimeout(limite);
+  limite = undefined;
+}
+
+/** La portada aún espera datos: si no llegan, deja pasar a la interfaz normal. */
+export function reiniciarLimiteTelon() {
+  if (telon?.isConnected) iniciarLimite();
+}
+
 /** Vuelve a cubrir la página antes de montar la escena de la portada. */
 export function prepararTelon() {
   if (!telon?.isConnected) return;
   generacion += 1;
-  clearTimeout(limite);
+  detenerLimiteTelon();
   telon.removeAttribute('data-levantado');
   telon.hidden = false;
   iniciarLimite();
