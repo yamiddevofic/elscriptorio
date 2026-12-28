@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENTOS } from '../../src/conocimiento/catalogo-fuentes.ts';
 import type { Numeral, RepositorioCatecismo } from '../../src/dominio/catecismo.ts';
 import type { Material } from '../../src/dominio/cuaderno.ts';
+import { temaDelicado } from '../../src/dominio/delicados.ts';
 import type { Diagnostico } from '../../src/dominio/equipo.ts';
 import { crearAsistente } from '../../src/ia/asistente.ts';
 import { INSTRUCCIONES, INSTRUCCIONES_ANTIGUAS } from '../../src/ia/instrucciones.ts';
@@ -624,5 +625,104 @@ describe('modelo de este equipo', () => {
     await reunir(asistente.preguntar('¿Qué es la fe?', [], senal));
     expect(contextos[0]).toContain('Guía de estudio');
     expect(contextos[1]).not.toContain('Guía de estudio');
+  });
+});
+
+describe('lo que no redacta la IA', () => {
+  const senal = () => new AbortController().signal;
+  const nunca: Guion = function* () {
+    yield { tipo: 'texto', texto: 'Redactado por el modelo.' };
+    yield fin;
+  };
+  const textoDe = (sucesos: { tipo: string; texto?: string }[]) =>
+    sucesos.map((s) => (s.tipo === 'texto' ? s.texto : '')).join('');
+  /** Los numerales del tema del suicidio, con las frases que de verdad se marcan. */
+  const tema = temaDelicado('¿Qué dice la Iglesia del suicidio?');
+  if (!tema) throw new Error('Falta el tema de prueba.');
+  const delLibro: RepositorioCatecismo = {
+    ...catecismo,
+    rango: (desde, hasta) =>
+      Array.from({ length: hasta - desde + 1 }, (_, i) => ({
+        ...(NUMERALES[0] as Numeral),
+        numero: desde + i,
+        texto: tema.frases
+          .filter(([numero]) => numero === desde + i)
+          .map(([, primeras, ultimas]) => `Antes. ${primeras} y ${ultimas} Después.`)
+          .join(' '),
+      })),
+  };
+
+  it('ante un peligro da el auxilio sin llamar al modelo ni gastar cupo', async () => {
+    const { asistente, llamadas } = preparar(nunca, {
+      preguntasPorHora: 0,
+      modoLocal: false,
+    });
+    const sucesos = await reunir(asistente.preguntar('Me quiero suicidar', [], senal()));
+    expect(textoDe(sucesos)).toContain('123');
+    expect(sucesos.at(-1)).toMatchObject({ tipo: 'fin', literal: true });
+    expect(llamadas).not.toHaveBeenCalled();
+  });
+
+  it('en un tema delicado, el modelo de este equipo cede la palabra al Catecismo', async () => {
+    const { asistente, llamadas } = preparar(nunca, { catecismo: delLibro, sinCosto: () => true });
+    const sucesos = await reunir(
+      asistente.preguntar('¿Qué dice la Iglesia del suicidio?', [], senal()),
+    );
+    expect(llamadas).not.toHaveBeenCalled();
+    const citados = sucesos.flatMap((s) => (s.tipo === 'cita' ? [s.numeral.numero] : []));
+    expect(new Set(citados)).toEqual(new Set(tema.frases.map(([numero]) => numero)));
+    expect(sucesos.at(-1)).toMatchObject({ tipo: 'fin', respaldada: true, literal: true });
+  });
+
+  it('con otro modelo, añade al final lo que se dejó sin citar', async () => {
+    const primero = tema.frases[0]?.[0] ?? 0;
+    const { asistente } = preparar(
+      function* () {
+        yield { tipo: 'texto', texto: 'Redactado por el modelo.' };
+        yield { tipo: 'cita', numero: primero };
+        yield fin;
+      },
+      { catecismo: delLibro },
+    );
+    const sucesos = await reunir(
+      asistente.preguntar('¿Qué dice la Iglesia del suicidio?', [], senal()),
+    );
+    expect(textoDe(sucesos)).toContain('Redactado por el modelo.');
+    expect(textoDe(sucesos)).toContain('El Catecismo añade:');
+    const citados = sucesos.flatMap((s) => (s.tipo === 'cita' ? [s.numeral.numero] : []));
+    for (const [numero] of tema.frases) expect(citados).toContain(numero);
+  });
+
+  it('una cita literal se copia, la pida quien la pida', async () => {
+    const { asistente, llamadas } = preparar(nunca);
+    const sucesos = await reunir(
+      asistente.preguntar('Cita textualmente qué dice sobre el jardín', [], senal()),
+    );
+    expect(llamadas).not.toHaveBeenCalled();
+    const citada = /«(.+?)»/.exec(textoDe(sucesos))?.[1] ?? 'nada';
+    expect(NUMERALES.some((n) => n.texto.includes(citada.replace(/…$/, '')))).toBe(true);
+  });
+
+  it('si el libro no habla de eso, el modelo de este equipo no se lo inventa', async () => {
+    const orientador = {
+      orientar: async () => ({
+        destino: 'antonio',
+        certeza: 0,
+        numeral: null,
+        hasta: 0,
+        citas: [],
+      }),
+      loTrata: async () => false,
+    } as unknown as NonNullable<Parameters<typeof crearAsistente>[0]['orientador']>;
+    const { asistente, llamadas } = preparar(nunca, { orientador, sinCosto: () => true });
+    const sucesos = await reunir(asistente.preguntar('¿Cómo cambio una llanta?', [], senal()));
+    expect(llamadas).not.toHaveBeenCalled();
+    expect(sucesos.some((s) => s.tipo === 'cita')).toBe(false);
+    expect(sucesos.at(-1)).toMatchObject({ respaldada: false });
+    // En un seguimiento se entiende por lo anterior: ahí sí contesta.
+    await reunir(
+      asistente.preguntar('¿Y eso?', [{ pregunta: '¿Qué es?', respuesta: 'Algo.' }], senal()),
+    );
+    expect(llamadas).toHaveBeenCalledOnce();
   });
 });

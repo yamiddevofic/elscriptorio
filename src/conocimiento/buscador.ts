@@ -1,6 +1,7 @@
 import { type Numeral, RESUMEN, type RepositorioCatecismo } from '../dominio/catecismo.ts';
 import { textoCompleto } from '../dominio/cita.ts';
 import type { DatosTermino } from '../dominio/diccionario.ts';
+import { conEquivalentes } from '../dominio/equivalencias.ts';
 import { terminoDefinido } from '../dominio/intencion.ts';
 import { sinTildes } from '../dominio/palabras.ts';
 import type { AlmacenDeVectores } from '../persistencia/vectores.ts';
@@ -10,11 +11,18 @@ export interface Buscador {
   buscar(consulta: string, limite: number): Promise<Numeral[]>;
   /** Numerales de otros lugares del libro que hablan de lo mismo. No consulta al modelo. */
   relacionados(numero: number, limite: number): Numeral[];
+  /** Lo más parecido por significado y cuánto, de 0 a 1. Nulo si no se puede buscar así. */
+  cercano(consulta: string): Promise<{ numero: number; parecido: number } | null>;
   /** El vector del numeral, para compararlo con otros contenidos. */
   vectorDe(numero: number): Float32Array | null;
 }
 
 const CANDIDATOS = 30;
+/**
+ * Por debajo, el parecido no dice nada: «receta de arepas» se queda en 0,17 y la pregunta con
+ * respuesta que menos se parece a su numeral, en 0,39.
+ */
+const PARECIDO_MINIMO = 0.3;
 /** Constante habitual de la fusión por posición: suaviza la ventaja del primer puesto. */
 const SUAVIZADO = 60;
 /** Los vecinos se leen de corrido: relacionar un numeral con el siguiente no aporta nada. */
@@ -117,23 +125,33 @@ export function crearBuscador(
       .filter((f) => vale(f.numero))
       .map((f) => ({ numero: f.numero, parecido: producto(v, f.valores) }))
       .sort((a, b) => b.parecido - a.parecido)
-      .slice(0, limite)
-      .map((f) => f.numero);
+      .slice(0, limite);
 
   const porSignificado = async (consulta: string): Promise<number[]> => {
     if (filas().length === 0) return [];
     const v = await vectorizador.consulta(consulta);
-    return v ? cercanos(v, CANDIDATOS) : [];
+    return v
+      ? cercanos(v, CANDIDATOS)
+          .filter((c) => c.parecido >= PARECIDO_MINIMO)
+          .map((c) => c.numero)
+      : [];
   };
 
   const vectorDe = (numero: number) => filas().find((f) => f.numero === numero)?.valores ?? null;
 
   return {
     vectorDe,
+    async cercano(consulta) {
+      if (filas().length === 0) return null;
+      const v = await vectorizador.consulta(consulta);
+      return (v && cercanos(v, 1)[0]) ?? null;
+    },
     async buscar(consulta, limite) {
-      const palabras = catecismo.buscar(consulta, Math.max(limite, CANDIDATOS));
+      // El significado se busca con lo que escribió la persona; las palabras, también con las del libro.
+      const ampliada = conEquivalentes(consulta);
+      const palabras = catecismo.buscar(ampliada, Math.max(limite, CANDIDATOS));
       const significado = await porSignificado(consulta);
-      const terminos = nombrados(consulta).slice(0, MAX_NOMBRADOS);
+      const terminos = nombrados(ampliada).slice(0, MAX_NOMBRADOS);
       const definiciones = [
         // Lo que se eligió a mano como definición, antes que lo que parece serlo.
         ...(terminoDefinido(consulta) ? terminos.flatMap((t) => t.numerales) : []),
@@ -154,7 +172,7 @@ export function crearBuscador(
       if (!numeral) return [];
       const lejano = (n: number) => Math.abs(n - numero) > VECINDAD;
       const v = vectorDe(numero);
-      if (v) return cercanos(v, limite, lejano).flatMap((n) => catecismo.numeral(n) ?? []);
+      if (v) return cercanos(v, limite, lejano).flatMap((c) => catecismo.numeral(c.numero) ?? []);
       const tema = numeral.epigrafe && numeral.epigrafe !== RESUMEN ? numeral.epigrafe : '';
       return catecismo
         .buscar(`${tema} ${numeral.titulo}`, limite + 2 * VECINDAD)

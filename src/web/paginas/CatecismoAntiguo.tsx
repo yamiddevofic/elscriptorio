@@ -9,7 +9,7 @@ import {
 } from '../../conocimiento/catecismos-antiguos.ts';
 import type { ContenidoAntiguo as Contenido } from '../../conocimiento/pasajes-antiguos.ts';
 import { Cargando } from '../componentes/Estados.tsx';
-import { Icono } from '../componentes/Iconos.tsx';
+import { Libro } from '../componentes/Libro.tsx';
 import { NoEncontrada } from './Avisos.tsx';
 
 /** El texto pesa: se baja solo cuando alguien va a leerlo. */
@@ -54,7 +54,7 @@ function Advertencia() {
 function Portada({ catecismo }: { catecismo: Catecismo }) {
   const { id, titulo, autor, edicion, resumen, origen, secciones } = catecismo;
   return (
-    <article className="hoja antiguo">
+    <article className="hoja antiguo en-libro">
       <title>{`${titulo}, ${autor} · El Scriptorio`}</title>
       <p className="miga">
         <Link to="/biblioteca" viewTransition>
@@ -92,38 +92,38 @@ function Seccion({ catecismo, seccion }: { catecismo: Catecismo; seccion: Seccio
   const anterior = catecismo.secciones[lugar - 1];
   const siguiente = catecismo.secciones[lugar + 1];
   return (
-    <article className="hoja antiguo" key={seccion.id}>
+    <article className="hoja antiguo lectura en-libro">
       <title>{`${seccion.titulo} · ${autor} · El Scriptorio`}</title>
-      <p className="miga">
-        <Link to="/biblioteca" viewTransition>
-          Biblioteca
-        </Link>
-        {' / '}
-        <Link to={rutaAntigua(id)} viewTransition>
-          {titulo}
-        </Link>
-      </p>
-      <h1>{seccion.titulo}</h1>
-      <Advertencia />
-      <Suspense fallback={<Cargando texto="Abriendo el libro…" />}>
-        <Texto id={id} seccion={seccion.id} origen={`${titulo}, ${autor}: ${seccion.titulo}`} />
-      </Suspense>
+      <div className="lectura-arriba">
+        <p className="miga">
+          <Link to="/biblioteca" viewTransition>
+            Biblioteca
+          </Link>
+          {' / '}
+          <Link to={rutaAntigua(id)} viewTransition>
+            {titulo}
+          </Link>
+        </p>
+      </div>
+      <Libro
+        clave={seccion.id}
+        rotulo="Pasar de sección"
+        avance={lugar / catecismo.secciones.length}
+        anterior={anterior && { ruta: rutaAntigua(id, anterior.id), texto: anterior.titulo }}
+        siguiente={siguiente && { ruta: rutaAntigua(id, siguiente.id), texto: siguiente.titulo }}
+      >
+        <header>
+          <h1>{seccion.titulo}</h1>
+        </header>
+        <Advertencia />
+        <Suspense fallback={<Cargando texto="Abriendo el libro…" />}>
+          <Texto id={id} seccion={seccion.id} origen={`${titulo}, ${autor}: ${seccion.titulo}`} />
+        </Suspense>
+      </Libro>
       <p className="nota">
         {autor}, 1787. <a href={`${facsimil}${seccion.desde}`}>Compáralo con el facsímil</a>, desde
         la página {seccion.desde} del archivo.
       </p>
-      <nav className="pasar" aria-label="Pasar de sección">
-        {anterior && (
-          <Link to={rutaAntigua(id, anterior.id)}>
-            <Icono nombre="anterior" /> {anterior.titulo}
-          </Link>
-        )}
-        {siguiente && (
-          <Link to={rutaAntigua(id, siguiente.id)}>
-            {siguiente.titulo} <Icono nombre="siguiente" />
-          </Link>
-        )}
-      </nav>
     </article>
   );
 }

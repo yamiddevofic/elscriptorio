@@ -10,27 +10,33 @@
   max-width: calc(66rem + 2 * var(--margen));
   min-height: max(100svh - 4.25rem, 28.75rem);
   margin-inline: auto;
-  padding: clamp(1.75rem, 9svh, 6rem) var(--margen) 1.75rem;
+  padding: clamp(1.5rem, 6.5svh, 4.5rem) var(--margen) 1.75rem;
+  touch-action: pan-y;
 }
 
-/* Va con la primera pantalla: al bajar a leer se queda arriba. */
+/*
+ * El scriptorio. Con movimiento queda fijo y la mirada recorre la mesa al bajar; sin él, es un dibujo
+ * que se va con la primera pantalla.
+ */
 .fondo {
   position: absolute;
   z-index: -1;
   top: 0;
   left: 0;
   width: 100%;
-  height: max(100svh, 33rem);
+  height: max(100lvh, 33rem);
   overflow: hidden;
+  background: linear-gradient(var(--pared) 62%, var(--madera) 62%);
   pointer-events: none;
 }
 
-.fondo::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 16%;
-  background: linear-gradient(transparent, var(--fondo));
+:root[data-mesa] .fondo {
+  position: fixed;
+  height: 100lvh;
+}
+
+.fondo-lienzo {
+  height: 100%;
 }
 
 .fondo canvas {
@@ -43,6 +49,107 @@
 
 .fondo canvas[data-listo] {
   opacity: 1;
+}
+
+/* Al entrar en el libro, su papel llena la pantalla y ya es el de la página siguiente. */
+.fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--papel);
+  opacity: 0;
+}
+
+:root[data-entrando] .fondo::after {
+  opacity: 1;
+  transition: opacity 340ms ease-in 640ms;
+}
+
+:root[data-entrando]
+  :is(.cabecera, .portada, .portada-pie, .hojear, .scrib-lanzador, .scrib-globo) {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  pointer-events: none;
+}
+
+.rotulo {
+  position: absolute;
+  top: -3.1rem;
+  left: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 9px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--breve);
+}
+
+.rotulo[data-visible] {
+  opacity: 1;
+}
+
+/* A los lados del libro, para pasar la hoja sin arrastrarla. */
+.hojear {
+  position: absolute;
+  z-index: 1;
+  top: calc((var(--libro-arriba, 0px) + var(--libro-abajo, 0px)) / 2 - 1.375rem);
+  left: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
+  transition: opacity 600ms;
+}
+
+.fondo:has(canvas[data-listo]) + .hojear {
+  opacity: 1;
+}
+
+/* Al bajar, la mesa se mira de otro modo y ya no están a los lados del libro. */
+#contenido[data-lejos] > .hojear {
+  opacity: 0;
+  transition-duration: 160ms;
+  pointer-events: none;
+}
+
+.hojear button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--elevado) 82%, transparent);
+  color: var(--texto);
+}
+
+.hojear button:hover {
+  background: var(--elevado);
+}
+
+.hojear button:first-child {
+  left: max(0.35rem, calc(var(--libro-izquierda, 0px) - 3.4rem));
+  rotate: 180deg;
+}
+
+.hojear button:last-child {
+  left: min(calc(100% - 3.1rem), calc(var(--libro-derecha, 100%) + 0.65rem));
+}
+
+.hojear svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .portada:has(.sugerencias) {
@@ -172,12 +279,7 @@
 
 .portada-temas > .enlace {
   padding: 0.5rem 0.75rem;
-  color: var(--suave);
   font-size: 0.9375rem;
-}
-
-.portada-temas > .enlace:hover {
-  color: var(--texto);
 }
 
 .boton-redondo {

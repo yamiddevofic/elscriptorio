@@ -13,7 +13,7 @@ import { repositorioSecciones } from '../../src/persistencia/secciones.ts';
 import { crearAplicacion } from '../../src/servidor/aplicacion.ts';
 import { crearIdentidades } from '../../src/servidor/identidades.ts';
 import { crearRegistro } from '../../src/servidor/registro.ts';
-import { buscadorSimple, FUENTE, NUMERALES } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, orientadorSimple } from '../ayudas.ts';
 
 describe('API del cuaderno multiusuario', () => {
   it('exige sesión y entrega a cada cuenta solo sus propias notas', async () => {
@@ -49,6 +49,7 @@ describe('API del cuaderno multiusuario', () => {
       secciones: repositorioSecciones(base),
       catecismo,
       buscador,
+      orientador: orientadorSimple(catecismo),
       seccionesAfines: async () => [],
       destino: async () => ({
         local: false,

@@ -17,6 +17,7 @@
     "indexar:fuentes": "node --env-file-if-exists=.env src/conocimiento/indexar-fuentes.ts",
     "evaluar:fuentes": "node --env-file-if-exists=.env pruebas/evaluacion/biblioteca.ts",
     "evaluar": "node --env-file-if-exists=.env pruebas/evaluacion/recuperacion.ts",
+    "evaluar:directas": "node --env-file-if-exists=.env pruebas/evaluacion/directas.ts",
     "evaluar:respuestas": "node --env-file-if-exists=.env pruebas/evaluacion/respuestas.ts",
     "tipos": "tsc --noEmit",
     "lint": "biome check .",

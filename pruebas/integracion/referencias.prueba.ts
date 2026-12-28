@@ -13,7 +13,7 @@ import { guardarReferencias, repositorioReferencias } from '../../src/persistenc
 import { repositorioSecciones } from '../../src/persistencia/secciones.ts';
 import { crearAplicacion } from '../../src/servidor/aplicacion.ts';
 import { crearRegistro } from '../../src/servidor/registro.ts';
-import { buscadorSimple, FUENTE, NUMERALES } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, orientadorSimple } from '../ayudas.ts';
 
 const conPrevio = NUMERALES.map((n) => ({
   ...n,
@@ -65,6 +65,7 @@ describe('índice público', () => {
       secciones: repositorioSecciones(base),
       catecismo,
       buscador: buscadorSimple(catecismo),
+      orientador: orientadorSimple(catecismo),
       seccionesAfines: async () => [],
       destino: async () => ({
         local: false,

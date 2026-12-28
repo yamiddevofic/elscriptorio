@@ -34,7 +34,13 @@ export function elegirTema(preferencia: Preferencia) {
   else fijar(preferencia);
 }
 
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', avisar);
+const oscuroEnElSistema = window.matchMedia('(prefers-color-scheme: dark)');
+
+/** Si lo que se ve ahora es el tema oscuro, lo elija la persona o el sistema. */
+export const esOscuro = (): boolean =>
+  actual() === 'sistema' ? oscuroEnElSistema.matches : actual() === 'oscuro';
+
+oscuroEnElSistema.addEventListener('change', avisar);
 avisar();
 
 /** Avisa cuando cambian los colores, los elija la persona o el sistema. */

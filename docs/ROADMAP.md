@@ -651,8 +651,11 @@ Para cada tarea:
 | 2026-12-26 | 4 | Desplazamiento suave con Lenis | IN_REVIEW | A petición del responsable (ADR-005). Pruebas de navegador. PENDIENTE_PRUEBAS Sin probar con un panel táctil ni en un teléfono real. |
 | 2026-12-26 | 4 | Imágenes en los apuntes, elegidas o pegadas | IN_REVIEW | A petición del responsable (ADR-008). Pruebas de reglas, API, aislamiento entre cuentas y navegador. PENDIENTE_PRUEBAS Sin probar con la cámara de un teléfono real. |
 | 2026-12-27 | 4 | Antonio: respuestas directas, preguntas sobre fragmentos y notas, métodos de estudio, y avisos del equipo con modelos locales | IN_REVIEW | A petición del responsable (ADR-004). Corregido el falso «no hay conexión». Pruebas de reglas, API y navegador. PENDIENTE_PRUEBAS Falta revisar la guía de estudio y más respuestas reales. |
-| 2026-12-27 | 4/5 | Diccionario de 870 términos que se puede completar y que Antonio consulta | IN_REVIEW | A petición del responsable (ADR-014). 580 citan al Catecismo; 290 son borradores de IA por revisar. `npm run verificar`: lint, tipos y 537 pruebas pasan. E2E del diccionario: 3/3 en serie. `npm run evaluar`: palabras 51/63, significado 62/63 y significado con diccionario 62/63; puesto medio recíproco 0,91. Persiste el caso sobre el celibato sacerdotal. |
+| 2026-12-27 | 4/5 | Diccionario de 870 términos que se puede completar y que Antonio consulta | IN_REVIEW | A petición del responsable (ADR-014). 580 citan al Catecismo; 290 son borradores de IA por revisar. `npm run verificar`: lint, tipos y 538 pruebas pasan. E2E del diccionario: 3/3 en serie. `npm run evaluar`: palabras 51/63, significado 62/63 y significado con diccionario 62/63; puesto medio recíproco 0,91. Persiste el caso sobre el celibato sacerdotal. |
 | 2026-12-27 | 3/4/5/7 | Verificación de la suite y respuestas locales reales | IN_REVIEW | `npm run test:e2e` con cinco workers: 173 pasaron, 14 agotaron el tiempo, 11 se omitieron y 15 no se ejecutaron; al repetir los flujos afectados con un worker, pasaron 18/18. `npm run evaluar:respuestas` con `llama3.2:3b`: 7/7 terminaron y citaron un numeral previsto, pero la revisión detectó errores de contenido y matices; no se aprueba el modelo para respuestas doctrinales. `gemma4:e4b` no se probó porque supera la memoria disponible. |
+| 2026-12-27 | 3/4 | Celibato sacerdotal encontrado, y barra que muestra el texto cuando es casi seguro que responde | IN_REVIEW | A petición del responsable (ADR-004). `npm run evaluar`: palabras 51/63, significado 63/63 y con diccionario 63/63 (0,93). @@R-DIRECTAS@@ Son aciertos mecánicos. |
+| 2026-12-27 | 4 | Antonio deja de redactar en siete temas delicados, en citas literales y cuando el libro no trata el tema | IN_REVIEW | PENDIENTE DE REVISIÓN DOCTRINAL. A petición del responsable (ADR-004). Copia las frases del Catecismo. Pruebas de reglas y de API. Falta que alguien con formación apruebe qué frases se eligieron, dos aclaraciones y el mensaje de auxilio. |
+| 2026-12-27 | 4/7 | Portada como scriptorio en 3D, lectura y búsqueda en páginas de libro, y presentación sobre la misma mesa | IN_REVIEW | A petición del responsable (ADR-005). @@R-PRUEBAS@@ PENDIENTE_PRUEBAS Sin probar en un teléfono real. |
 
 El registro debe ampliarse conforme se completen actividades relevantes. No se deben inventar fechas, porcentajes ni resultados.
 
@@ -701,14 +704,14 @@ Para funcionalidades relacionadas con doctrina, fuentes o contenido religioso, t
 
 **Estado del proyecto:** se puede estudiar el Catecismo en local: preguntar, buscar, abrir numerales y recorrerlo por temas o por capítulos. La IA puede ser local o de nube. Las demás secciones de la biblioteca están en preparación.
 
-**Siguiente objetivo:** evaluar las respuestas del asistente, local y de nube, con preguntas reales revisadas por una persona.
+**Siguiente objetivo:** que una persona con formación doctrinal revise la selección de frases de los temas delicados y una muestra de respuestas del asistente, local y de nube. Los aciertos mecánicos ya se miden solos.
 
 **Decisión resuelta:** la propuesta técnica y el stack quedaron aprobados el 2026-12-25. `PROJECT.md` está alineado con `ARCHITECTURE.md` v0.2.0 (§2.2, §12.1, §13 y §18): embeddings locales pequeños en CPU y proveedores intercambiables. Ese mismo día el responsable pidió que la generación local sea la opción por defecto (ADR-004).
 
 **Decisiones pendientes del responsable:**
 
 - Tope mensual de gasto en IA (provisional: US$ 5).
-- Quién revisará la doctrina.
+- Quién revisará la doctrina. Ya hay material esperando: las frases de `src/dominio/delicados.ts`, los 290 borradores del diccionario, la guía de estudio y las respuestas de la evaluación.
 - Solicitud de permiso a la Libreria Editrice Vaticana, necesaria antes de publicar el texto completo.
 
 **No iniciar todavía:** publicación del texto completo del Catecismo sin permiso, ni de contenidos doctrinales sin revisión.

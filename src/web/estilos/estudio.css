@@ -1,4 +1,4 @@
-/* Estudio: la respuesta a la izquierda y los numerales citados al margen. */
+/* Estudio: la respuesta en una página y los numerales que cita en la de al lado. */
 
 .estudio {
   display: grid;
@@ -27,13 +27,9 @@
 }
 
 .turno {
-  padding-block: clamp(1.5rem, 4vw, 2.75rem) clamp(2rem, 5vw, 3.25rem);
+  padding-block: clamp(1rem, 2.5vw, 1.75rem) clamp(1.25rem, 3vw, 2rem);
   scroll-margin-top: 0.5rem;
   animation: asomar 380ms var(--salida);
-}
-
-.turno + .turno {
-  border-top: 1px solid var(--linea);
 }
 
 /* Deja sitio para que un turno nuevo suba hasta arriba antes de que llegue su contenido. */
@@ -41,16 +37,16 @@
   min-height: calc(100svh - 9rem);
 }
 
-.turno > h2 {
+.turno :is(.pliego, .libro-texto) > h2 {
   max-width: 26ch;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
   font-size: clamp(1.625rem, 1.3rem + 1.3vw, 2.25rem);
   line-height: 1.15;
   letter-spacing: -0.022em;
   overflow-wrap: anywhere;
 }
 
-.turno > button {
+.turno .libro-texto > button {
   margin-top: 1rem;
 }
 
@@ -60,9 +56,8 @@
 
 .folio {
   display: grid;
-  grid-template-columns: minmax(0, 40rem) minmax(0, 20rem);
-  justify-content: space-between;
-  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 7rem;
 }
 
 .respuesta {
@@ -258,6 +253,28 @@
 @media (max-width: 60rem) {
   .folio {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Los numerales citados empiezan arriba de su página, junto al título y no debajo. */
+@media (min-width: 60rem) {
+  .pliego:has(> .folio) {
+    display: grid;
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+    column-gap: 7rem;
+  }
+
+  .pliego > .folio {
+    display: contents;
+  }
+
+  .pliego > h2,
+  .pliego .respuesta {
+    grid-column: 1;
+  }
+
+  .pliego .glosas {
+    grid-area: 1 / 2 / 3;
   }
 }
 

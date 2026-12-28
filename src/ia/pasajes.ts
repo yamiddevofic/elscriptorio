@@ -1,6 +1,7 @@
 import { NOMBRE_AGENTE } from '../dominio/agente.ts';
 import { type Numeral, RESUMEN } from '../dominio/catecismo.ts';
 import { textoCompleto } from '../dominio/cita.ts';
+import { temaDelicado } from '../dominio/delicados.ts';
 import { esDeEstudio, INDICACIONES } from '../dominio/estudiar.ts';
 import { consultaDe, numeralesNombrados, pideDetalle, sinNombrados } from '../dominio/intencion.ts';
 import { raicesPropias } from '../dominio/palabras.ts';
@@ -145,14 +146,17 @@ export async function* reunirPasajes(
   const consulta = busqueda ?? consultaDe(pregunta, historial.at(-1)?.pregunta);
   // Un catecismo antiguo no tiene los numerales del actual: allí un número no señala nada.
   if (!antiguo) {
+    const tema = temaDelicado(consulta);
     const tramos = [
       ...numeralesNombrados(consulta),
       ...(esDeEstudio(consulta) ? INDICACIONES : []),
+      // De un tema delicado se lee el tramo entero: con una parte se enseñaría a medias.
+      ...(tema ? [tema.tramo] : []),
     ];
     const pedidos = tramos.flatMap(({ desde, hasta }) => abrir(desde, hasta));
     if (pedidos.length > 0) {
-      const tema = sinNombrados(consulta);
-      const otros = raicesPropias(tema).length > 1 ? await buscar(tema) : [];
+      const asunto = sinNombrados(consulta);
+      const otros = !tema && raicesPropias(asunto).length > 1 ? await buscar(asunto) : [];
       const nuevos = otros.filter((n) => !pedidos.some((p) => p.numero === n.numero));
       return queCaben([...pedidos, ...nuevos], Math.max(cuantos, pedidos.length), largo);
     }

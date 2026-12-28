@@ -25,7 +25,7 @@ export function Estudio() {
   if (turnos.length === 0) return <Navigate to="/" replace />;
 
   return (
-    <div className="estudio">
+    <div className="estudio en-libro">
       <title>Estudio · El Scriptorio</title>
       <h1 className="solo-lector">Estudio</h1>
       <div ref={lista}>

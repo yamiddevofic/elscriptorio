@@ -82,7 +82,10 @@ export function MensajeDelChat({ turno, alAbrirFuente }: { turno: Turno; alAbrir
             ))}
           </>
         )}
-        {turno.estado === 'lista' && !turno.sinIa && (
+        {turno.estado === 'lista' && turno.literal && turno.respaldada && (
+          <p className="scrib-nota">Frases copiadas de la fuente, sin redacción de IA.</p>
+        )}
+        {turno.estado === 'lista' && !turno.sinIa && !turno.literal && (
           <p className="scrib-nota">
             {turno.cierre === 'cortada' && 'Respuesta incompleta. '}
             {turno.cierre === 'rechazada' && 'No respondió a esta pregunta. '}

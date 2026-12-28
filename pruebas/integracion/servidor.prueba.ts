@@ -14,7 +14,7 @@ import {
   PREGUNTAR,
   SECCIONES,
 } from '../../src/web/consultas.ts';
-import { buscadorSimple, FUENTE, NUMERALES } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, orientadorSimple } from '../ayudas.ts';
 
 const PREGUNTA = '¿Dónde está el jardín?';
 let lineas: string[];
@@ -54,6 +54,7 @@ function crear({ modoLocal = true, produccion = true } = {}) {
     secciones: repositorioSecciones(base),
     catecismo,
     buscador: buscadorSimple(catecismo),
+    orientador: orientadorSimple(catecismo),
     seccionesAfines: async () => [],
     destino: async () => ({
       local: true,

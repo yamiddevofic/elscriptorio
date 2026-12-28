@@ -72,6 +72,7 @@ export default defineConfig({
         'scrib.prueba.ts',
         'busqueda.prueba.ts',
         'biblioteca.prueba.ts',
+        'libro.prueba.ts',
         // Solo aquí: en el teléfono no hay rueda, y el dedo usa el desplazamiento del sistema.
         'desplazamiento.prueba.ts',
       ],
@@ -87,6 +88,7 @@ export default defineConfig({
         'scrib.prueba.ts',
         'busqueda.prueba.ts',
         'biblioteca.prueba.ts',
+        'libro.prueba.ts',
       ],
       use: { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true },
     },

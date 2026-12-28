@@ -11,8 +11,7 @@
   stroke-linejoin: round;
 }
 
-.con-icono,
-.lectura header button {
+.con-icono {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -20,36 +19,40 @@
   font-size: 0.9375rem;
 }
 
-.lectura header button[hidden] {
-  display: none;
-}
-
-.lectura {
-  display: grid;
+.hoja.lectura {
   width: 100%;
-  grid-template-columns: minmax(0, 45.5rem) minmax(0, 18rem);
-  justify-content: space-between;
-  align-content: start;
-  gap: 2.5rem clamp(2rem, 5vw, 4.5rem);
+  padding-top: 0.75rem;
 }
 
-.lectura header {
+.lectura-arriba {
   display: flex;
-  flex-wrap: wrap;
-  align-items: start;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.6rem 1rem;
-  max-width: 45.5rem;
+  gap: 0.5rem 1rem;
+  min-height: 2.75rem;
   margin-bottom: 0.75rem;
 }
 
-.lectura header h1 {
-  flex: 1 1 16rem;
+.lectura-arriba .miga {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (max-width: 48rem) {
+  .lectura-arriba .miga {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.lectura-arriba > :last-child {
+  flex: none;
+  font-size: 0.9375rem;
 }
 
 .hoja.lectura header .nota {
-  flex-basis: 100%;
-  margin-top: 0;
+  margin-top: 0.35rem;
 }
 
 /* El tema se dice una vez y encabeza sus numerales. */
@@ -63,7 +66,7 @@
   border-top: 1px solid var(--linea);
 }
 
-.tema-de-lectura h2 {
+.tema-de-lectura > h2 {
   font-size: 1.1875rem;
 }
 
@@ -119,10 +122,11 @@
   translate: 3px -3px;
 }
 
+/* Debajo del libro, los capítulos de la parte por la que está abierto. */
 .capitulos-vecinos {
-  align-self: start;
-  padding-left: 1.5rem;
-  border-left: 1px solid var(--linea);
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linea);
 }
 
 .capitulos-vecinos h2 {
@@ -131,6 +135,12 @@
   font-weight: 600;
   font-size: 0.9375rem;
   letter-spacing: 0;
+}
+
+.capitulos-vecinos ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  column-gap: 2rem;
 }
 
 .capitulos-vecinos a {
@@ -147,10 +157,7 @@
 }
 
 .capitulos-vecinos a[aria-current] {
-  margin-left: calc(-1.5rem - 1px);
-  padding-left: 1.5rem;
-  border-left: 2px solid var(--parte);
-  color: var(--texto);
+  color: var(--parte);
   font-weight: 650;
 }
 
@@ -293,10 +300,25 @@
   text-decoration: underline;
 }
 
-.relacionado {
-  display: grid;
-  align-content: start;
-  gap: 2rem;
+/* En la página de al lado del numeral, o en la siguiente. */
+@media (min-width: 60rem) {
+  .relacionado {
+    break-before: column;
+  }
+}
+
+@media (max-width: 60rem) {
+  .relacionado {
+    padding-top: 1.25rem;
+  }
+}
+
+.relacionado section + section {
+  padding-top: 1.75rem;
+}
+
+.relacionado li {
+  break-inside: avoid;
 }
 
 .hoja .relacionado section,
@@ -571,27 +593,6 @@
 
 .dialogo .nota:empty {
   display: none;
-}
-
-@media (max-width: 60rem) {
-  .lectura {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 60rem) {
-  .capitulos-vecinos {
-    padding: 1.5rem 0 0;
-    border: 0;
-    border-top: 1px solid var(--linea);
-  }
-
-  .capitulos-vecinos a[aria-current] {
-    margin-left: 0;
-    padding-left: 0;
-    border-left: 0;
-    color: var(--parte);
-  }
 }
 
 @media (max-width: 48rem) {

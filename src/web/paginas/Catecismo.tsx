@@ -19,7 +19,7 @@ export function Catecismo() {
   const [modo, setModo] = useState<'tema' | 'capitulo'>('tema');
 
   return (
-    <div className="hoja catecismo">
+    <div className="hoja catecismo en-libro">
       <title>Catecismo · El Scriptorio</title>
       <h1>Catecismo de la Iglesia Católica</h1>
       <p className="entrada">Elige cómo quieres recorrerlo.</p>

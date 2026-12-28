@@ -14,7 +14,7 @@ import { repositorioSecciones } from '../../src/persistencia/secciones.ts';
 import { crearAplicacion } from '../../src/servidor/aplicacion.ts';
 import { crearRegistro } from '../../src/servidor/registro.ts';
 import type { TerminoVista } from '../../src/web/diccionario.ts';
-import { buscadorSimple, FUENTE, NUMERALES, numeral } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, numeral, orientadorSimple } from '../ayudas.ts';
 
 const VIRTUD = 'Se habla mucho de ella. La virtud es una disposición firme a hacer el bien.';
 const PARTIDA = [
@@ -46,6 +46,7 @@ beforeEach(() => {
     secciones: repositorioSecciones(base),
     catecismo,
     buscador,
+    orientador: orientadorSimple(catecismo),
     seccionesAfines: async () => [],
     destino: async () => ({
       local: true,

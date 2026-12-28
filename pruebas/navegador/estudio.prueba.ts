@@ -42,9 +42,10 @@ test('unas palabras se buscan sin IA y se resaltan', async ({ page }) => {
   await enviar(page, 'molinos');
   await expect(page.locator('.numeral')).toHaveCount(6);
   await expect(page.locator('mark').first()).toHaveText('molino');
-  await page.getByRole('button', { name: 'Ver 6 más' }).click();
+  // Está en la última página: al enfocarlo, el libro se abre por ella.
+  await page.getByRole('button', { name: 'Ver 6 más' }).press('Enter');
   await expect(page.locator('.numeral')).toHaveCount(12);
-  await page.getByRole('button', { name: 'Leer completo' }).first().click();
+  await page.getByRole('button', { name: 'Leer completo' }).first().press('Enter');
   await expect(page.getByRole('button', { name: 'Leer completo' })).toHaveCount(11);
   await accesible(page);
 });
@@ -91,12 +92,9 @@ test('la barra permanece en la cabecera al recorrer resultados en escritorio', a
   await expect(page.locator('.numeral')).toHaveCount(6);
 
   const barraEstudio = page.locator('.cabecera .barra');
-  const viewport = page.viewportSize();
-  expect(viewport).not.toBeNull();
-  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(
-    (viewport?.height ?? 0) + 100,
-  );
-
+  // Los resultados se hojean; con dos búsquedas, la página ya es más larga que la pantalla.
+  await enviar(page, 'canción');
+  await expect(page.locator('.turno')).toHaveCount(2);
   await page.evaluate(() => window.scrollTo(0, 200));
   await expect
     .poll(async () => {
@@ -109,7 +107,7 @@ test('la barra permanece en la cabecera al recorrer resultados en escritorio', a
 test('una pregunta también se puede buscar sin IA', async ({ page }) => {
   await page.goto('/');
   await barra(page).fill('¿jardín?');
-  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+  await page.getByRole('button', { name: 'Ver resultados de búsqueda' }).click();
   await expect(page.locator('.numeral').first()).toBeVisible();
   await expect(page.locator('.respuesta')).toHaveCount(0);
 });

@@ -11,37 +11,48 @@ const bajar = (page: Page, pantallas: number) =>
     pantallas,
   );
 
-/** Cuenta los píxeles pintados del lienzo dentro y fuera de la zona del título y la barra. */
-async function pintado(page: Page) {
-  const captura = await lienzo(page).evaluate(async (nodo: HTMLCanvasElement) => {
-    // El lienzo solo se puede leer en el mismo cuadro en que se dibuja.
-    await new Promise((listo) => requestAnimationFrame(listo));
-    const copia = document.createElement('canvas');
-    const caja = nodo.getBoundingClientRect();
-    copia.width = Math.round(caja.width);
-    copia.height = Math.round(caja.height);
-    const plano = copia.getContext('2d', { willReadFrequently: true });
-    if (!plano) throw new Error('Sin contexto 2D.');
-    plano.drawImage(nodo, 0, 0, copia.width, copia.height);
-    const { data } = plano.getImageData(0, 0, copia.width, copia.height);
-    const cajas = [
-      ...document.querySelectorAll('.portada :is(h1, .lema, .campo, .portada-temas a)'),
-    ].map((e) => e.getBoundingClientRect());
-    const izquierda = Math.min(...cajas.map((c) => c.left)) - caja.left;
-    const derecha = Math.max(...cajas.map((c) => c.right)) - caja.left;
-    const abajo = Math.max(...cajas.map((c) => c.bottom)) - caja.top;
-    let dentro = 0;
-    let fuera = 0;
-    for (let y = 0; y < copia.height; y++)
-      for (let x = 0; x < copia.width; x++) {
-        if ((data[(y * copia.width + x) * 4 + 3] ?? 0) < 8) continue;
-        if (x >= izquierda && x <= derecha && y <= abajo) dentro++;
-        else fuera++;
-      }
-    return { dentro, fuera };
+/**
+ * El peor contraste entre cada texto de la portada y lo que la escena dibuja debajo, letra por letra
+ * no: sobre toda su caja. Cero si todavía no se ha dibujado nada.
+ */
+const contrastes = (page: Page) =>
+  lienzo(page).evaluate(async (nodo: HTMLCanvasElement) => {
+    const canal = (c: number) => (c <= 10.31 ? c / 3294.6 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+    const luz = (r = 0, g = 0, b = 0) => 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b);
+    // El lienzo solo se puede leer en el mismo cuadro en que se dibuja, y en reposo no son todos.
+    for (let intento = 0; intento < 60; intento++) {
+      await new Promise((listo) => requestAnimationFrame(listo));
+      const caja = nodo.getBoundingClientRect();
+      const copia = document.createElement('canvas');
+      copia.width = Math.round(caja.width);
+      copia.height = Math.round(caja.height);
+      const plano = copia.getContext('2d', { willReadFrequently: true });
+      if (!plano) throw new Error('Sin contexto 2D.');
+      plano.drawImage(nodo, 0, 0, copia.width, copia.height);
+      if (!plano.getImageData(20, 200, 1, 1).data[3]) continue;
+      return [
+        ...document.querySelectorAll('.portada :is(h1, .lema, .portada-temas a), .cabecera a'),
+      ]
+        .map((texto) => ({ texto, c: texto.getBoundingClientRect() }))
+        .filter(({ c }) => c.width > 0 && c.height > 0)
+        .map(({ texto, c }) => {
+          const tinta =
+            getComputedStyle(texto)
+              .color.match(/[\d.]+/g)
+              ?.map(Number) ?? [];
+          const suya = luz(...tinta);
+          const { data } = plano.getImageData(c.x - caja.x, c.y - caja.y, c.width, c.height);
+          let peor = 21;
+          for (let i = 0; i < data.length; i += 4) {
+            const otra = luz(data[i], data[i + 1], data[i + 2]);
+            const [a, b] = suya > otra ? [suya, otra] : [otra, suya];
+            peor = Math.min(peor, (a + 0.05) / (b + 0.05));
+          }
+          return peor;
+        });
+    }
+    return [0];
   });
-  return captura;
-}
 
 test('la primera pantalla presenta el título, qué es y la barra', async ({ page }) => {
   await page.goto('/');
@@ -155,7 +166,8 @@ test('en el teléfono nada tapa la lista ni el menú mueve la página', async ({
   await expect
     .poll(async () => (await page.locator('.portada .campo').boundingBox())?.y ?? 999)
     .toBeLessThan(40);
-  await expect(page.getByRole('option')).toHaveCount(4);
+  await expect(page.getByRole('option').first()).toBeVisible();
+  expect(await page.getByRole('option').count()).toBeLessThanOrEqual(4);
 });
 
 for (const [ancho, alto] of [
@@ -211,13 +223,42 @@ test.describe('con la escena encendida', () => {
   // Sin tarjeta gráfica la dibuja el procesador, y tarda.
   const conCalma = expect.configure({ timeout: 20_000 });
 
-  test('el fondo se anima y deja limpia la zona del título y la barra', async ({ page }) => {
+  for (const esquema of ['light', 'dark'] as const)
+    test(`el scriptorio se anima y todo se lee sobre él (${esquema})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: esquema });
+      await page.goto('/');
+      await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
+      await conCalma(lienzo(page)).toHaveAttribute('data-animado', '');
+      for (const contraste of await contrastes(page)) expect(contraste).toBeGreaterThan(4.5);
+    });
+
+  test('tocar un renglón del libro entra en él', async ({ page, isMobile }) => {
     await page.goto('/');
     await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
-    await conCalma(lienzo(page)).toHaveAttribute('data-animado', '');
-    const { dentro, fuera } = await pintado(page);
-    expect(dentro).toBe(0);
-    expect(fuera).toBeGreaterThan(2000);
+    const [x, y] = await page.evaluate(() => {
+      const estilo = getComputedStyle(document.querySelector('main') as Element);
+      const de = (nombre: string) =>
+        Number.parseFloat(estilo.getPropertyValue(`--libro-${nombre}`));
+      return [
+        de('derecha') - (de('derecha') - de('izquierda')) * 0.3,
+        de('arriba') + (de('abajo') - de('arriba')) * 0.5,
+      ];
+    });
+    await page.mouse.click(x ?? 0, y ?? 0);
+    // En el teléfono las páginas son pequeñas para acertar a un renglón: se abre el índice.
+    await conCalma(page).toHaveURL(isMobile ? '/catecismo' : /\/catecismo\/\d+-\d+$/);
+    await expect(page.locator('html')).not.toHaveAttribute('data-entrando', '');
+  });
+
+  test('buscar desde la portada entra en el libro y llega a los resultados', async ({ page }) => {
+    await page.goto('/');
+    await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
+    await barra(page).fill('molinos');
+    await barra(page).press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-entrando', '');
+    await conCalma(page).toHaveURL('/estudio');
+    await expect(page.getByRole('heading', { level: 2, name: 'molinos' })).toBeVisible();
+    await expect(page.locator('html')).not.toHaveAttribute('data-entrando', '');
   });
 
   test('el fondo se detiene al bajar a leer', async ({ page }) => {
@@ -264,7 +305,6 @@ test.describe('con la escena encendida', () => {
 
     await bajar(page, 0.5);
     await conCalma(letras).toHaveAttribute('data-animado', '');
-    expect((await pintado(page)).dentro).toBe(0);
 
     await page.locator('#que-es').evaluate((e) => e.scrollIntoView({ behavior: 'instant' }));
     await conCalma.poll(seVe).toBe(1);

@@ -17,7 +17,7 @@ export const colorDeParte = (parte: number) =>
   ({ '--parte': `var(--parte-${parte})` }) as CSSProperties;
 
 /** Lugar del numeral en el libro, con el dato más cercano que tenga. */
-export const lugarDe = ({ epigrafe, titulo }: NumeralVista) =>
+export const lugarDe = ({ epigrafe, titulo }: Pick<NumeralVista, 'epigrafe' | 'titulo'>) =>
   epigrafe && epigrafe !== 'Resumen' ? epigrafe : titulo;
 
 function corteDe(texto: string) {

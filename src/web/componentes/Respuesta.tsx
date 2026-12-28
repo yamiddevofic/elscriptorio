@@ -80,7 +80,13 @@ export function Respuesta({ turno }: { turno: Turno }) {
             );
           }}
         />
-        {estado === 'lista' && (
+        {estado === 'lista' && turno.literal && respaldada && (
+          <p className="nota">
+            Frases copiadas de la fuente, sin redacción de IA. Léelas en su contexto antes de sacar
+            conclusiones.
+          </p>
+        )}
+        {estado === 'lista' && !turno.literal && (
           <p className="nota">
             {cierre === 'rechazada' && 'La IA prefirió no responder a esta pregunta. '}
             {cierre === 'cortada' && 'La respuesta quedó incompleta. '}

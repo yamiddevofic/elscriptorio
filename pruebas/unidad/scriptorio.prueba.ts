@@ -1,0 +1,96 @@
+import { PerspectiveCamera, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { catecismoAntiguo } from '../../src/conocimiento/catecismos-antiguos.ts';
+import { TOTAL_NUMERALES } from '../../src/dominio/catecismo.ts';
+import { leerTramo } from '../../src/dominio/cita.ts';
+import { MAX_RANGO } from '../../src/dominio/intencion.ts';
+import { crearHoja } from '../../src/web/escena/hoja.ts';
+import { APERTURA, encuadrar, LIBRO, mirar, sobreLaMesa } from '../../src/web/escena/mirada.ts';
+import { libroDeLaMesa } from '../../src/web/pliegos.ts';
+
+const PANTALLAS = [
+  { ancho: 1440, alto: 900, claro: 400, pie: 830 },
+  { ancho: 1024, alto: 768, claro: 370, pie: 700 },
+  { ancho: 1920, alto: 1080, claro: 430, pie: 1000 },
+  { ancho: 390, alto: 844, claro: 420, pie: 726 },
+  { ancho: 844, alto: 390, claro: 230, pie: 320 },
+];
+const QUIETO = { x: 0, y: 0 };
+
+/** En qué píxel de la pantalla se ve un punto de la escena. */
+function pixel(punto: Vector3, medidas: (typeof PANTALLAS)[number], scroll: number) {
+  const camara = new PerspectiveCamera(APERTURA, 1, 0.05, 80);
+  mirar(camara, encuadrar(medidas), medidas, scroll, QUIETO);
+  camara.updateMatrixWorld();
+  const { x, y } = punto.clone().project(camara);
+  return { x: ((x + 1) / 2) * medidas.ancho, y: ((1 - y) / 2) * medidas.alto };
+}
+
+describe.each(PANTALLAS)('en $ancho × $alto', (medidas) => {
+  it('el libro queda entero bajo la barra y dentro de la pantalla', () => {
+    const { caja } = encuadrar(medidas);
+    expect(caja.arriba).toBeGreaterThanOrEqual(medidas.claro);
+    expect(caja.izquierda).toBeGreaterThanOrEqual(0);
+    expect(caja.derecha).toBeLessThanOrEqual(medidas.ancho);
+    expect(caja.izquierda + caja.derecha).toBeCloseTo(medidas.ancho);
+    // Y la cámara lo pone donde se calculó: el centro del libro cae dentro de su caja.
+    const centro = pixel(new Vector3(0, LIBRO.alto, 0), medidas, 0);
+    expect(centro.y).toBeGreaterThan(caja.arriba);
+    expect(centro.y).toBeLessThan(caja.abajo);
+  });
+
+  it('al dejar atrás la portada, la mesa avanza lo mismo que la página', () => {
+    const { alto, ancho } = medidas;
+    // Un punto de la página, apoyado en la mesa.
+    const punto = new Vector3(0, 0, sobreLaMesa(alto * 1.4 - alto / 2, alto));
+    for (const scroll of [alto, alto * 1.2, alto * 2]) {
+      const { x, y } = pixel(punto, medidas, scroll);
+      expect(x).toBeCloseTo(ancho / 2, 1);
+      expect(y).toBeCloseTo(alto * 1.4 - scroll, 1);
+    }
+  });
+});
+
+describe('la hoja', () => {
+  const puntas = (giro: number) => {
+    const { frente, poner } = crearHoja();
+    poner(giro);
+    const lugares = frente.getAttribute('position');
+    return Array.from({ length: lugares.count }, (_, i) => [lugares.getX(i), lugares.getY(i)]);
+  };
+  it('descansa a la derecha, y al pasarla, a la izquierda', () => {
+    expect(Math.min(...puntas(0).map(([x]) => x ?? 0))).toBeCloseTo(0);
+    expect(Math.max(...puntas(0).map(([x]) => x ?? 0))).toBeGreaterThan(LIBRO.ancho * 0.8);
+    expect(Math.max(...puntas(1).map(([x]) => x ?? 0))).toBeCloseTo(0);
+    expect(Math.min(...puntas(1).map(([x]) => x ?? 0))).toBeLessThan(-LIBRO.ancho * 0.8);
+  });
+  it('a mitad de camino se levanta', () => {
+    const alta = (giro: number) => Math.max(...puntas(giro).map(([, y]) => y ?? 0));
+    expect(alta(0.5)).toBeGreaterThan(alta(0) * 2);
+  });
+});
+
+describe('el libro de la mesa', () => {
+  it('lleva a las cuatro partes y a todos sus capítulos, por tramos que se pueden abrir', () => {
+    const { pliegos } = libroDeLaMesa(null);
+    expect(pliegos).toHaveLength(5);
+    for (const { ruta, detalle } of pliegos.flatMap((p) => p.entradas)) {
+      const leido = leerTramo(ruta.replace('/catecismo/', ''));
+      expect(leido, ruta).not.toBeNull();
+      const { desde, hasta } = leido ?? { desde: 0, hasta: 0 };
+      expect(detalle.startsWith(`${desde}`), detalle).toBe(true);
+      expect(hasta - desde).toBeLessThan(MAX_RANGO);
+      expect(hasta).toBeLessThanOrEqual(TOTAL_NUMERALES);
+    }
+  });
+
+  it('en público es el catecismo antiguo, con todas sus secciones', () => {
+    const astete = catecismoAntiguo('astete');
+    if (!astete) throw new Error('Falta el catecismo de Astete.');
+    const { pliegos, titulo } = libroDeLaMesa(astete);
+    expect(titulo).toBe(astete.titulo);
+    expect(pliegos.flatMap((p) => p.entradas.map((e) => e.titulo))).toEqual(
+      astete.secciones.map((s) => s.titulo),
+    );
+  });
+});

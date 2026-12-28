@@ -5,11 +5,20 @@ import {
   type IndiceBiblioteca,
   referenciasDe,
 } from '../conocimiento/indice-biblioteca.ts';
+import type { Orientador } from '../conocimiento/orientador.ts';
 import { type Adjunto, busquedaDeAdjunto, conAdjunto } from '../dominio/adjunto.ts';
 import type { Numeral, RepositorioCatecismo } from '../dominio/catecismo.ts';
 import { textoCompleto } from '../dominio/cita.ts';
 import { temaDeSeccion } from '../dominio/contexto-pagina.ts';
 import type { Material } from '../dominio/cuaderno.ts';
+import {
+  breve,
+  type Cita,
+  citaPedida,
+  citasDe,
+  estaEnPeligro,
+  temaDelicado,
+} from '../dominio/delicados.ts';
 import { DEMORA, type Diagnostico, esperaMaxima } from '../dominio/equipo.ts';
 import { esDeEstudio, GUIA_DE_ESTUDIO } from '../dominio/estudiar.ts';
 import { fragmentoDe } from '../dominio/fragmento.ts';
@@ -18,11 +27,14 @@ import { etiquetarNotas, type MaterialCitable } from '../dominio/notas.ts';
 import { comoContexto } from './contexto.ts';
 import { sinCopiar } from './copia.ts';
 import { conFidelidad } from './fidelidad.ts';
+import { AUXILIO, conMatices, deCita, delTema } from './literal.ts';
+import { sinPasajes } from './pasajes.ts';
 import {
   ErrorModelo,
   type FalloModelo,
   type LibroDeConsumo,
   type ModeloDeRespuesta,
+  type SucesoModelo,
   type Vuelta,
 } from './puerto.ts';
 import { agotada } from './red.ts';
@@ -44,7 +56,13 @@ export type SucesoRespuesta =
   | { tipo: 'borrador' }
   /** Modo solo fuentes: no hay redacción de IA, sino los numerales más cercanos. */
   | { tipo: 'fuentes'; motivo: MotivoSinIa; numerales: Numeral[] }
-  | { tipo: 'fin'; respaldada: boolean; motivo: 'completa' | 'cortada' | 'rechazada' };
+  | {
+      tipo: 'fin';
+      respaldada: boolean;
+      motivo: 'completa' | 'cortada' | 'rechazada';
+      /** No la redactó una IA: son frases copiadas de la fuente. */
+      literal?: boolean;
+    };
 
 type AvisoDeEquipo = Extract<SucesoRespuesta, { tipo: 'equipo' }>;
 
@@ -79,6 +97,8 @@ export interface ReglasPublicas {
 interface Dependencias {
   catecismo: Pick<RepositorioCatecismo, 'rango'>;
   buscador: { buscar(consulta: string, limite: number): Promise<Numeral[]> };
+  /** Encuentra el texto exacto cuando piden una cita y dice si el libro trata el tema. */
+  orientador?: Pick<Orientador, 'orientar' | 'loTrata'>;
   modelo: ModeloDeRespuesta;
   consumo: LibroDeConsumo;
   topeMensualUsd: number;
@@ -175,6 +195,13 @@ export function crearAsistente(d: Dependencias): Asistente {
         return pedidos.length > 0 ? pedidos : d.buscador.buscar(consulta, RESULTADOS);
       };
 
+      // Antes que los cupos y que cualquier modelo: esto no puede fallar ni esperar.
+      if (estaEnPeligro(escrita)) {
+        yield { tipo: 'texto', texto: AUXILIO };
+        yield { tipo: 'fin', motivo: 'completa', respaldada: false, literal: true };
+        return;
+      }
+
       const motivo = impedimento(visitante, !!modeloPropio);
       if (motivo) {
         yield await soloFuentes(motivo);
@@ -221,10 +248,36 @@ export function crearAsistente(d: Dependencias): Asistente {
         return { ...lugar, texto: '', ...(cabe && { fragmento: fragmentoDe(texto, pregunta) }) };
       };
 
+      const deEsteEquipo = Boolean(d.modoLocal && d.sinCosto?.());
+      const tema = d.antiguo || adjunto ? null : temaDelicado(escrita);
+      const matices: Cita[] =
+        (tema && citasDe(tema, herramientas.abrir(tema.tramo.desde, tema.tramo.hasta))) ?? [];
+      /** Lo que se responde sin que nadie lo redacte, o nulo si le toca al modelo. */
+      const sinRedactar = async (): Promise<Iterable<SucesoModelo> | null> => {
+        if (tema && matices.length > 0 && deEsteEquipo) return delTema(tema, matices, escrita);
+        if (adjunto) return null;
+        const asunto = citaPedida(escrita);
+        if (asunto) {
+          const directo = await d.orientador?.orientar(asunto, true);
+          if (directo?.destino === 'texto' && directo.numeral && recordar([directo.numeral]))
+            return deCita(directo.citas, directo.numeral);
+          const [mejor] = leer ? [] : await herramientas.buscar(asunto);
+          if (!mejor) return null;
+          return deCita(
+            [{ numero: mejor.numero, texto: breve(fragmentoDe(mejor.texto, asunto)) }],
+            mejor,
+          );
+        }
+        // Un modelo pequeño contesta igual aunque los textos no hablen de lo que se pregunta.
+        const seguimiento = historial.length > 0;
+        if (deEsteEquipo && !seguimiento && (await d.orientador?.loTrata(escrita)) === false)
+          return sinPasajes({ antiguo: d.antiguo ?? false, definicion: undefined });
+        return null;
+      };
+
       let citas = 0;
       let terminado = false;
       let escribio = false;
-      const deEsteEquipo = Boolean(d.modoLocal && d.sinCosto?.());
       const inicio = reloj();
       let avisado = '';
       let diagnostico: Diagnostico | null = null;
@@ -245,6 +298,19 @@ export function crearAsistente(d: Dependencias): Asistente {
       // Al cortar o al terminar, el modelo debe soltar el equipo aunque la persona siga conectada.
       const corte = new AbortController();
       try {
+        const literal = await sinRedactar();
+        if (literal) {
+          for (const s of literal) {
+            if (s.tipo === 'texto') yield s;
+            else if (s.tipo === 'cita') {
+              const numeral = consultados.get(s.numero);
+              if (numeral) yield { tipo: 'cita', numeral: citable(numeral) };
+              citas += 1;
+            }
+          }
+          yield { tipo: 'fin', motivo: 'completa', respaldada: citas > 0, literal: true };
+          return;
+        }
         const antes = await revisarEquipo();
         if (antes) yield antes;
         const alEmpezar = diagnostico as Diagnostico | null;
@@ -293,7 +359,7 @@ export function crearAsistente(d: Dependencias): Asistente {
         let finalTexto = '';
         const permitidos = leer
           ? sinCopiar(sucesos, () => [...consultados.values()].map((n) => n.texto))
-          : sucesos;
+          : conMatices(sucesos, matices);
         const comprobados = conFidelidad(permitidos, () => [
           ...[...consultados.values()].map(textoCompleto),
           contexto,

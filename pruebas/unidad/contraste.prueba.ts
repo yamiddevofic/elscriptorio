@@ -38,13 +38,26 @@ describe.each<Tema>(['claro', 'oscuro'])('tema %s', (tema) => {
     ['parte-2', 'fondo'],
     ['parte-3', 'fondo'],
     ['parte-4', 'fondo'],
+    // Dentro del libro el fondo es papel.
+    ['texto', 'papel'],
+    ['suave', 'papel'],
+    ['texto', 'pared'],
+    ['suave', 'pared'],
+    ['parte-0', 'papel'],
+    ['parte-1', 'papel'],
+    ['parte-2', 'papel'],
+    ['parte-3', 'papel'],
+    ['parte-4', 'papel'],
   ])('--%s se lee sobre --%s', (texto, fondo) => {
     expect(contraste(variable(texto, tema), variable(fondo, tema))).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(['fondo', 'elevado'])('el borde de los controles se distingue sobre --%s', (fondo) => {
-    expect(contraste(variable('borde', tema), variable(fondo, tema))).toBeGreaterThanOrEqual(3);
-  });
+  it.each(['fondo', 'elevado', 'papel'])(
+    'el borde de los controles se distingue sobre --%s',
+    (fondo) => {
+      expect(contraste(variable('borde', tema), variable(fondo, tema))).toBeGreaterThanOrEqual(3);
+    },
+  );
 
   it.each(SLUGS_CON_COLOR)('el color de «%s» se lee', (slug) => {
     const { tinta, luz } = colorDe(slug);

@@ -87,9 +87,17 @@ La IA recibe con cada pregunta hasta tres cosas parecidas de tu cuaderno. Puede 
 
 ## Portada
 
-El fondo animado se detiene con el botón de pausa, que también detiene las demás animaciones y el desplazamiento suave, y se recuerda en el navegador. Con «reducir movimiento» en el sistema, todo aparece quieto.
+La portada es la mesa de un scriptorio en 3D (`src/web/escena/scriptorio.ts`), con el Catecismo abierto por su índice. Se hojea arrastrando la página o con los botones, y tocar un capítulo o buscar algo entra en el libro. La vela cambia el tema claro y oscuro; los libros llevan a la Biblioteca. Todo lo que se hace en la mesa tiene también su enlace o su botón, y sin WebGL la portada funciona igual.
 
-Al bajar, las letras del libro componen el grabado; el desplazamiento mueve la animación en los dos sentidos.
+El botón de pausa detiene la escena, las demás animaciones y el desplazamiento suave, y se recuerda en el navegador. Con «reducir movimiento» en el sistema, todo aparece quieto.
+
+Al bajar, la mesa continúa bajo las hojas de la presentación, al mismo paso que la página, y unas letras componen el grabado. El desplazamiento mueve la animación en los dos sentidos.
+
+## Leer en el libro
+
+El Catecismo, los resultados de búsqueda y el catecismo antiguo se leen en páginas: dos enfrentadas en el computador y una en el teléfono. Se pasan con los botones, las flechas del teclado, tocando el margen o deslizando el dedo; al acabar el capítulo sigue el siguiente. Con poco alto o al imprimir, el texto corre seguido.
+
+Mientras escribes en la barra, si un texto responde por sí solo, aparece ahí mismo. Primero solo dice dónde podría estar; cuando es casi seguro, muestra sus palabras. Las preguntas que piden explicar o comparar van a Antonio ([ADR-004](docs/decisions/ADR-004-ia-y-rag.md)).
 
 El **estante de la Biblioteca** (`src/web/escena/estante.ts`) dibuja en 3D las mismas obras de la lista. Al señalar una, su libro sale; en el teléfono, el primer toque lo saca y el segundo lo abre. Solo gasta mientras algo se mueve, y sin WebGL queda la lista.
 
@@ -133,7 +141,8 @@ La autenticación también protege las API, las páginas y la configuración. No
 | `npm run verificar`          | Estilo, tipos, reglas e integración                                                                                                                                                                                                                                                                                     |
 | `npm run test:e2e`           | La aplicación en un navegador, en escritorio y móvil. Usa el Chromium o Chrome del sistema; si no hay, instálalo con `npx playwright install chromium`. La duración depende de la carga del equipo; si aparecen timeouts, repite con `npx playwright test --workers=1`. Con `TRAZA=1` guarda cada paso de lo que falle. |
 | `npm run evaluar`            | Si la búsqueda encuentra el pasaje correcto en 63 preguntas, entre los cinco primeros, por palabras y por significado. Necesita el Catecismo cargado.                                                                                                                                                                   |
-| `npm run evaluar:respuestas` | Hace preguntas reales, incluidas las delicadas, al modelo local y muestra cada respuesta para que la juzgue una persona. Con `-- publico` usa el catecismo de Astete. Tarda varios minutos y no gasta saldo.                                                                                                            |
+| `npm run evaluar:directas`   | Si la barra acierta al enseñar un texto como respuesta, y si calla cuando debe. Necesita el Catecismo cargado y su índice por significado.                                                                                                                                                                              |
+| `npm run evaluar:respuestas` | Hace preguntas reales, incluidas las delicadas, al modelo local y muestra cada respuesta para que la juzgue una persona. Con `-- publico` usa el catecismo de Astete. Que cite el numeral previsto es un acierto mecánico: no dice si la respuesta es fiel. Tarda varios minutos y no gasta saldo.                      |
 
 Ninguna prueba automática llama a la IA real ni gasta saldo.
 
@@ -159,9 +168,10 @@ La aplicación incluye aislamiento del cuaderno por cuenta y un acceso opcional 
 
 ## Límites conocidos
 
-- `llama3.2:3b` completó los siete casos de `npm run evaluar:respuestas` y citó un numeral esperado en cada uno. La revisión humana detectó errores de doctrina, matices omitidos y una petición de cita literal incumplida; esas respuestas no se consideran aprobadas. Falta una evaluación más amplia y revisar cada modelo por separado.
-- En `npm run evaluar`, el 27 de diciembre de 2026, la búsqueda por palabras acertó 51/63; con significado, 62/63; con significado y diccionario, 62/63 (puesto medio recíproco 0,91). Sigue fallando la pregunta sobre por qué los sacerdotes no se casan.
-- `npm run verificar` pasó lint, tipos y 537 pruebas en 49 archivos. En navegador, 173 pruebas pasaron en el pase completo con cinco workers; 14 agotaron el tiempo, 11 se omitieron y 15 no se ejecutaron. Al repetir en serie los flujos afectados, pasaron 18/18. Para una comprobación íntegra y estable del navegador, queda pendiente volver a ejecutar toda esa suite con menos concurrencia.
+- **Ninguna respuesta redactada por la IA tiene aprobación doctrinal.** `llama3.2:3b` cita un numeral previsto en los siete casos de `npm run evaluar:respuestas`, pero eso es un acierto mecánico. Los fallos de doctrina, matiz, premisa, cita literal y abstención que se observaron ya no los redacta la IA: se copian las frases del Catecismo. Los demás temas pueden tener errores parecidos.
+- **La selección de esas frases está pendiente de revisión** por alguien con formación doctrinal, igual que sus dos aclaraciones y el mensaje de auxilio (`src/dominio/delicados.ts`, `src/ia/literal.ts`). La lista de lo que hay que mirar está en [ADR-004](docs/decisions/ADR-004-ia-y-rag.md).
+- En `npm run evaluar`, el 27 de diciembre de 2026: por palabras, 51/63; con significado, 63/63; con significado y diccionario, 63/63 (puesto medio recíproco 0,93). Son aciertos mecánicos: que aparezca el pasaje previsto.
+  @@PRUEBAS@@
 - De los proveedores de nube se ha comprobado que su dirección responde, no una conversación real: no había claves para hacerlo.
 - El texto oficial corrige unas treinta erratas de la página web y tiene dos variantes por revisar (ADR-003).
 - No funciona sin conexión con el servidor. Se puede añadir a la pantalla de inicio, pero falta el Service Worker.

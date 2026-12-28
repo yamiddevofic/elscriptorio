@@ -1,0 +1,354 @@
+/*
+ * Dentro del libro. Desde aquí hasta el final de la página todo es papel: el que llena la pantalla al
+ * entrar desde el scriptorio es ya el fondo de lo que se lee.
+ */
+:root:has(.en-libro) {
+  --fondo: var(--papel);
+  --superficie: light-dark(#f1e8d5, #2a241d);
+  --linea: light-dark(#dfd3bb, #3d352b);
+  --elevado: light-dark(#fffdf8, #2a251f);
+}
+
+.libro,
+.pliego {
+  --pagina: light-dark(#fffdf7, #26211b);
+  --margen-fuera: clamp(1.25rem, 3.4vw, 3.5rem);
+  --hondo: linear-gradient(
+    90deg,
+    transparent calc(50% - 4rem),
+    var(--pliegue) 50%,
+    transparent calc(50% + 2.75rem)
+  );
+}
+
+.libro {
+  --medianil: 1.25rem;
+  /* Cabe entero en la pantalla, con la cabecera y la barra de pasar página. */
+  --alto-libro: clamp(25rem, 100svh - var(--resta, 14.25rem), 47rem);
+  /* Lo leído se amontona a la izquierda y lo que falta, a la derecha. */
+  --izquierda: calc(3px + 9px * var(--leido));
+  --derecha: calc(12px - 9px * var(--leido));
+  display: grid;
+  gap: 0.35rem;
+}
+
+.libro-paginas {
+  position: relative;
+  height: var(--alto-libro);
+  margin-inline: var(--izquierda) var(--derecha);
+  border-radius: 3px;
+  background: var(--pagina);
+  box-shadow: 0 26px 46px -30px var(--sombra-hoja);
+  touch-action: pan-y;
+}
+
+/* Los cantos de las hojas, a los lados. */
+.libro-paginas::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px calc(-1 * var(--derecha)) -5px calc(-1 * var(--izquierda));
+  border: 1px solid var(--linea);
+  border-radius: 4px;
+  background: repeating-linear-gradient(90deg, var(--canto) 0 1px, var(--pagina) 1px 3px);
+}
+
+.libro-ventana {
+  position: absolute;
+  inset: clamp(1.25rem, 3.5svh, 2.5rem) var(--margen-fuera) clamp(1rem, 2.5svh, 1.75rem);
+  overflow: hidden;
+}
+
+.libro-ventana::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--tope, 0);
+  width: 1px;
+  height: 1px;
+}
+
+.libro-texto {
+  height: 100%;
+  columns: 1;
+  column-gap: var(--medianil);
+  column-fill: auto;
+  orphans: 2;
+  widows: 2;
+}
+
+.libro-texto :is(h1, h2, h3, header) {
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+/* Dos páginas a la vista, con el pliegue en medio. */
+@media (min-width: 60rem) {
+  .libro {
+    --medianil: 7rem;
+  }
+
+  .libro-texto {
+    columns: 2;
+  }
+
+  .libro-paginas,
+  .cara[data-lado="izquierda"],
+  .cara[data-lado="derecha"] {
+    background: var(--hondo), var(--pagina);
+  }
+
+  .cara[data-lado="izquierda"],
+  .cara[data-lado="derecha"] {
+    background-size: 200% 100%;
+  }
+
+  .cara[data-lado="derecha"] {
+    background-position: 100% 0;
+  }
+}
+
+/* Un pliego que crece con lo que se escribe en él. */
+.pliego {
+  position: relative;
+  min-height: clamp(20rem, 100svh - 15rem, 40rem);
+  padding: clamp(1.25rem, 3.5svh, 2.5rem) var(--margen-fuera);
+  border: 1px solid var(--linea);
+  border-radius: 3px;
+  background: var(--pagina);
+  box-shadow:
+    3px 4px 0 -1px var(--pagina),
+    3px 4px 0 var(--linea),
+    0 26px 46px -30px var(--sombra-hoja);
+}
+
+@media (min-width: 60rem) {
+  .pliego {
+    background: var(--hondo), var(--pagina);
+  }
+
+  .pliego:not(:has(> .folio)) > * {
+    max-width: calc(50% - 3.5rem);
+  }
+}
+
+/* La hoja que pasa: copias de las páginas, por encima del texto. */
+.libro-vuelo {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  perspective: 2600px;
+  perspective-origin: 50% 35%;
+  pointer-events: none;
+}
+
+.libro-hoja {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+}
+
+.libro-hoja[data-sentido="adelante"] {
+  left: 50%;
+  transform-origin: 0 50%;
+}
+
+.libro-hoja[data-sentido="atras"] {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+
+.libro-hoja[data-entera] {
+  left: 0;
+  width: 100%;
+  transform-origin: 0 50%;
+}
+
+.cara {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--pagina);
+}
+
+.cara[data-lado="derecha"] {
+  left: 50%;
+}
+
+.cara[data-lado="entera"],
+.libro-hoja > .cara {
+  left: 0;
+  width: 100%;
+}
+
+.libro-hoja > .cara {
+  backface-visibility: hidden;
+}
+
+.libro-hoja > .dorso {
+  transform: rotateY(180deg);
+}
+
+.cara-texto {
+  position: absolute;
+  overflow: hidden;
+}
+
+.cara-sombra {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(40 24 8 / 34%), rgb(40 24 8 / 6%) 45%, rgb(40 24 8 / 22%));
+  opacity: 0;
+}
+
+/* Lo que se imprime en la página. */
+.libro .numeral {
+  display: block;
+  padding-block: 0 1.1rem;
+}
+
+.libro .numeral + .numeral {
+  border-top: 0;
+}
+
+.libro .numeral :is(h2, h3) {
+  line-height: 1.3;
+}
+
+.libro .numeral-cifra {
+  font-size: 1.0625rem;
+}
+
+.libro .numeral-lugar {
+  margin-left: 0.6rem;
+}
+
+.libro .numeral-texto {
+  margin-top: 0.1rem;
+}
+
+.libro .numeral-texto p {
+  max-width: none;
+  hyphens: auto;
+}
+
+.libro .numeral-acciones {
+  break-before: avoid;
+  break-inside: avoid;
+  margin: 0 0 0 -0.6rem;
+}
+
+.libro header {
+  margin-bottom: 1rem;
+}
+
+.libro .tema-de-lectura {
+  padding-top: 0.35rem;
+}
+
+.libro .tema-de-lectura + .tema-de-lectura {
+  margin-top: 0.5rem;
+  border-top: 0;
+}
+
+.libro .tema-de-lectura > h2 {
+  margin-bottom: 0.6rem;
+}
+
+.libro .previo {
+  margin-bottom: 1rem;
+}
+
+/* Debajo del libro: el pasaje de antes, la página y el pasaje que sigue. */
+.libro .pasar {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) auto minmax(0, 14rem);
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  max-width: none;
+  padding-block: 0.75rem 0;
+  border: 0;
+  font-size: 0.9375rem;
+}
+
+.libro .pasar > :first-child {
+  justify-self: end;
+  text-align: end;
+}
+
+.folio-del-libro {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--suave);
+  white-space: nowrap;
+}
+
+.folio-del-libro[hidden] {
+  display: none;
+}
+
+.folio-del-libro .boton-redondo:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (max-width: 48rem) {
+  .libro {
+    --resta: 17.5rem;
+  }
+
+  .libro .pasar {
+    grid-template-columns: 1fr 1fr;
+    justify-content: stretch;
+  }
+
+  .libro .pasar > :first-child {
+    justify-self: start;
+    text-align: start;
+  }
+
+  .libro .pasar > :last-child {
+    justify-self: end;
+    text-align: end;
+  }
+
+  .folio-del-libro {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+
+/* Con poco alto, o en papel, el texto corre seguido como en cualquier página. */
+@media (max-height: 34rem), print {
+  .libro-paginas {
+    height: auto;
+    padding: 1.5rem var(--margen-fuera);
+    background: var(--pagina);
+  }
+
+  .libro-ventana {
+    position: static;
+    overflow: visible;
+  }
+
+  .libro-ventana::after {
+    content: none;
+  }
+
+  .libro-texto {
+    height: auto;
+    columns: auto;
+  }
+
+  .pliego {
+    min-height: 0;
+  }
+}

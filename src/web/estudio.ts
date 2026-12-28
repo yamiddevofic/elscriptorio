@@ -44,6 +44,8 @@ export interface Turno {
   sinIa: string | null;
   cierre: string | null;
   respaldada: boolean;
+  /** Sin redacción de IA: son palabras copiadas de la fuente. */
+  literal?: boolean;
 }
 
 /** La conversación vive en esta pestaña; lo que se conserva de ella es el historial del cuaderno. */
@@ -110,6 +112,7 @@ export function aplicar(turno: Turno, suceso: SucesoVista): Partial<Turno> {
         consultando: null,
         cierre: suceso.motivo,
         respaldada: suceso.respaldada ?? false,
+        ...(suceso.literal && { literal: true }),
       };
     default:
       return {};
