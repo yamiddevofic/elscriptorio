@@ -381,8 +381,11 @@
     position: fixed;
     inset: auto 0 max(0.75rem, env(safe-area-inset-bottom)) 0;
     width: max-content;
+    max-width: calc(100vw - 1rem);
     margin-inline: auto;
     translate: none;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
   }
 
   .flotante button:not(.enlace) {

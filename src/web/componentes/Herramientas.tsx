@@ -1,11 +1,14 @@
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { NOMBRE_AGENTE } from '../../dominio/agente.ts';
-import { compartirFragmento } from '../compartir.ts';
-import { useCuaderno } from '../cuaderno.ts';
+import { mismaSeleccionAstete } from '../../dominio/anotacion-astete.ts';
+import { compartirFragmento, compartirTextoAstete } from '../compartir.ts';
+import { borrarAnotacionAstete, crearAnotacionAstete, useCuaderno } from '../cuaderno.ts';
 import {
   activo,
   type Comentario,
   comentando,
+  comentandoAstete,
   compartiendo,
   fragmento,
   leerFragmento,
@@ -15,8 +18,10 @@ import {
   textoActivo,
 } from '../pasaje.ts';
 import { Acciones } from './Acciones.tsx';
+import { Borrar } from './Borrar.tsx';
 import { Compartir } from './Compartir.tsx';
 import { Dialogo } from './Dialogo.tsx';
+import { FormularioAnotacionAstete } from './FormularioAnotacionAstete.tsx';
 import { FormularioApunte } from './FormularioApunte.tsx';
 import { Icono } from './Iconos.tsx';
 
@@ -28,11 +33,29 @@ const ALTO = 64;
 /** Herramientas de lectura. Hay una sola copia y sirve a cualquier página con numerales. */
 export function Herramientas() {
   const comentario = comentando.usar();
+  const comentarioAstete = comentandoAstete.usar();
   return (
     <>
       <Flotante />
       {comentario && (
         <Comentar key={comentario.apunte ?? comentario.inicio} comentario={comentario} />
+      )}
+      {comentarioAstete && (
+        <Dialogo
+          titulo={comentarioAstete.anotacion ? 'Cambiar comentario de Astete' : 'Comentar Astete'}
+          alCerrar={() => comentandoAstete.poner(null)}
+        >
+          <blockquote className="cita-breve">{comentarioAstete.seleccion.texto}</blockquote>
+          {comentarioAstete.seleccion.rango && (
+            <FormularioAnotacionAstete
+              rango={comentarioAstete.seleccion.rango}
+              cita={comentarioAstete.seleccion.texto}
+              anotacion={comentarioAstete.anotacion}
+              alTerminar={() => comentandoAstete.poner(null)}
+              alCancelar={() => comentandoAstete.poner(null)}
+            />
+          )}
+        </Dialogo>
       )}
       <Compartir />
     </>
@@ -68,6 +91,11 @@ function Flotante() {
       pulsado = false;
       revisar();
     };
+    const alMenuDeSeleccion = () => {
+      // Safari y algunos navegadores móviles abren su menú después del pointerup.
+      pulsado = false;
+      revisar();
+    };
     const alTeclear = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       activo.poner(null);
@@ -83,6 +111,8 @@ function Flotante() {
     document.addEventListener('pointerdown', alPulsar);
     document.addEventListener('pointerup', alSoltar);
     document.addEventListener('pointercancel', alSoltar);
+    document.addEventListener('touchend', alSoltar, { passive: true });
+    document.addEventListener('contextmenu', alMenuDeSeleccion);
     document.addEventListener('keydown', alTeclear);
     return () => {
       clearTimeout(reloj);
@@ -91,6 +121,8 @@ function Flotante() {
       document.removeEventListener('pointerdown', alPulsar);
       document.removeEventListener('pointerup', alSoltar);
       document.removeEventListener('pointercancel', alSoltar);
+      document.removeEventListener('touchend', alSoltar);
+      document.removeEventListener('contextmenu', alMenuDeSeleccion);
       document.removeEventListener('keydown', alTeclear);
     };
   }, []);
@@ -129,18 +161,22 @@ function Flotante() {
       {pasaje ? (
         <Acciones pasaje={pasaje} apunte={pasaje.apunte} />
       ) : suelto ? (
-        <button
-          type="button"
-          className="con-icono"
-          onClick={() => {
-            const { origen, texto, numero } = suelto;
-            preguntando.poner({ origen, texto, numero });
-            window.getSelection()?.removeAllRanges();
-            textoActivo.poner(null);
-          }}
-        >
-          <Icono nombre="preguntar" /> Preguntar a {NOMBRE_AGENTE}
-        </button>
+        suelto.fuente === 'astete' && suelto.rango ? (
+          <AccionesAstete texto={suelto} />
+        ) : (
+          <button
+            type="button"
+            className="con-icono"
+            onClick={() => {
+              const { origen, texto, numero } = suelto;
+              preguntando.poner({ origen, texto, numero });
+              window.getSelection()?.removeAllRanges();
+              textoActivo.poner(null);
+            }}
+          >
+            <Icono nombre="preguntar" /> Preguntar a {NOMBRE_AGENTE}
+          </button>
+        )
       ) : (
         trozo && (
           <button
@@ -157,6 +193,116 @@ function Flotante() {
         )
       )}
     </div>
+  );
+}
+
+function AccionesAstete({ texto }: { texto: NonNullable<ReturnType<typeof leerTexto>> }) {
+  const { disponible, requiereCuenta, autenticada, anotacionesAstete } = useCuaderno();
+  const navegar = useNavigate();
+  const { pathname, search, hash } = useLocation();
+  const [aviso, setAviso] = useState('');
+  const [guardando, setGuardando] = useState(false);
+  const rango = texto.rango;
+  if (!rango) return null;
+  const anotacion = anotacionesAstete.find((a) => mismaSeleccionAstete(a, rango));
+  const puedeAnotar = disponible && (!requiereCuenta || autenticada);
+  const cerrar = () => {
+    window.getSelection()?.removeAllRanges();
+    textoActivo.poner(null);
+  };
+  const iniciarSesion = () => {
+    cerrar();
+    navegar('/ingresar', { state: { volver: `${pathname}${search}${hash}` } });
+  };
+
+  return (
+    <>
+      {puedeAnotar && !anotacion && (
+        <button
+          type="button"
+          aria-label="Subrayar fragmento de Astete"
+          title="Subrayar"
+          disabled={guardando}
+          onClick={async () => {
+            setGuardando(true);
+            const creado = await crearAnotacionAstete({ ...rango, cita: texto.texto, texto: '' });
+            setGuardando(false);
+            if (creado) cerrar();
+            else setAviso('No se pudo guardar el subrayado. Inténtalo otra vez.');
+          }}
+        >
+          <Icono nombre="subrayar" />
+        </button>
+      )}
+      {puedeAnotar ? (
+        <button
+          type="button"
+          aria-label={anotacion ? 'Cambiar comentario de Astete' : 'Comentar fragmento de Astete'}
+          title="Comentar"
+          onClick={() => {
+            comentandoAstete.poner({ seleccion: texto, ...(anotacion && { anotacion }) });
+            cerrar();
+          }}
+        >
+          <Icono nombre="comentar" />
+        </button>
+      ) : requiereCuenta ? (
+        <>
+          <button
+            type="button"
+            aria-label="Iniciar sesión para subrayar"
+            title="Inicia sesión para subrayar"
+            onClick={iniciarSesion}
+          >
+            <Icono nombre="subrayar" />
+          </button>
+          <button
+            type="button"
+            aria-label="Iniciar sesión para comentar"
+            title="Inicia sesión para comentar"
+            onClick={iniciarSesion}
+          >
+            <Icono nombre="comentar" />
+          </button>
+        </>
+      ) : null}
+      {anotacion && puedeAnotar && (
+        <Borrar
+          texto="Quitar"
+          confirmar="Sí, quitar"
+          etiqueta="Quitar subrayado"
+          alBorrar={() =>
+            void borrarAnotacionAstete(anotacion.id).then((borrada) => {
+              if (borrada) cerrar();
+              else setAviso('No se pudo quitar el subrayado. Inténtalo otra vez.');
+            })
+          }
+        />
+      )}
+      <button
+        type="button"
+        aria-label={`Preguntar a ${NOMBRE_AGENTE} sobre este fragmento`}
+        title="Preguntar"
+        onClick={() => {
+          preguntando.poner({ origen: texto.origen, texto: texto.texto });
+          cerrar();
+        }}
+      >
+        <Icono nombre="preguntar" />
+      </button>
+      <button
+        type="button"
+        aria-label="Compartir fragmento de Astete"
+        title="Compartir"
+        onClick={() => {
+          compartiendo.poner(compartirTextoAstete(texto));
+          cerrar();
+        }}
+      >
+        <Icono nombre="compartir" />
+      </button>
+      {aviso && <span role="status">{aviso}</span>}
+    </>
   );
 }
 

@@ -1,5 +1,5 @@
 import '../estilos/antiguos.css';
-import { Suspense, use, useEffect } from 'react';
+import { Fragment, Suspense, use, useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import {
   type CatecismoAntiguo as Catecismo,
@@ -8,8 +8,13 @@ import {
   type SeccionAntigua,
 } from '../../conocimiento/catecismos-antiguos.ts';
 import type { ContenidoAntiguo as Contenido } from '../../conocimiento/pasajes-antiguos.ts';
+import { type AnotacionAstete, rangoAsteteValido } from '../../dominio/anotacion-astete.ts';
+import { trocear } from '../../dominio/cuaderno.ts';
+import { Borrar } from '../componentes/Borrar.tsx';
 import { Cargando } from '../componentes/Estados.tsx';
 import { Icono } from '../componentes/Iconos.tsx';
+import { borrarAnotacionAstete, useCuaderno } from '../cuaderno.ts';
+import { comentandoAstete, lugarDeNodo, textoActivo } from '../pasaje.ts';
 import { NoEncontrada } from './Avisos.tsx';
 
 /** El texto pesa: se baja solo cuando alguien va a leerlo. */
@@ -131,6 +136,51 @@ function Seccion({ catecismo, seccion }: { catecismo: Catecismo; seccion: Seccio
 function Texto({ id, seccion, origen }: { id: string; seccion: string; origen: string }) {
   const bloques = use(contenidoDe(id))[seccion] ?? [];
   const { hash } = useLocation();
+  const { anotacionesAstete } = useCuaderno();
+  const anotaciones = anotacionesAstete.filter(
+    (anotacion) => anotacion.seccion === seccion && rangoAsteteValido(anotacion),
+  );
+  const porId = new Map(anotaciones.map((anotacion) => [anotacion.id, anotacion]));
+
+  const abrir = (anotacion: AnotacionAstete, nodo: HTMLElement) => {
+    window.getSelection()?.removeAllRanges();
+    textoActivo.poner(null);
+    comentandoAstete.poner({
+      seleccion: {
+        origen,
+        texto: anotacion.cita,
+        lugar: lugarDeNodo(nodo),
+        fuente: 'astete',
+        rango: anotacion,
+      },
+      anotacion,
+    });
+  };
+
+  const contenidoDeBloque = (texto: string, indice: number) => {
+    const marcas = anotaciones
+      .filter((anotacion) => anotacion.desdeBloque <= indice && anotacion.hastaBloque >= indice)
+      .map((anotacion) => ({
+        id: anotacion.id,
+        inicio: anotacion.desdeBloque === indice ? Math.min(anotacion.desde, texto.length) : 0,
+        fin:
+          anotacion.hastaBloque === indice ? Math.min(anotacion.hasta, texto.length) : texto.length,
+      }))
+      .filter((marca) => marca.fin > marca.inicio);
+    return trocear(texto, 0, marcas).map((parte) => {
+      const anotacion = parte.marca == null ? undefined : porId.get(parte.marca);
+      if (!anotacion) return <Fragment key={`${indice}-${parte.inicio}`}>{parte.texto}</Fragment>;
+      return (
+        <mark
+          key={`${indice}-${parte.inicio}`}
+          className="subrayado antiguo-subrayado"
+          data-comentado={!!anotacion.texto || undefined}
+        >
+          {parte.texto}
+        </mark>
+      );
+    });
+  };
 
   // El texto llega después que la dirección: el navegador ya no busca el ancla por su cuenta.
   useEffect(() => {
@@ -138,19 +188,52 @@ function Texto({ id, seccion, origen }: { id: string; seccion: string; origen: s
   }, [hash]);
 
   return (
-    <div className="antiguo-texto" lang="es" data-origen={origen}>
-      {bloques.map(([tipo, texto], i) =>
-        tipo === 'titulo' ? (
-          // biome-ignore lint/suspicious/noArrayIndexKey: el texto no cambia.
-          <h2 key={i} id={`p-${i}`}>
-            {texto}
-          </h2>
-        ) : (
-          // biome-ignore lint/suspicious/noArrayIndexKey: ídem.
-          <p key={i} id={`p-${i}`} data-tipo={tipo}>
-            {texto}
-          </p>
-        ),
+    <div className="antiguo-texto" lang="es">
+      <div data-origen={origen} data-fuente="astete" data-seccion={seccion}>
+        {bloques.map(([tipo, texto], i) => {
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: los bloques históricos no cambian.
+            <Fragment key={i}>
+              {tipo === 'titulo' ? (
+                <h2 id={`p-${i}`} data-bloque={i}>
+                  {contenidoDeBloque(texto, i)}
+                </h2>
+              ) : (
+                <p id={`p-${i}`} data-bloque={i} data-tipo={tipo}>
+                  {contenidoDeBloque(texto, i)}
+                </p>
+              )}
+            </Fragment>
+          );
+        })}
+      </div>
+      {anotaciones.length > 0 && (
+        <section className="antiguo-anotaciones" aria-labelledby="anotaciones-astete-titulo">
+          <h3 id="anotaciones-astete-titulo">Tus fragmentos anotados en esta sección</h3>
+          <ul className="comentarios">
+            {anotaciones.map((anotacion) => (
+              <li key={anotacion.id}>
+                <blockquote className="cita-breve">{anotacion.cita}</blockquote>
+                {anotacion.texto ? <p>{anotacion.texto}</p> : <p className="nota">Subrayado</p>}
+                <a className="enlace" href={`#p-${anotacion.desdeBloque}`}>
+                  Ver subrayado
+                </a>
+                <button
+                  type="button"
+                  className="enlace"
+                  onClick={(evento) => abrir(anotacion, evento.currentTarget)}
+                >
+                  {anotacion.texto ? 'Cambiar comentario' : 'Comentar'}
+                </button>
+                <Borrar
+                  texto="Quitar subrayado"
+                  confirmar="Sí, quitar"
+                  alBorrar={() => void borrarAnotacionAstete(anotacion.id)}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { type Adjunto, adjuntar } from '../dominio/adjunto.ts';
+import type { AnotacionAstete, RangoAstete } from '../dominio/anotacion-astete.ts';
 
 /** Un pasaje del Catecismo con el que se va a hacer algo. */
 export interface Pasaje {
@@ -44,6 +45,14 @@ export interface Fragmento {
 /** Un trozo seleccionado de algo propio o de un catecismo antiguo: lo marcado con `data-origen`. */
 export interface TextoActivo extends Adjunto {
   lugar: PasajeActivo['lugar'];
+  /** Astete es una fuente propia; no se representa como un numeral del Catecismo actual. */
+  fuente?: 'astete';
+  rango?: RangoAstete;
+}
+
+export interface ComentarioAstete {
+  seleccion: TextoActivo;
+  anotacion?: AnotacionAstete;
 }
 
 function almacen<T>() {
@@ -72,6 +81,7 @@ export const textoActivo = almacen<TextoActivo>();
 export const preguntando = almacen<Adjunto>();
 export const comentando = almacen<Comentario>();
 export const compartiendo = almacen<Compartible>();
+export const comentandoAstete = almacen<ComentarioAstete>();
 
 /** De un numeral entero basta el comienzo: Antonio lo abre completo por su número. */
 const COMIENZO = 300;
@@ -156,9 +166,39 @@ export function leerTexto(): TextoActivo | null {
   const texto = enParrafos(tramo.cloneContents());
   if (texto.length < 2) return null;
   const { origen = '', delNumeral } = marco.dataset;
+  const fuente = marco.dataset.fuente;
+  let rango: RangoAstete | undefined;
+  if (fuente === 'astete' && marco.dataset.seccion) {
+    const bloques = [...marco.querySelectorAll<HTMLElement>('[data-bloque]')].filter((bloque) =>
+      tramo.intersectsNode(bloque),
+    );
+    const primero = bloques[0];
+    const ultimo = bloques.at(-1);
+    if (primero && ultimo) {
+      const posicionEn = (bloque: HTMLElement, nodo: Node, desplazamiento: number) => {
+        if (!bloque.contains(nodo)) return nodo === bloque ? 0 : (bloque.textContent?.length ?? 0);
+        const medida = document.createRange();
+        medida.selectNodeContents(bloque);
+        medida.setEnd(nodo, desplazamiento);
+        return medida.toString().length;
+      };
+      rango = {
+        seccion: marco.dataset.seccion,
+        desdeBloque: Number(primero.dataset.bloque),
+        desde: primero.contains(tramo.startContainer)
+          ? posicionEn(primero, tramo.startContainer, tramo.startOffset)
+          : 0,
+        hastaBloque: Number(ultimo.dataset.bloque),
+        hasta: ultimo.contains(tramo.endContainer)
+          ? posicionEn(ultimo, tramo.endContainer, tramo.endOffset)
+          : (ultimo.textContent?.length ?? 0),
+      };
+    }
+  }
   return {
     ...adjuntar(origen, texto, Number(delNumeral ?? 0)),
     lugar: lugarDeRect(tramo.getBoundingClientRect()),
+    ...(fuente === 'astete' && rango && { fuente: 'astete' as const, rango }),
   };
 }
 

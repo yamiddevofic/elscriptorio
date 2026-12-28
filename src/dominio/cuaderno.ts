@@ -1,3 +1,4 @@
+import type { AnotacionAstete, RangoAstete } from './anotacion-astete.ts';
 import type { Imagen, NuevaImagen } from './imagen.ts';
 import { llano } from './palabras.ts';
 
@@ -63,6 +64,12 @@ export interface RepositorioCuaderno {
   cambiarApunte(id: number, texto: string): Apunte | undefined;
   /** También borra sus imágenes. */
   borrarApunte(id: number): void;
+  anotacionesAstete(): AnotacionAstete[];
+  crearAnotacionAstete(
+    nueva: Omit<AnotacionAstete, 'id' | 'creado' | 'actualizado'>,
+  ): AnotacionAstete;
+  cambiarAnotacionAstete(id: number, texto: string): AnotacionAstete | undefined;
+  borrarAnotacionAstete(id: number): void;
   /** Nulo si el apunte ya no existe. */
   ponerImagen(apunteId: number, nueva: NuevaImagen): Imagen | undefined;
   /** Los datos de una imagen, para mostrarla. */
@@ -82,6 +89,8 @@ export interface RepositorioCuaderno {
   borrarEntrada(id: number): void;
   borrarHistorial(): void;
 }
+
+export type NuevaAnotacionAstete = RangoAstete & Pick<AnotacionAstete, 'cita' | 'texto'>;
 
 export const CLASES = [
   'apunte',

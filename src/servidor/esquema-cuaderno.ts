@@ -1,4 +1,11 @@
 import { GraphQLError } from 'graphql';
+import type { ContenidoAntiguo } from '../conocimiento/pasajes-antiguos.ts';
+import astete from '../contenido/astete-1787.json' with { type: 'json' };
+import {
+  type AnotacionAstete,
+  type RangoAstete,
+  rangoAsteteValido,
+} from '../dominio/anotacion-astete.ts';
 import { TOTAL_NUMERALES } from '../dominio/catecismo.ts';
 import {
   type Apunte,
@@ -24,12 +31,33 @@ import './esquema-diccionario.ts';
 import './esquema-recursos.ts';
 
 const MAX_CITA = 6000;
+const MAX_CITA_ASTETE = 6000;
 export const MAX_ENSAYO = 100_000;
 const MAX_PARTES = 400;
 const PAGINA = 30;
 const MAX_PARECIDOS = 12;
 
 const MAX_LADO = 10_000;
+
+/** Comprueba el ancla y el texto contra la transcripción local, sin confiar en el navegador. */
+function coincideConAstete(rango: RangoAstete, cita: string): boolean {
+  const bloques = (astete as unknown as ContenidoAntiguo)[rango.seccion];
+  if (!bloques) return false;
+  const primero = bloques[rango.desdeBloque];
+  const ultimo = bloques[rango.hastaBloque];
+  if (!primero || !ultimo || rango.desde > primero[1].length || rango.hasta > ultimo[1].length)
+    return false;
+  const fragmento = bloques
+    .slice(rango.desdeBloque, rango.hastaBloque + 1)
+    .map(([_, texto], indice) => {
+      const desde = indice === 0 ? rango.desde : 0;
+      const hasta = rango.desdeBloque + indice === rango.hastaBloque ? rango.hasta : texto.length;
+      return texto.slice(desde, hasta).replace(/\s+/gu, ' ').trim();
+    })
+    .filter(Boolean)
+    .join('\n\n');
+  return fragmento === cita.trim();
+}
 
 const TipoImagen = esquema.objectRef<Imagen>('Imagen').implement({
   description: 'Una imagen de un apunte. Se ve en `/cuaderno/imagenes/<id>`.',
@@ -50,6 +78,22 @@ const TipoApunte = esquema.objectRef<Apunte>('Apunte').implement({
     inicio: t.exposeInt('inicio', { nullable: true }),
     texto: t.exposeString('texto'),
     imagenes: t.field({ type: [TipoImagen], resolve: (a) => a.imagenes }),
+    actualizado: t.exposeString('actualizado'),
+  }),
+});
+
+const TipoAnotacionAstete = esquema.objectRef<AnotacionAstete>('AnotacionAstete').implement({
+  description: 'Un subrayado o comentario privado sobre una selección de Astete.',
+  fields: (t) => ({
+    id: t.exposeInt('id'),
+    seccion: t.exposeString('seccion'),
+    desdeBloque: t.exposeInt('desdeBloque'),
+    desde: t.exposeInt('desde'),
+    hastaBloque: t.exposeInt('hastaBloque'),
+    hasta: t.exposeInt('hasta'),
+    cita: t.exposeString('cita'),
+    texto: t.exposeString('texto'),
+    creado: t.exposeString('creado'),
     actualizado: t.exposeString('actualizado'),
   }),
 });
@@ -117,6 +161,11 @@ esquema.queryFields((t) => ({
   apuntes: t.field({
     type: [TipoApunte],
     resolve: (_, __, { cuaderno }) => cuaderno.apuntes(),
+  }),
+  anotacionesAstete: t.field({
+    type: [TipoAnotacionAstete],
+    description: 'Subrayados y comentarios de Astete, aislados por cuenta.',
+    resolve: (_, __, { cuaderno }) => cuaderno.anotacionesAstete(),
   }),
   ensayos: t.field({ type: [TipoEnsayo], resolve: (_, __, { cuaderno }) => cuaderno.ensayos() }),
   ensayo: t.field({
@@ -253,6 +302,50 @@ esquema.mutationFields((t) => ({
     resolve: (_, { id }, { cuaderno, memoria }) => {
       cuaderno.borrarApunte(id);
       memoria.actualizar();
+      return id;
+    },
+  }),
+  crearAnotacionAstete: t.field({
+    type: TipoAnotacionAstete,
+    args: {
+      seccion: t.arg.string({ required: true }),
+      desdeBloque: t.arg.int({ required: true }),
+      desde: t.arg.int({ required: true }),
+      hastaBloque: t.arg.int({ required: true }),
+      hasta: t.arg.int({ required: true }),
+      cita: t.arg.string({ required: true }),
+      texto: t.arg.string(),
+    },
+    resolve: (_, args, { cuaderno }) => {
+      const rango = {
+        seccion: args.seccion,
+        desdeBloque: args.desdeBloque,
+        desde: args.desde,
+        hastaBloque: args.hastaBloque,
+        hasta: args.hasta,
+      };
+      if (!rangoAsteteValido(rango)) throw new GraphQLError('La ubicación de Astete no es válida.');
+      const cita = hasta(args.cita.trim(), MAX_CITA_ASTETE, 'El fragmento');
+      if (cita.length < 2) throw new GraphQLError('Selecciona un fragmento de Astete.');
+      if (!coincideConAstete(rango, cita))
+        throw new GraphQLError('El fragmento ya no coincide con esa ubicación de Astete.');
+      return cuaderno.crearAnotacionAstete({
+        ...rango,
+        cita,
+        texto: hasta(args.texto ?? '', MAX_APUNTE, 'El comentario').trim(),
+      });
+    },
+  }),
+  cambiarAnotacionAstete: t.field({
+    type: TipoAnotacionAstete,
+    args: { id: t.arg.int({ required: true }), texto: t.arg.string({ required: true }) },
+    resolve: (_, { id, texto }, { cuaderno }) =>
+      oFalla(cuaderno.cambiarAnotacionAstete(id, hasta(texto.trim(), MAX_APUNTE, 'El comentario'))),
+  }),
+  borrarAnotacionAstete: t.int({
+    args: { id: t.arg.int({ required: true }) },
+    resolve: (_, { id }, { cuaderno }) => {
+      cuaderno.borrarAnotacionAstete(id);
       return id;
     },
   }),

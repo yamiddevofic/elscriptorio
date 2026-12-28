@@ -3,13 +3,16 @@ import { citaDe, direccionDeCita } from './citas.ts';
 import type { NumeralVista } from './consultas.ts';
 import type { Turno } from './estudio.ts';
 import { comoLinea, complementosDe } from './fuentes.ts';
-import type { Compartible, Fragmento, Pasaje } from './pasaje.ts';
+import type { Compartible, Fragmento, Pasaje, TextoActivo } from './pasaje.ts';
 
-const EN_ESTE_EQUIPO = /^(?:localhost|127\.|\[::1\])/;
+const EN_ESTE_EQUIPO =
+  /^(?:localhost|127\.|\[?::1\]?|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/i;
+const direccionLocal = (host: string) =>
+  EN_ESTE_EQUIPO.test(host) || host.includes(':') || host.endsWith('.local');
 
 /** Desde este equipo, la dirección propia no le sirve a nadie más: se da la de la edición oficial. */
 export const direccionDe = (desde: number, hasta: number, pagina: string) =>
-  EN_ESTE_EQUIPO.test(location.host)
+  direccionLocal(location.hostname)
     ? pagina
     : `${location.origin}/catecismo/${tramo(desde, hasta)}`;
 
@@ -27,6 +30,20 @@ export const compartirAntiguo = (numeral: NumeralVista): Compartible => ({
   referencia: `Catecismo antiguo de ${numeral.antiguo?.libro}. ${numeral.titulo}`,
   url: direccionDeCita(numeral),
 });
+
+/** Una selección de Astete conserva la referencia a la sección y al bloque de origen. */
+export function compartirTextoAstete({ origen, texto, rango }: TextoActivo): Compartible {
+  const local = direccionLocal(location.hostname);
+  const url = rango
+    ? `${location.origin}/biblioteca/antiguos/astete/${rango.seccion}#p-${rango.desdeBloque}`
+    : null;
+  return {
+    titulo: 'Fragmento de Astete',
+    texto: `«${texto}»`,
+    referencia: `${origen}. Gaspar Astete, Catecismo de la doctrina cristiana, edición de 1787.`,
+    url: local ? null : url,
+  };
+}
 
 /** De varios numerales se comparte dónde están; el texto se lee en su sitio. */
 export const compartirTramo = (numerales: NumeralVista[]): Compartible | null => {
