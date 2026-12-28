@@ -416,6 +416,8 @@ export function crearTintero(vuelo: Texture) {
   ave.rotation.set(-0.5, -0.35, 0);
   const sujeta = new Group();
   sujeta.position.set(0.02, 0.2, 0);
+  // La pluma descansa tendida y sale hacia fuera del libro, sin cruzar las páginas.
+  sujeta.rotation.z = -0.3;
   sujeta.add(ave);
   grupo.add(
     fundir(barro, [
@@ -445,8 +447,8 @@ export function crearTintero(vuelo: Texture) {
   const vaiven = crearResorte(95, 3.4);
   const alza = crearResorte(80, 9);
   const colocar = () => {
-    // Apoyada en el borde: descansa hacia la derecha y se balancea sobre él.
-    sujeta.rotation.z = -1.12 + vaiven.valor() * 0.16;
+    // Apoyada en el borde: descansa hacia fuera y se balancea sobre él.
+    sujeta.rotation.z = -0.3 + vaiven.valor() * 0.16;
     sujeta.position.y = 0.2 + alza.valor() * 0.1;
   };
   colocar();

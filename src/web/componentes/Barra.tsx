@@ -181,6 +181,7 @@ export function Barra({ portada = false }: { portada?: boolean }) {
     <search
       className="barra"
       data-portada={portada || undefined}
+      style={{ viewTransitionName: pathname === '/' ? 'none' : 'barra' }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setAbierta(false);
       }}

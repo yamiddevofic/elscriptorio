@@ -56,11 +56,11 @@ const LUGARES = {
     vela: [-2.7, -0.75],
     libros: [3.2, -1.05, -0.24],
     cuaderno: [2.72, 0.68, -0.13],
-    tintero: [2.16, -0.42, 1.2],
+    tintero: [2.25, -0.2, -2.8],
     luz: { sube: 0.85, fuerza: 1, hacia: [1.5, 1.05] },
     hojas: [
-      [-2.85, 1.1, 0.25],
-      [-2.75, 1.5, -0.04],
+      [-3.35, 1.1, 0.25],
+      [-3.35, -1.6, -0.04],
     ],
   },
   alta: {
@@ -68,7 +68,7 @@ const LUGARES = {
     libros: null,
     cuaderno: [0.72, 2.32, -0.1],
     // La pluma, hacia fuera: hacia dentro taparía el índice.
-    tintero: [1.42, 1.72, 2.7],
+    tintero: [2, 1.6, 2.7],
     // El candelero es bajo y está delante del libro: la luz sube para alcanzar las dos páginas.
     luz: { sube: 2.3, fuerza: 1.75, hacia: [1.1, -1.1] },
     hojas: [[-0.55, 2.75, 0.2]],

@@ -177,7 +177,7 @@
   position: fixed;
   z-index: 10;
   inset: 0;
-  overflow: auto;
+  overflow: hidden;
   background: var(--fondo);
 }
 
