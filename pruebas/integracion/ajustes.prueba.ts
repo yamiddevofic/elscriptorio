@@ -17,7 +17,7 @@ import { almacenDeVectores } from '../../src/persistencia/vectores.ts';
 import { crearAplicacion } from '../../src/servidor/aplicacion.ts';
 import { crearRegistro } from '../../src/servidor/registro.ts';
 import * as C from '../../src/web/consultas-ajustes.ts';
-import { buscadorSimple, FUENTE, NUMERALES, reunir } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, orientadorSimple, reunir } from '../ayudas.ts';
 import { abrirServicio, CLAVE_BUENA, comoNube, comoOllama } from '../servicio.ts';
 
 const RESPUESTA = 'En el jardín se canta [3]. También hay una fuente [1].';
@@ -61,6 +61,7 @@ function crear({
     secciones: repositorioSecciones(base),
     catecismo,
     buscador: buscadorSimple(catecismo),
+    orientador: orientadorSimple(catecismo),
     seccionesAfines: async () => [],
     destino: selector.destino,
     asistente: { preguntar: () => reunirNada() },

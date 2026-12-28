@@ -17,7 +17,7 @@ const crear = (cambios = {}) =>
     muestraTexto: true,
     modoLocal: false,
     urlPublica: 'https://ejemplo.test',
-    plantilla,
+    plantilla: () => plantilla,
     ...cambios,
   });
 

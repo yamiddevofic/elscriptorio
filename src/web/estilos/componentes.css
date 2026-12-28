@@ -575,7 +575,6 @@
   /* El menú se abre encima de la página: no la empuja ni mueve lo que se estaba leyendo. */
   .cabecera {
     position: relative;
-    z-index: 6;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -600,6 +599,20 @@
     order: initial;
     flex: none;
     width: 100%;
+  }
+
+  /* Al escribir, la búsqueda ocupa el espacio de las flechas; al salir del campo reaparecen. */
+  .cabecera-busqueda:has(.campo:focus-within) {
+    gap: 0;
+    padding-inline: 0.2rem;
+  }
+
+  .cabecera-busqueda:has(.campo:focus-within) .ir-y-volver {
+    display: none;
+  }
+
+  .cabecera-busqueda:has(.campo:focus-within) .barra {
+    max-width: none;
   }
 
   .cabecera nav {
@@ -768,8 +781,9 @@
   top: calc(100% + 0.4rem);
   left: 0;
   right: 0;
-  max-height: min(65dvh, 30rem);
+  max-height: min(65dvh, 34rem);
   overflow: auto;
+  scrollbar-width: thin;
   padding: 0.4rem;
   border: 1px solid var(--linea);
   border-radius: 14px;
@@ -834,6 +848,11 @@
   border-bottom: 1px solid var(--linea);
 }
 
+/* Solo pasa por encima de Antonio y de su chat con el menú abierto. */
+.cabecera:has(nav[data-abierto="true"]) {
+  z-index: 6;
+}
+
 .cabecera-busqueda {
   order: 1;
   flex: 1 1 20rem;
@@ -844,6 +863,41 @@
 .cabecera-busqueda + nav,
 .cabecera > nav {
   order: 2;
+}
+
+/* Las flechas van con la barra: son dos formas de moverse por lo mismo. */
+.cabecera-busqueda:has(.ir-y-volver) {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ir-y-volver {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ir-y-volver button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+}
+
+.ir-y-volver button:hover:enabled {
+  background: color-mix(in srgb, var(--texto) 9%, transparent);
+}
+
+.ir-y-volver button:disabled {
+  opacity: 0.32;
 }
 
 .cabecera-busqueda .campo {
@@ -886,4 +940,98 @@
     padding-inline: 0.8rem;
     gap: 0.35rem 0.5rem;
   }
+}
+
+/* La respuesta que está en un texto: asoma su lugar y, cuando es casi seguro, sus palabras. */
+.directa {
+  display: grid;
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--papel);
+  color: var(--texto);
+  text-align: start;
+  transition: opacity var(--cambio);
+  animation: aparecer 260ms;
+}
+
+.directa[data-anterior] {
+  opacity: 0.55;
+}
+
+.directa:hover,
+.directa:focus-visible {
+  background: color-mix(in srgb, var(--papel) 88%, var(--texto));
+}
+
+.directa-lugar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.45rem;
+  color: var(--suave);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.directa-lugar b {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.directa[data-segura] .directa-lugar b {
+  color: var(--parte, var(--texto));
+}
+
+.directa-texto {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--cambio) var(--salida),
+    opacity var(--cambio);
+}
+
+.directa-texto > span {
+  display: grid;
+  gap: 0.45rem;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.directa[data-segura] .directa-texto {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.directa-texto q {
+  font: 1.0625rem / 1.55 var(--lectura);
+  text-wrap: pretty;
+}
+
+.directa-texto q:first-child {
+  padding-top: 0.45rem;
+}
+
+.directa-texto sup {
+  margin-inline-start: 0.25em;
+  color: var(--suave);
+  font: 0.75rem / 1 var(--interfaz);
+}
+
+/* Lo que hará Intro lo dice la tecla, no solo el color. */
+.sugerencias [data-intro]::after,
+.directa[data-segura] .directa-lugar::after {
+  content: "↵" / "";
+  margin-inline-start: auto;
+  color: inherit;
+  opacity: 0.65;
+  font: 1rem / 1 var(--interfaz);
+}
+
+.sugerencias-acciones [data-intro] {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }

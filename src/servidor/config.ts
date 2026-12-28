@@ -28,6 +28,8 @@ const esquema = z
     ANFITRION: z.string().min(1).default('127.0.0.1'),
     PUERTO: z.coerce.number().int().min(1).max(65535).default(4310),
     URL_PUBLICA: z.url({ protocol: /^https?$/ }).optional(),
+    /** En la pública: adónde va quien la abre por `localhost`, para que en el equipo solo haya una. */
+    URL_LOCAL: z.url({ protocol: /^https?$/ }).optional(),
     RUTA_BASE: z.string().min(1).default('datos/scriptorio.db'),
     NIVEL_REGISTRO: z.enum(['error', 'aviso', 'info', 'detalle']).default('info'),
     // Público por defecto: un descuido debe mostrar de menos, no de más (ADR-006).
@@ -97,6 +99,8 @@ export interface Configuracion {
   puerto: number;
   /** Dirección pública sin barra final, cuando la haya. */
   urlPublica: string | null;
+  /** La instancia completa de este equipo, sin barra final, si quien abre la pública debe ir a ella. */
+  urlLocal: string | null;
   rutaBase: string;
   nivelRegistro: 'error' | 'aviso' | 'info' | 'detalle';
   modoLocal: boolean;
@@ -132,6 +136,7 @@ export function leerConfiguracion(entorno: Record<string, string | undefined>): 
     anfitrion: e.ANFITRION,
     puerto: e.PUERTO,
     urlPublica: e.URL_PUBLICA?.replace(/\/+$/, '') ?? null,
+    urlLocal: e.URL_LOCAL?.replace(/\/+$/, '') ?? null,
     rutaBase: e.RUTA_BASE,
     nivelRegistro: e.NIVEL_REGISTRO,
     modoLocal: e.MODO === 'local',

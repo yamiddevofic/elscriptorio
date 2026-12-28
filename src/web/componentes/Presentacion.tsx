@@ -11,7 +11,7 @@ export function Presentacion() {
   const libro = useLibroAntiguo();
   return (
     <div className="presentacion">
-      <section id="que-es" className="que-es" aria-labelledby="titulo-que-es">
+      <section id="que-es" className="que-es" aria-labelledby="titulo-que-es" data-hoja>
         <h2 id="titulo-que-es">Qué es El Scriptorio</h2>
         <Grabado />
         <div className="que-es-texto">

@@ -85,7 +85,8 @@ export function Ingreso() {
           !state.volver.includes('\\')
             ? state.volver
             : '/cuaderno';
-        navegar(volver, { viewTransition: true, replace: true });
+        const vuelveALaPortada = new URL(volver, window.location.origin).pathname === '/';
+        navegar(volver, { viewTransition: !vuelveALaPortada, replace: true });
       }
     } catch (fallo) {
       setError(mensajeDe(fallo));

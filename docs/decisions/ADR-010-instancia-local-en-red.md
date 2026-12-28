@@ -17,6 +17,7 @@ El modo local original solo escuchaba en localhost y sus rutas de configuración
 - Permitir que el modo local escuche en una IPv4 privada (o `0.0.0.0`) solo cuando `CLAVE_RED_LOCAL` tenga al menos 32 caracteres.
 - Proteger todas las rutas de esa instancia con autenticación HTTP básica. El usuario es `scriptorio` y la clave solo se conserva en el archivo de entorno del servidor.
 - No publicar ni redirigir el puerto 4311 desde el router.
+- **Una sola dirección local (28 de diciembre de 2026).** El 4310 no se puede quitar: es el que sirve al dominio. Para no confundirlo con el local, `URL_LOCAL` en la instancia pública hace que abrirla desde el propio equipo lleve a la local. No afecta a quien llega por el dominio ni a `/salud`.
 
 ## Consecuencias
 

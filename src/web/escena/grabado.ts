@@ -143,6 +143,8 @@ export async function montarGrabado(
     uniforms.uTinta.value.set(estilo.color);
     const enOscuro = uniforms.uTinta.value.getHSL({ h: 0, s: 0, l: 0 }).l > 0.5;
     const cuadro = imagen.getBoundingClientRect();
+    // Al salir de la portada la imagen se queda sin tamaño un momento antes de retirar esto.
+    if (!cuadro.width || !cuadro.height) return;
     const caja = lienzo.getBoundingClientRect();
     const alto = cuadro.bottom - caja.top + AIRE;
     lienzo.style.height = `${alto}px`;
@@ -255,7 +257,7 @@ export async function montarGrabado(
   };
 
   componer();
-  mostrar(1);
+  mostrar(esperando ? 1 : 0);
   atender();
   lienzo.dataset.listo = '';
 

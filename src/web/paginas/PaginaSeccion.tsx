@@ -1,7 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Link, NavLink, useParams } from 'react-router';
+import { DOCUMENTOS } from '../../conocimiento/catalogo-fuentes.ts';
 import { colorDeTema } from '../colores.ts';
+import { Documento } from '../componentes/Documento.tsx';
 import { Cargando, FalloDeCarga } from '../componentes/Estados.tsx';
+import { coleccionDe } from '../estante.ts';
 import { useSecciones } from '../usos.ts';
 import { NoEncontrada } from './Avisos.tsx';
 import { agrupar } from './Biblioteca.tsx';
@@ -19,7 +22,7 @@ export function PaginaSeccion() {
 
   return (
     <div
-      className="hoja con-lateral seccion"
+      className="hoja con-lateral seccion en-biblioteca"
       style={{ '--seccion': colorDeTema(slug) } as CSSProperties}
     >
       <title>{`${seccion.nombre} · El Scriptorio`}</title>
@@ -31,6 +34,14 @@ export function PaginaSeccion() {
         </p>
         <h1>{seccion.nombre}</h1>
         <p className="entrada">{seccion.resumen}</p>
+        <section aria-labelledby="documentos">
+          <h2 id="documentos">Documentos</h2>
+          <ul className="documentos">
+            {DOCUMENTOS.filter((d) => coleccionDe(d) === slug).map((d) => (
+              <Documento key={d.id} documento={d} />
+            ))}
+          </ul>
+        </section>
         <section aria-labelledby="temas">
           <h2 id="temas">Qué reunirá</h2>
           <ul className="anuncio">
@@ -39,8 +50,8 @@ export function PaginaSeccion() {
             ))}
           </ul>
           <p className="nota">
-            Aún no tiene contenidos publicados. Cada texto aparecerá con su fuente y después de una
-            revisión humana.
+            Está en preparación: aún no tiene textos propios. Cada uno aparecerá con su fuente y
+            después de una revisión humana.
           </p>
         </section>
       </article>

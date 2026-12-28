@@ -9,7 +9,7 @@ import {
   type EntradaVista,
   HISTORIAL,
 } from '../../consultas-cuaderno.ts';
-import { aParrafos, empezarDeNuevo, enviar, type Parte } from '../../estudio.ts';
+import { aParrafos, empezarDeNuevo, enviar, type Parte, visitaActual } from '../../estudio.ts';
 import { horaDe, porDias } from '../../fechas.ts';
 
 const TIPOS = [
@@ -173,7 +173,7 @@ function Entrada({ entrada, alBorrar }: { entrada: EntradaVista; alBorrar(): voi
   const buscar = () => {
     empezarDeNuevo();
     enviar(texto, 'consulta');
-    navegar('/estudio', { viewTransition: true });
+    navegar('/estudio', { viewTransition: true, state: visitaActual() });
   };
 
   return (

@@ -1,5 +1,5 @@
 import '../estilos/antiguos.css';
-import { Fragment, Suspense, use, useEffect } from 'react';
+import { Fragment, type ReactNode, Suspense, use, useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import {
   type CatecismoAntiguo as Catecismo,
@@ -11,10 +11,20 @@ import type { ContenidoAntiguo as Contenido } from '../../conocimiento/pasajes-a
 import { type AnotacionAstete, rangoAsteteValido } from '../../dominio/anotacion-astete.ts';
 import { trocear } from '../../dominio/cuaderno.ts';
 import { Borrar } from '../componentes/Borrar.tsx';
+import {
+  Balanza,
+  Caliz,
+  Corazon,
+  Libro as LibroDibujado,
+  Tablas,
+  Vela,
+} from '../componentes/Dibujos.tsx';
 import { Cargando } from '../componentes/Estados.tsx';
-import { Icono } from '../componentes/Iconos.tsx';
+import { ExploradorCatecismo } from '../componentes/ExploradorCatecismo.tsx';
+import { AbrirPor, Libro } from '../componentes/Libro.tsx';
 import { borrarAnotacionAstete, useCuaderno } from '../cuaderno.ts';
 import { comentandoAstete, lugarDeNodo, textoActivo } from '../pasaje.ts';
+import { useLibroAntiguo } from '../usos.ts';
 import { NoEncontrada } from './Avisos.tsx';
 
 /** El texto pesa: se baja solo cuando alguien va a leerlo. */
@@ -56,32 +66,111 @@ function Advertencia() {
   );
 }
 
+type Asunto = {
+  titulo: string;
+  /** En qué parte del libro está, o qué dice de ellas. */
+  detalle: string;
+  ruta: [seccion: string, bloque?: number];
+  color: number;
+  dibujo: ReactNode;
+};
+/** Los asuntos de siempre, y dónde los trata este libro. */
+const ASUNTOS: Asunto[] = [
+  {
+    titulo: 'Credo',
+    detalle: 'Primera parte',
+    ruta: ['credo'],
+    color: 1,
+    dibujo: <LibroDibujado />,
+  },
+  {
+    titulo: 'Sacramentos',
+    detalle: 'Cuarta parte',
+    ruta: ['sacramentos'],
+    color: 2,
+    dibujo: <Caliz />,
+  },
+  {
+    titulo: 'Mandamientos',
+    detalle: 'Tercera parte',
+    ruta: ['mandamientos'],
+    color: 3,
+    dibujo: <Tablas />,
+  },
+  {
+    titulo: 'Virtudes',
+    detalle: 'Teologales',
+    ruta: ['virtudes', 76],
+    color: 3,
+    dibujo: <Corazon />,
+  },
+  {
+    titulo: 'Bienaventuranzas',
+    detalle: 'Son ocho',
+    ruta: ['dones', 67],
+    color: 3,
+    dibujo: <Balanza />,
+  },
+  { titulo: 'Oración', detalle: 'Segunda parte', ruta: ['oracion'], color: 4, dibujo: <Vela /> },
+];
+const DE_CADA_PARTE: [color: number, dibujo: ReactNode][] = [
+  [4, <Vela key="d" />],
+  [1, <LibroDibujado key="d" />],
+  [3, <Tablas key="d" />],
+  [2, <Caliz key="d" />],
+  [3, <Corazon key="d" />],
+  [4, <Balanza key="d" />],
+];
+
 function Portada({ catecismo }: { catecismo: Catecismo }) {
-  const { id, titulo, autor, edicion, resumen, origen, secciones } = catecismo;
+  const { id, titulo, autor, anio, edicion, origen, partes } = catecismo;
+  // Donde este es el Catecismo del menú, no se llega a él desde la Biblioteca.
+  const esElDeAqui = useLibroAntiguo()?.id === id;
+  const rutaA = (seccion: string, bloque?: number) =>
+    `${rutaAntigua(id, seccion)}${bloque ? `#p-${bloque}` : ''}`;
   return (
-    <article className="hoja antiguo">
+    <article className="hoja catecismo antiguo en-libro">
       <title>{`${titulo}, ${autor} · El Scriptorio`}</title>
-      <p className="miga">
-        <Link to="/biblioteca" viewTransition>
-          Biblioteca
-        </Link>
-        {' / Catecismos antiguos'}
-      </p>
+      {!esElDeAqui && (
+        <p className="miga">
+          <Link to="/biblioteca" viewTransition>
+            Biblioteca
+          </Link>
+          {' / Catecismos antiguos'}
+        </p>
+      )}
       <h1>{titulo}</h1>
-      <p className="entrada">
-        {autor}. {resumen}
+      <p className="entrada">Elige cómo quieres recorrerlo.</p>
+      <p className="nota antiguo-aviso">
+        {autor}, {anio}. Es de su época y varias normas ya no están vigentes: lo que la Iglesia
+        enseña hoy está en el{' '}
+        <Link to="/catecismo" viewTransition>
+          Catecismo actual
+        </Link>
+        .
       </p>
-      <Advertencia />
-      <ol className="antiguo-secciones">
-        {secciones.map((s) => (
-          <li key={s.id}>
-            <Link to={rutaAntigua(id, s.id)} viewTransition>
-              {s.titulo}
-            </Link>
-          </li>
-        ))}
-      </ol>
-      <p className="nota">
+      <ExploradorCatecismo
+        temas={ASUNTOS.map(({ ruta, color, ...a }) => ({
+          ...a,
+          ruta: rutaA(...ruta),
+          color: `var(--parte-${color})`,
+        }))}
+        alElegirTema="Elige un asunto para abrirlo en el libro."
+        partes={partes.map((p, i) => ({
+          titulo: p.titulo,
+          color: `var(--parte-${DE_CADA_PARTE[i]?.[0] ?? 0})`,
+          dibujo: DE_CADA_PARTE[i]?.[1],
+          capitulos: p.entradas.map((e) => ({
+            titulo: e.titulo,
+            ruta: rutaA(e.seccion, e.bloque),
+          })),
+        }))}
+        alElegirCapitulo={`Abre un capítulo para leerlo en el orden de ${autor}.`}
+      />
+      <div className="antiguo-origen">
+        <Advertencia />
+      </div>
+      <p className="nota antiguo-procedencia">
         {edicion}. Obra en dominio público. Texto de la{' '}
         <a href={origen}>transcripción de Wikisource</a> (
         <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a>), con las
@@ -97,38 +186,38 @@ function Seccion({ catecismo, seccion }: { catecismo: Catecismo; seccion: Seccio
   const anterior = catecismo.secciones[lugar - 1];
   const siguiente = catecismo.secciones[lugar + 1];
   return (
-    <article className="hoja antiguo" key={seccion.id}>
+    <article className="hoja antiguo lectura en-libro">
       <title>{`${seccion.titulo} · ${autor} · El Scriptorio`}</title>
-      <p className="miga">
-        <Link to="/biblioteca" viewTransition>
-          Biblioteca
-        </Link>
-        {' / '}
-        <Link to={rutaAntigua(id)} viewTransition>
-          {titulo}
-        </Link>
-      </p>
-      <h1>{seccion.titulo}</h1>
-      <Advertencia />
+      <div className="lectura-arriba">
+        <p className="miga">
+          <Link to="/biblioteca" viewTransition>
+            Biblioteca
+          </Link>
+          {' / '}
+          <Link to={rutaAntigua(id)} viewTransition>
+            {titulo}
+          </Link>
+        </p>
+      </div>
       <Suspense fallback={<Cargando texto="Abriendo el libro…" />}>
-        <Texto id={id} seccion={seccion.id} origen={`${titulo}, ${autor}: ${seccion.titulo}`} />
+        <Libro
+          clave={seccion.id}
+          rotulo="Pasar de sección"
+          avance={lugar / catecismo.secciones.length}
+          anterior={anterior && { ruta: rutaAntigua(id, anterior.id), texto: anterior.titulo }}
+          siguiente={siguiente && { ruta: rutaAntigua(id, siguiente.id), texto: siguiente.titulo }}
+        >
+          <header>
+            <h1>{seccion.titulo}</h1>
+          </header>
+          <Advertencia />
+          <Texto id={id} seccion={seccion.id} origen={`${titulo}, ${autor}: ${seccion.titulo}`} />
+        </Libro>
       </Suspense>
       <p className="nota">
         {autor}, 1787. <a href={`${facsimil}${seccion.desde}`}>Compáralo con el facsímil</a>, desde
         la página {seccion.desde} del archivo.
       </p>
-      <nav className="pasar" aria-label="Pasar de sección">
-        {anterior && (
-          <Link to={rutaAntigua(id, anterior.id)}>
-            <Icono nombre="anterior" /> {anterior.titulo}
-          </Link>
-        )}
-        {siguiente && (
-          <Link to={rutaAntigua(id, siguiente.id)}>
-            {siguiente.titulo} <Icono nombre="siguiente" />
-          </Link>
-        )}
-      </nav>
     </article>
   );
 }
@@ -136,6 +225,7 @@ function Seccion({ catecismo, seccion }: { catecismo: Catecismo; seccion: Seccio
 function Texto({ id, seccion, origen }: { id: string; seccion: string; origen: string }) {
   const bloques = use(contenidoDe(id))[seccion] ?? [];
   const { hash } = useLocation();
+  const abrirPor = use(AbrirPor);
   const { anotacionesAstete } = useCuaderno();
   const anotaciones = anotacionesAstete.filter(
     (anotacion) => anotacion.seccion === seccion && rangoAsteteValido(anotacion),
@@ -184,8 +274,9 @@ function Texto({ id, seccion, origen }: { id: string; seccion: string; origen: s
 
   // El texto llega después que la dirección: el navegador ya no busca el ancla por su cuenta.
   useEffect(() => {
-    if (/^#p-\d+$/.test(hash)) document.querySelector(hash)?.scrollIntoView({ block: 'center' });
-  }, [hash]);
+    const lugar = /^#p-\d+$/.test(hash) && document.querySelector(hash);
+    if (lugar) abrirPor(lugar);
+  }, [hash, abrirPor]);
 
   return (
     <div className="antiguo-texto" lang="es">

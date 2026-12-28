@@ -1,11 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
+import { cercania, sinBarra } from '../acercarse.ts';
 import { useCuaderno } from '../cuaderno.ts';
 import { frenar } from '../desplazamiento.ts';
+import { levantarTelon, prepararTelon } from '../telon.ts';
 import { useRutaCatecismo } from '../usos.ts';
 import { Barra } from './Barra.tsx';
 import { Emblema } from './Emblema.tsx';
 import { Herramientas } from './Herramientas.tsx';
+import { IrYVolver } from './IrYVolver.tsx';
 import { Pie } from './Pie.tsx';
 import { Scrib } from './Scrib.tsx';
 
@@ -14,13 +17,19 @@ export function Marco() {
   const navegar = useNavigate();
   const { disponible, requiereCuenta, autenticada } = useCuaderno();
   const rutaCatecismo = useRutaCatecismo();
+  // El catecismo antiguo cuelga de la Biblioteca; donde es el del menú, solo se señala ese.
+  const enElCatecismo = pathname.startsWith(rutaCatecismo);
   const contenido = useRef<HTMLElement>(null);
   const botonMenu = useRef<HTMLButtonElement>(null);
   const navegacion = useRef<HTMLElement>(null);
   const anterior = useRef(pathname);
+  const rutaAnteriorTelon = useRef(pathname);
   const visita = useRef(key);
   const regresoConfiguracion = useRef('/');
   const [menuMovil, setMenuMovil] = useState(false);
+  const cerca = cercania.usar();
+  const abajo = sinBarra.usar();
+  const conBarra = pathname !== '/' || !!cerca || !!abajo;
   const configuracionAbierta =
     pathname === '/configuracion' || pathname.startsWith('/configuracion/');
 
@@ -28,8 +37,19 @@ export function Marco() {
   useLayoutEffect(() => {
     if (visita.current === key) return;
     visita.current = key;
+    // Otra consulta del mismo estudio: la página ya va de camino a ella.
+    if (pathname === '/estudio' && anterior.current === pathname) return;
     frenar();
-  }, [key]);
+  }, [key, pathname]);
+
+  // Al volver a la portada se cubre primero; el scriptorio lo levanta cuando termina de cargar.
+  useLayoutEffect(() => {
+    const regresaALaPortada = pathname === '/' && rutaAnteriorTelon.current !== '/';
+    rutaAnteriorTelon.current = pathname;
+    if (pathname === '/') {
+      if (regresaALaPortada) prepararTelon();
+    } else levantarTelon({ deUnaVez: true });
+  }, [pathname]);
 
   // Al cambiar de página, el foco va al contenido para que el lector de pantalla lo anuncie.
   useEffect(() => {
@@ -74,8 +94,8 @@ export function Marco() {
       <a className="saltar" href="#contenido">
         Ir al contenido
       </a>
-      <header className="cabecera">
-        <Link to="/" className="marca" viewTransition>
+      <header className="cabecera" data-fija={(pathname === '/' && abajo) || undefined}>
+        <Link to="/" className="marca">
           <Emblema />
           <span>El Scriptorio</span>
         </Link>
@@ -104,7 +124,12 @@ export function Marco() {
           <NavLink to={rutaCatecismo} viewTransition onClick={() => setMenuMovil(false)}>
             Catecismo
           </NavLink>
-          <NavLink to="/biblioteca" viewTransition onClick={() => setMenuMovil(false)}>
+          <NavLink
+            to="/biblioteca"
+            end={enElCatecismo}
+            viewTransition
+            onClick={() => setMenuMovil(false)}
+          >
             Biblioteca
           </NavLink>
           {disponible && (
@@ -128,7 +153,9 @@ export function Marco() {
               setMenuMovil(false);
               if (configuracionAbierta) {
                 evento.preventDefault();
-                navegar(regresoConfiguracion.current, { viewTransition: true });
+                const vuelveALaPortada =
+                  new URL(regresoConfiguracion.current, window.location.origin).pathname === '/';
+                navegar(regresoConfiguracion.current, { viewTransition: !vuelveALaPortada });
               } else {
                 regresoConfiguracion.current = `${pathname}${search}${hash}`;
               }
@@ -144,8 +171,9 @@ export function Marco() {
             </span>
           </NavLink>
         </nav>
-        {pathname !== '/' && (
+        {conBarra && (
           <div className="cabecera-busqueda">
+            {pathname !== '/' && <IrYVolver />}
             <Barra />
           </div>
         )}

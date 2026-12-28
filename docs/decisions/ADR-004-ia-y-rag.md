@@ -1,6 +1,6 @@
 # ADR-004: Inteligencia artificial y RAG
 
-**Estado:** Ampliado a petición del responsable: IA local por defecto y varios proveedores de nube. El tope de gasto y la evaluación amplia de respuestas reales siguen pendientes; hay una primera evaluación local con `llama3.2:3b`.
+**Estado:** Ampliado a petición del responsable: IA local por defecto y varios proveedores de nube. El tope de gasto y la evaluación amplia de respuestas reales siguen pendientes; hay una primera evaluación local con `llama3.2:3b`, sin aprobación doctrinal.
 **Fecha:** 25 de diciembre de 2026
 
 ## Contexto
@@ -41,13 +41,32 @@ Pedido por el responsable el 26 de diciembre de 2026: que Antonio sea riguroso c
 
 Además, el modelo que no busca por sí mismo recibe, junto al numeral más pertinente, el que le sigue si es del mismo tema: a menudo uno da la norma y el siguiente la completa. Sin él, al preguntar si puede comulgar quien se divorció y volvió a casarse, citaba el 1650 y omitía el 1651.
 
-El filtro no detecta una paráfrasis equivocada ni una omisión.
+El filtro no detecta una paráfrasis equivocada ni una omisión. Para los casos en que eso más importa está lo siguiente.
+
+### Donde no se deja redactar a la IA
+
+Revisado el 27 de diciembre de 2026. Las reglas de arriba ya pedían evitarlos, y aun así, al leer las respuestas de `llama3.2:3b`, aparecieron cinco fallos: mezcló la inclinación homosexual con los actos y añadió una atribución amplia a la Biblia y a la Tradición; habló del suicidio sin la esperanza ni los atenuantes; aceptó que los católicos «adoran» a la Virgen; parafraseó cuando le pidieron una cita literal, y contestó a lo que el libro no trata. Un modelo de tres mil millones de parámetros no distingue bien esos matices, así que en esos casos no redacta (`dominio/delicados.ts`, `ia/literal.ts`):
+
+| Caso | Qué se responde |
+|---|---|
+| Un tema delicado | Las frases del Catecismo que van juntas, copiadas de la base, cada una con su numeral. Si la pregunta parte de un error, antes va una aclaración escrita por el proyecto |
+| El mismo tema con un modelo de nube | Redacta el modelo, y al final se añaden las frases cuyos numerales no citó |
+| Piden una cita literal | La frase, copiada |
+| El libro no usa esa palabra y nada se le parece | Se dice que no se ha encontrado, sin llamar al modelo |
+| Alguien habla de hacerse daño | Un mensaje fijo de auxilio, con el 123, antes que cualquier modelo o límite |
+
+La interfaz marca estas respuestas: «Frases copiadas de la fuente, sin redacción de IA».
+
+- **Siete temas:** homosexualidad, suicidio, divorcio y nueva unión, niños que mueren sin bautismo, aborto, adorar a la Virgen y adorar imágenes o santos.
+- **Si falta una frase, no se enseña a medias:** cuando el texto de la base no contiene alguna de las elegidas, el tema vuelve al modelo.
+- **PENDIENTE DE REVISIÓN DOCTRINAL.** Que las frases sean literales no hace correcta la selección: elegir qué se cita también es enseñar. Debe revisarla alguien con formación. En particular: qué frases forman cada tema; las dos aclaraciones sobre adorar y venerar; si a los divorciados en nueva unión hay que añadirles magisterio posterior al Catecismo, como *Amoris laetitia* (2016), que hoy no se cita; y el mensaje de auxilio, que conviene que vea también un profesional de la salud.
 
 ### Qué se busca y cuánto se lee
 
 Pedido por el responsable el 27 de diciembre de 2026: que Antonio tenga en cuenta todo el Catecismo y los recursos, de forma eficiente.
 
 - **Se busca en los 2.865 numerales y en todos los documentos preparados; se lee solo lo pertinente.** Con un modelo de este equipo son hasta 5 numerales enteros (2.200 letras) y 1.300 letras de documentos. Leer es lo que más tarda sin tarjeta gráfica.
+- **Palabras de hoy y palabras del libro** (`dominio/equivalencias.ts`): quien pregunta por qué los sacerdotes no se casan no escribe «celibato», y ni las palabras ni el significado lo encontraban. Una lista corta añade a la búsqueda el término del Catecismo. No cambia la pregunta ni lo que se muestra.
 - **Tres listas en la búsqueda** (`conocimiento/buscador.ts`): palabras, significado y definiciones. La tercera responde a «¿qué es…?»: pone delante los numerales que definen el término, que a menudo lo nombran menos que otros.
 - **Un numeral nombrado se abre, no se busca** (`dominio/intencion.ts`): «explícame el 2558» llega siempre a ese numeral.
 - **Seguimientos:** «¿y por qué?» se busca junto con la pregunta anterior; una pregunta completa se busca sola.
@@ -82,13 +101,36 @@ El fallo «no hay conexión» con Ollama abierto tenía una causa: `fetch` aband
 - **La batería y la energía solo se conocen en Linux.** En otros sistemas no se avisa de ellas.
 - Si Ollama está en otra máquina, el estado de esta no dice nada y no se mira.
 
-### Medición local
+### Mediciones: qué prueban y qué no
 
-El 25 de diciembre de 2026, con `llama3.2:3b` y sin tarjeta gráfica, «¿Por qué bautizamos a los niños?» empezó a contestarse a los 33 segundos y terminó a los 63. Citó tres numerales pertinentes, pero atribuyó alguna frase al numeral vecino y resumió con más rotundidad que el texto. Con el texto oficial y el cuaderno, la misma pregunta empezó a los 50 segundos, terminó a los 86 y citó cuatro numerales pertinentes. Es una sola pregunta: confirma que funciona, no que sea fiel. La comprobación del servidor garantiza que el numeral se consultó, no que diga lo que afirma la frase.
+Hay dos clases de resultado, y no se deben sumar ni confundir.
 
-El 27 de diciembre de 2026, `npm run evaluar:respuestas` completó los siete casos del Catecismo con `llama3.2:3b`; los siete incluyeron al menos una cita dentro del tramo previsto. La revisión humana detectó una distinción doctrinal mal expresada, omisiones de matices pedidos, una premisa sobre la Virgen que no corrigió y una solicitud de cita literal que respondió con paráfrasis. El resultado confirma que el control de citas no valida la fidelidad doctrinal. La ejecución tardó cerca de 18 minutos con Ollama en CPU y `embeddinggemma` para la búsqueda.
+**1. Aciertos mecánicos.** Los cuenta un programa. Dicen que se llegó al texto previsto, no que la respuesta sea fiel. Medidos el 27 de diciembre de 2026 con el Catecismo completo y `embeddinggemma`:
 
-`gemma4:e4b` está instalado, pero no se probó: Ollama informó que requiere 9,8 GiB y que había 4,1 GiB disponibles. Por tanto, esta evaluación solo describe el comportamiento observado de `llama3.2:3b` en este equipo.
+| Medida | Antes | Ahora |
+|---|---|---|
+| Búsqueda por palabras: el pasaje esperado, entre los cinco primeros | 51/63 | 51/63 |
+| Con significado | 62/63 | 63/63 |
+| Con significado y diccionario (puesto medio recíproco) | 62/63 (0,91) | 63/63 (0,93) |
+| 30 preguntas escritas aparte, para comprobar que no se ajustó a las otras | — | 30/30 (0,98) |
+| `evaluar:respuestas`: cita un numeral previsto | 7/7 | 7/7 |
+
+- El caso que faltaba, el celibato, se resolvió con las equivalencias.
+- Las 30 preguntas aparte ya no son del todo independientes: una de ellas, la fecundación *in vitro*, falló en la respuesta directa y dio lugar a una equivalencia.
+
+**2. Fidelidad doctrinal.** Solo la puede juzgar una persona con formación, y **ninguna respuesta la tiene aprobada**. Lo que sigue son lecturas hechas durante el desarrollo:
+
+| Pregunta | Quién la responde ahora | Estado |
+|---|---|---|
+| Homosexualidad, suicidio, premisa «adoran a la Virgen», cita literal, tema que el libro no trata | Texto copiado o fijo, sin IA | Los cinco fallos observados ya no pueden darse. Falta aprobar la selección |
+| Por qué los sacerdotes no se casan | `llama3.2:3b` | Cita el 1579, pero es larga, añade una referencia secundaria a 1623 y generaliza al final. **No aprobada** |
+| Pecado mortal y venial | `llama3.2:3b` | Razonable, con una expresión imprecisa («ofensa menor»). **No aprobada** |
+
+Fuera de esos casos, un modelo pequeño puede volver a equivocarse en un matiz. Por eso la barra ofrece primero el texto cuando lo hay (véase «Texto directo, Antonio o resultados»).
+
+`gemma4:e4b` no se ha evaluado: Ollama informó de que requiere 9,8 GiB y había 4,1 GiB disponibles. Tampoco los modelos de nube, por falta de claves.
+
+**Tiempos,** en este equipo y sin tarjeta gráfica: «¿Por qué bautizamos a los niños?» empezó a contestarse a los 33 segundos y terminó a los 63 (25 de diciembre). El 27, la pregunta sobre los sacerdotes tardó 130 segundos y la del pecado, 61. Las respuestas copiadas son inmediatas.
 
 ### Prueba de conexión
 
@@ -99,9 +141,33 @@ El 27 de diciembre de 2026, `npm run evaluar:respuestas` completó los siete cas
 
 Se guardan en `datos/claves.json`, fuera de Git y de la base, con permiso de lectura solo para quien ejecuta la aplicación. No están cifradas. También se pueden poner como variables de entorno. No vuelven al navegador ni aparecen en los registros. Al cambiar la dirección de «Otro compatible», su clave se borra para no enviarla a un sitio distinto.
 
-### Pregunta o búsqueda
+### Texto directo, Antonio o resultados
 
-La barra es una sola. Unas reglas fijas (`dominio/intencion.ts`) deciden si el texto es una pregunta, una búsqueda o un número de numeral. No interviene la IA, así que buscar es inmediato y gratuito. La barra dice qué hará antes de enviar y permite cambiarlo.
+La barra es una sola y decide quién atiende lo escrito (`dominio/intencion.ts` y `conocimiento/orientador.ts`, consulta `orientacion` de la API). Ningún modelo de lenguaje interviene: es inmediato y gratuito. La barra dice qué hará antes de enviar y permite cambiarlo.
+
+| Lo escrito | Quién lo atiende |
+|---|---|
+| Un numeral, un término del diccionario, un tema delicado o una pregunta que un pasaje responde | El texto, dentro de la propia barra |
+| Una explicación, una comparación, un consejo, algo personal o una premisa equivocada | Antonio |
+| Palabras sueltas sin un pasaje claro | La lista de resultados |
+
+**Se va mostrando según lo seguro que es.** Cada candidato tiene una certeza de 0 a 1:
+
+- **Menos de 0,60:** no se enseña nada.
+- **De 0,60 a 0,80:** solo el lugar, «Quizá en el numeral…».
+- **Desde 0,80:** las palabras del texto, para leerlas sin salir de la barra.
+
+La certeza sale de reglas para los numerales, los términos y los temas; para el resto, del parecido por significado, corregido según si la búsqueda por palabras lleva al mismo sitio. Los umbrales se ajustaron con `npm run evaluar:directas`, que mide sobre todo la precisión: enseñar un texto que no responde es peor que mandar la pregunta a Antonio. Resultado:
+
+| Preguntas (27 de diciembre de 2026) | Muestra el texto | Es el pasaje previsto |
+|---|---|---|
+| 63 con las que se ajustó | 49 | 48 (98 %) |
+| 30 apartadas, que no se miraron al ajustar | 24 | 24 (100 %) |
+| 20 que tocan a Antonio | 0 | Ninguna se muestra, como debe ser |
+
+La única discrepancia es «virtudes cardinales»: enseña el resumen del capítulo (1834) y no el desarrollo que esperaba la prueba. Además, Antonio se abstiene en los 8 temas ajenos al libro y en ninguna de las 93 preguntas que el libro sí trata.
+
+**Son aciertos mecánicos:** dicen que aparece el pasaje previsto, no que alguien con formación doctrinal haya aprobado cada caso.
 
 ### Límites
 
@@ -124,13 +190,15 @@ Opus 5.6 puede negarse a contestar por seguridad. Está activado el respaldo del
 - **SDK multiproveedor (Vercel AI SDK):** cambia de proveedor con menos código, pero las citas difieren entre proveedores y son lo que más importa aquí. Puede usarse dentro de un adaptador futuro.
 - **Agente alojado por el proveedor:** contradice Local First y dificulta la sustitución.
 - **Que la IA decida si es pregunta o búsqueda:** añade espera y costo a cada búsqueda.
+- **Corregir los fallos de matiz solo con más instrucciones:** las reglas ya los nombraban y el modelo pequeño falló igual. En estos temas no basta con que acierte casi siempre.
+- **Quitar la IA local:** respondería siempre con textos, pero se perderían las explicaciones y las comparaciones, que es para lo que sirve Antonio.
 
 ## Consecuencias
 
 - Con Ollama, el asistente funciona sin internet, sin costo y sin enviar nada fuera. A cambio es lento.
 - La barra dice adónde va cada pregunta antes de enviarla. Opus 5.6 exige que el proveedor conserve los datos 30 días.
 - El registro técnico anota tokens, costo y duración, nunca la pregunta ni la respuesta. El historial del cuaderno sí las guarda, solo en este equipo.
-- Que una cita exista no prueba que respalde la frase. La primera evaluación local de siete casos encontró errores doctrinales y omisiones; sigue pendiente revisar una evaluación más amplia, de unas 60 preguntas.
+- Que una cita exista no prueba que respalde la frase. Sigue pendiente que una persona con formación doctrinal lea una evaluación más amplia, de unas 60 preguntas.
 - Cada modelo necesita esa evaluación. Ofrecer un proveedor en la lista no significa que sus respuestas estén evaluadas.
 - Los documentos se tratan como datos: las herramientas no pueden modificar nada.
 - La credencial vive solo en el servidor.

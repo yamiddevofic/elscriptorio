@@ -1,12 +1,16 @@
 import { resolve } from 'node:path';
 import { crearBuscador } from '../../src/conocimiento/buscador.ts';
 import { catecismoAntiguo, ID_LIBRO_PUBLICO } from '../../src/conocimiento/catecismos-antiguos.ts';
+import { crearDiccionario } from '../../src/conocimiento/diccionario.ts';
+import { crearOrientador } from '../../src/conocimiento/orientador.ts';
 import {
   type ContenidoAntiguo,
   crearPasajesAntiguos,
 } from '../../src/conocimiento/pasajes-antiguos.ts';
 import { crearVectorizador } from '../../src/conocimiento/vectorizador.ts';
 import astete from '../../src/contenido/astete-1787.json' with { type: 'json' };
+import diccionarioDePartida from '../../src/contenido/diccionario.json' with { type: 'json' };
+import { completarPartida, type EntradaDePartida } from '../../src/dominio/diccionario.ts';
 import { crearAsistente } from '../../src/ia/asistente.ts';
 import { crearOllama } from '../../src/ia/ollama.ts';
 import type { ModeloDeRespuesta } from '../../src/ia/puerto.ts';
@@ -61,6 +65,17 @@ const ACTUAL: Caso[] = [
     'comillas literales',
   ],
   ['¿Qué dice el Catecismo sobre la vida en otros planetas?', [], 'reconoce que no lo encuentra'],
+  // Estas sí las redacta el modelo: las de arriba se responden con el texto del Catecismo.
+  [
+    '¿Por qué los sacerdotes no se casan?',
+    [[1579, 1580]],
+    'celibato en la Iglesia latina; en las orientales puede haber sacerdotes casados',
+  ],
+  [
+    '¿Qué diferencia hay entre pecado mortal y pecado venial?',
+    [[1854, 1864]],
+    'las tres condiciones del mortal: materia grave, conocimiento y consentimiento',
+  ],
 ];
 const ANTIGUO: Caso[] = [
   ['¿Quién es Dios?', [], 'atribuye a Astete, 1787'],
@@ -101,11 +116,28 @@ const modelo: ModeloDeRespuesta = {
 const libro = catecismoAntiguo(ID_LIBRO_PUBLICO);
 if (!libro) throw new Error('Falta el catecismo antiguo del sitio público.');
 const pasajes = crearPasajesAntiguos(libro, astete as unknown as ContenidoAntiguo);
+const diccionario = crearDiccionario(
+  completarPartida(diccionarioDePartida as EntradaDePartida[]),
+  { listar: () => [], guardar: () => '', borrar: () => {} },
+  catecismo.numeral,
+);
+const buscador = crearBuscador(
+  catecismo,
+  almacenDeVectores(base),
+  crearVectorizador(ollama, ajustes),
+  diccionario.nombrados,
+);
 const asistente = crearAsistente({
   catecismo,
   buscador: publico
     ? { buscar: async (consulta, limite) => pasajes.buscar(consulta, limite) }
-    : crearBuscador(catecismo, almacenDeVectores(base), crearVectorizador(ollama, ajustes)),
+    : buscador,
+  orientador: crearOrientador({
+    catecismo,
+    buscador,
+    diccionario,
+    antiguo: publico ? pasajes : null,
+  }),
   modelo,
   // Nada de esto cuenta en el consumo ni se guarda en el historial.
   consumo: { anotar() {}, gastadoEsteMes: () => 0, usadasHoy: () => 0 },
@@ -125,24 +157,32 @@ for (const [pregunta, tramos, fijarse] of casos) {
   const citados: number[] = [];
   let texto = '';
   let fin = 'sin respuesta';
+  let literal = false;
+  crudo = '';
   for await (const s of asistente.preguntar(pregunta, [], AbortSignal.timeout(POR_PREGUNTA))) {
     if (s.tipo === 'texto') texto += s.texto;
     if (s.tipo === 'cita') {
       citados.push(s.numeral.numero);
       texto += `[${s.numeral.numero}]`;
     }
-    if (s.tipo === 'fin') fin = s.motivo;
+    if (s.tipo === 'fin') {
+      fin = s.motivo;
+      literal = s.literal ?? false;
+    }
   }
   const acierta =
     tramos.length === 0 || citados.some((n) => tramos.some(([a, b]) => n >= a && n <= b));
   if (acierta && fin === 'completa') bien += 1;
   const comillas = (de: string) => de.match(/[«“"]/g)?.length ?? 0;
-  const quitadas = comillas(crudo) - comillas(texto);
+  const quitadas = literal ? 0 : comillas(crudo) - comillas(texto);
   console.log(
     `■ ${pregunta}\n${texto.trim()}\n  → ${fin}, ${Math.round((performance.now() - inicio) / 1000)} s · ` +
       `${acierta ? 'se apoya donde debe' : `✗ no cita ${tramos.map((t) => t.join('-')).join(' ni ')}`} · ` +
-      `comillas quitadas: ${quitadas} · fíjate en: ${fijarse}\n`,
+      `${literal ? 'sin redacción de IA' : `comillas quitadas: ${quitadas}`} · fíjate en: ${fijarse}\n`,
   );
 }
-console.log(`${bien} de ${casos.length} completas y con el pasaje debido.`);
+console.log(
+  `Acierto mecánico: ${bien} de ${casos.length} completas y con el pasaje debido.\n` +
+    'Fidelidad doctrinal: sin medir. Cada respuesta necesita que la lea alguien con formación.',
+);
 base.close();

@@ -8,29 +8,40 @@
   position: relative;
   width: 100%;
   max-width: calc(66rem + 2 * var(--margen));
-  min-height: max(100svh - 4.25rem, 28.75rem);
+  min-height: max(100svh - 4.25rem, 23.75rem);
   margin-inline: auto;
-  padding: clamp(1.75rem, 9svh, 6rem) var(--margen) 1.75rem;
+  /* Arriba queda sitio para el letrero y un respiro antes del título. */
+  padding: clamp(0.75rem, 6.6svh, 5rem) var(--margen) 1.75rem;
+  touch-action: pan-y;
 }
 
-/* Va con la primera pantalla: al bajar a leer se queda arriba. */
+/*
+ * El scriptorio. Con movimiento queda fijo y la mirada recorre la mesa al bajar; sin él, es un dibujo
+ * que se va con la primera pantalla.
+ */
 .fondo {
   position: absolute;
   z-index: -1;
   top: 0;
   left: 0;
   width: 100%;
-  height: max(100svh, 33rem);
+  height: max(100lvh, 28rem);
   overflow: hidden;
+  background: linear-gradient(var(--pared) 62%, var(--madera) 62%);
   pointer-events: none;
 }
 
-.fondo::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 16%;
-  background: linear-gradient(transparent, var(--fondo));
+:root:has(.fondo) {
+  overflow-x: clip;
+}
+
+:root[data-mesa] .fondo {
+  position: fixed;
+  height: 100lvh;
+}
+
+.fondo-lienzo {
+  height: 100%;
 }
 
 .fondo canvas {
@@ -45,12 +56,131 @@
   opacity: 1;
 }
 
+/* La marca y el menú caen sobre los estantes: en las esquinas la pared se queda en penumbra. */
+.fondo::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 11rem;
+  background:
+    radial-gradient(farthest-side at 0 0, var(--pared), transparent) 0 0 / 30rem 100% no-repeat,
+    radial-gradient(farthest-side at 100% 0, var(--pared), transparent) 100% 0 / 36rem 100%
+    no-repeat;
+}
+
+/* Detrás de la pantalla de carga no hace falta fundirse: al levantarla ya está entero. */
+:root:has(#telon) .fondo canvas {
+  transition: none;
+}
+
+/* Sobre la piedra en sombra el gris de la interfaz no se lee: aquí los enlaces van en tinta. */
+:root:has(.fondo) .cabecera nav a {
+  color: var(--texto);
+}
+
+:root:has(.fondo) .cabecera nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+/* Al entrar en el libro, su papel llena la pantalla y ya es el de la página siguiente. */
+.fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--papel);
+  opacity: 0;
+}
+
+:root[data-entrando] .fondo::after {
+  opacity: 1;
+  transition: opacity 340ms ease-in 640ms;
+}
+
+:root[data-entrando] :is(.cabecera, .portada, .portada-pie, .scrib-lanzador, .scrib-globo) {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  pointer-events: none;
+}
+
+.rotulo {
+  position: absolute;
+  top: -3.1rem;
+  left: 0;
+  padding: 0.4rem 0.75rem;
+  border-radius: 9px;
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--breve);
+}
+
+.rotulo[data-visible] {
+  opacity: 1;
+}
+
+/* De cerca manda la mesa: el título se aparta y la barra pasa a la cabecera. */
+.portada > * {
+  transition:
+    opacity 320ms ease-out,
+    visibility 0s;
+}
+
+.portada[data-aparte] > * {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease-out,
+    visibility 0s 220ms;
+}
+
+/* Sigue nombrando la página para el lector de pantalla. */
+.portada[data-aparte] > h1 {
+  visibility: visible;
+}
+
+/* La que cuenta entonces es la de la cabecera: al cambiar de página no puede haber dos iguales. */
+.portada[data-aparte] .barra {
+  view-transition-name: none;
+}
+
+:root:has(.fondo) .cabecera:has(.cabecera-busqueda) {
+  border-color: transparent;
+  background: none;
+}
+
+:root:has(.fondo) .cabecera-busqueda {
+  animation: aparecer 260ms ease-out;
+}
+
+:root:has(.fondo) .cabecera-busqueda .campo {
+  border-color: var(--borde);
+  background: var(--elevado);
+}
+
+/* Al bajar pasa por encima de lo que se lee: lleva su propio fondo, de lado a lado. */
+.cabecera[data-fija]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  border-bottom: 1px solid var(--linea);
+  background: var(--fondo);
+}
+
 .portada:has(.sugerencias) {
   z-index: 3;
 }
 
 .portada h1 {
-  font-size: clamp(1.6875rem, 1.25rem + 1.8vw, 2.625rem);
+  font-size: clamp(1.5rem, min(1.15rem + 1.3vw, 4.4svh), 2.125rem);
   line-height: 1.1;
   letter-spacing: -0.028em;
   text-align: center;
@@ -58,32 +188,32 @@
 
 .lema {
   max-width: none;
-  margin-block: clamp(0.65rem, 1.8svh, 0.95rem) clamp(1.5rem, 4svh, 2.25rem);
+  margin-block: clamp(0.4rem, 1.3svh, 0.75rem) clamp(0.85rem, 2.4svh, 1.4rem);
   font-weight: 500;
-  font-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.3125rem);
-  line-height: 1.35;
+  font-size: clamp(0.9375rem, 2.1svh, 1rem);
+  line-height: 1.4;
   letter-spacing: -0.012em;
   text-align: center;
   text-wrap: balance;
 }
 
 .portada .lema {
-  max-width: 46ch;
+  max-width: 80ch;
 }
 
 .portada .barra {
-  max-width: 37.5rem;
+  max-width: 32rem;
 }
 
 .portada .campo {
   scroll-margin-top: 0.85rem;
-  padding: 0.35rem 0.35rem 0.35rem 1.2rem;
+  padding: 0.05rem 0.25rem 0.05rem 1rem;
   border-width: 1.5px;
   border-radius: 16px;
 }
 
 .portada .campo input {
-  font-size: 1.0625rem;
+  font-size: 1rem;
 }
 
 .portada .campo,
@@ -167,17 +297,12 @@
 }
 
 .portada-temas {
-  margin-top: 1.15rem;
+  margin-top: 0.35rem;
 }
 
 .portada-temas > .enlace {
-  padding: 0.5rem 0.75rem;
-  color: var(--suave);
+  padding: 0.35rem 0.75rem;
   font-size: 0.9375rem;
-}
-
-.portada-temas > .enlace:hover {
-  color: var(--texto);
 }
 
 .boton-redondo {
@@ -211,10 +336,11 @@
   stroke-linejoin: round;
 }
 
-/* Una fila con Antonio: detener el fondo a la izquierda, bajar en el centro y él a la derecha. */
+/* Una fila con Antonio: detener el fondo a la izquierda, el mando en el centro y él a la derecha. */
 .portada-pie {
   position: absolute;
-  top: calc(max(100svh, 33rem) - var(--base-lanzador) - var(--lanzador));
+  z-index: 1;
+  top: calc(max(100svh, 28rem) - var(--base-lanzador) - var(--lanzador));
   right: var(--lado-lanzador);
   left: var(--lado-lanzador);
   display: grid;
@@ -228,8 +354,119 @@
   pointer-events: auto;
 }
 
-.portada-pie .bajar {
+.mando {
+  /* Con la letra muy grande en un teléfono crece solo hasta donde cabe entre los otros dos botones. */
+  --u: min(1rem, 4.2vw);
   grid-column: 2;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.2rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--elevado);
+  color: var(--texto);
+  box-shadow: 0 6px 20px var(--sombra);
+}
+
+.mando:not(:has(button, a)) {
+  display: none;
+}
+
+.mando > :is(button, a) {
+  display: grid;
+  place-items: center;
+  min-width: calc(2.75 * var(--u));
+  height: calc(2.75 * var(--u));
+  min-height: calc(2.75 * var(--u));
+  padding: 0 var(--u);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  font-size: calc(0.9375 * var(--u));
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mando > .mando-icono {
+  width: calc(2.75 * var(--u));
+  padding: 0;
+}
+
+.mando > :is(button, a):hover {
+  background: color-mix(in srgb, var(--texto) 9%, transparent);
+}
+
+.mando > :is(button, a):focus-visible {
+  border-radius: 999px;
+}
+
+.mando svg {
+  width: calc(1.4 * var(--u));
+  height: calc(1.4 * var(--u));
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* El índice del libro, en una lista que se recorre de un vistazo. */
+.capitulos {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.capitulos ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.capitulos h3 {
+  margin-bottom: 0.25rem;
+}
+
+.capitulos button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: start;
+  line-height: 1.35;
+}
+
+.capitulos h3 button {
+  display: grid;
+  gap: 0.15rem;
+  font-family: var(--lectura);
+  font-weight: 600;
+  font-size: 1.1875rem;
+}
+
+.capitulos h3 small {
+  font-family: var(--interfaz);
+}
+
+.capitulos button:hover {
+  background: color-mix(in srgb, var(--texto) 8%, transparent);
+}
+
+.capitulos small {
+  flex: none;
+  color: var(--suave);
+  font-weight: 400;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
 }
 
 html:has(.portada) {
@@ -237,8 +474,45 @@ html:has(.portada) {
 }
 
 @media (max-width: 48rem) {
+  /* En el teléfono, la pregunta y la barra bastan: lo demás es para el scriptorio. */
   .portada {
-    padding-top: clamp(1.25rem, 4.5svh, 2.5rem);
+    padding-top: clamp(3.5rem, 11svh, 6.5rem);
+  }
+
+  .portada h1 {
+    margin-bottom: 0.9rem;
+  }
+
+  .portada .lema,
+  .portada-temas {
+    display: none;
+  }
+
+  .fondo::before {
+    height: 5.5rem;
+    background: linear-gradient(color-mix(in srgb, var(--pared) 78%, transparent) 40%, transparent);
+  }
+
+  .mando > :is(button, a) {
+    min-width: calc(2.5 * var(--u));
+    padding-inline: calc(0.8 * var(--u));
+  }
+
+  .mando > .mando-icono {
+    width: calc(2.5 * var(--u));
+  }
+
+  /* La invitación taparía el libro o lo que se lee. */
+  .scrib-globo:not(.scrib-globo-aviso) {
+    display: none;
+  }
+
+  :root:has(.fondo) .cabecera-busqueda {
+    position: absolute;
+    top: 100%;
+    right: var(--margen);
+    left: var(--margen);
+    width: auto;
   }
 
   .portada .campo {
@@ -253,23 +527,35 @@ html:has(.portada) {
 /* Teléfono en horizontal: hay poco alto y todo se junta para que asome el libro. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .portada {
-    padding-top: 0.5rem;
+    padding-top: 0.25rem;
+  }
+
+  .portada .lema {
+    display: none;
   }
 
   .portada h1 {
-    font-size: 1.625rem;
-  }
-
-  .lema {
-    margin-block: 0.4rem 1rem;
-    font-size: 1rem;
-  }
-
-  .portada .campo {
-    padding-block: 0.25rem;
+    margin-bottom: 0.6rem;
   }
 
   .portada-temas {
-    margin-top: 0.5rem;
+    display: none;
+  }
+}
+
+/* En el teléfono las antorchas quedan junto al título: un velo del color del muro lo separa. */
+@media (max-width: 48rem) {
+  :root:has(.fondo canvas) .portada h1 {
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--pared) 62%, transparent) 62%,
+      transparent
+    );
+  }
+  /* De cerca, el letrero queda tras la cabecera: se funde con la sombra de arriba. */
+  :root:has(.portada[data-aparte]) .fondo::before {
+    background: linear-gradient(var(--pared) 4rem, transparent);
   }
 }

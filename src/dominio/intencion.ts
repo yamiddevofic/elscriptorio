@@ -81,6 +81,26 @@ export function terminoDefinido(pregunta: string): string | null {
   return termino && termino.split(/\s+/).length <= MAX_TERMINO ? termino : null;
 }
 
+/** Pedir que se compare, se resuma, se prepare o se explique es pedir una conversación, no un texto. */
+const ELABORAR =
+  /(?<!\p{L})(?:compar\p{L}*|diferencias?|relaci[óo]n(?:es)?|res[úu]m\p{L}*|expl[ií]c\p{L}*|ay[úu]d\p{L}*|prep[aá]r\p{L}*|ejemplos?|opin\p{L}*|recom[ie]+nd\p{L}*|consej\p{L}*|c[óo]mo (?:puedo|podemos|hago|estudi\p{L}*|ense[ñn]\p{L}*|vivir)|seg[úu]n (?:san|santa|santo))(?!\p{L})/iu;
+/** Quien habla de sí necesita que le respondan a su caso: un numeral suelto puede hacer daño. */
+const PERSONAL =
+  /(?<!\p{L})(?:mi|mis|me|yo|estoy|estamos|soy|somos|tengo|siento|hago|hice|quiero|quisiera|mi[oa]s?|nuestr[oa]s?|nos)(?!\p{L})/iu;
+
+/** Lo que pide razonar, comparar o atender a una persona: le toca a Antonio, haya o no un buen texto. */
+export const pideConversar = (texto: string): boolean =>
+  ELABORAR.test(texto) || PERSONAL.test(texto);
+
+const SOBRE =
+  /^\P{L}*qu[ée]\s+(?:dice|ense[ñn]a|piensa|cree)n?\s+(?:(?:el|la|los|las)\s+)?(?:(?:iglesia|catecismo|iglesia\s+cat[óo]lica|cat[óo]licos)\s+)?(?:sobre|de|del|acerca\s+del?)\s+(?:(?:el|la|los|las)\s+)?(.+?)[\s?.!]*$/iu;
+
+/** El tema a secas: «divorcio» en «¿Qué dice la Iglesia sobre el divorcio?» y en «divorcio». */
+export const asuntoDe = (texto: string): string =>
+  terminoDefinido(texto) ??
+  SOBRE.exec(texto.trim())?.[1] ??
+  texto.replace(/^[\s¿¡]+|[\s?!.]+$/g, '').replace(/^(?:el|la|los|las)\s+/i, '');
+
 const SIGUE = /^\P{L}*(?:y|e|o|pero|entonces|adem[áa]s|tambi[ée]n|contin[úu]a|sigue)(?!\p{L})/iu;
 const SENALA =
   /(?<!\p{L})(?:eso|esto|es[ae]s?|esos|est[ae]|est[ao]s|ell[oa]s?|él|ah[ií]|anterior|dich[ao])(?!\p{L})/iu;

@@ -9,6 +9,7 @@ import { leerFragmentos } from '../conocimiento/fuentes-locales.ts';
 import { crearIndexador } from '../conocimiento/indexador.ts';
 import { crearIndiceBiblioteca } from '../conocimiento/indice-biblioteca.ts';
 import { crearMemoria } from '../conocimiento/memoria.ts';
+import { crearOrientador } from '../conocimiento/orientador.ts';
 import { type ContenidoAntiguo, crearPasajesAntiguos } from '../conocimiento/pasajes-antiguos.ts';
 import { crearVectorizador } from '../conocimiento/vectorizador.ts';
 import astete from '../contenido/astete-1787.json' with { type: 'json' };
@@ -119,6 +120,7 @@ const diccionarioDe = (cuentaId: number | null = null) =>
       ? catecismo.numeral(numero)
       : undefined,
   );
+const SIN_TERMINOS_PROPIOS = { listar: () => [], guardar: () => '', borrar: () => {} };
 const diccionario = diccionarioDe();
 const buscador = crearBuscador(catecismo, vectores, vectorizador, diccionario.nombrados);
 const fuentesLocales = config.modoLocal && esAnfitrionLocal(new URL(config.urlOllama).hostname);
@@ -257,6 +259,14 @@ const SIN_IA_PUBLICA: Destino = {
   conCuaderno: false,
 };
 
+const orientador = crearOrientador({
+  catecismo,
+  buscador,
+  // El de la aplicación: lo que cada persona escribió en el suyo no decide lo que es seguro.
+  diccionario: crearDiccionario(partida, SIN_TERMINOS_PROPIOS, catecismo.numeral),
+  antiguo: antiguo?.pasajes ?? null,
+});
+
 const cuadernoPorCuenta = identidades
   ? (cuentaId: number) => {
       const propio = repositorioCuaderno(base, undefined, cuentaId);
@@ -285,6 +295,7 @@ const app = crearAplicacion({
   secciones,
   catecismo,
   buscador,
+  orientador,
   async seccionesAfines(numero) {
     const numeral = catecismo.numeral(numero);
     if (!numeral) return [];
@@ -323,6 +334,7 @@ const app = crearAplicacion({
       ? { buscar: async (consulta, limite) => antiguo.pasajes.buscar(consulta, limite) }
       : buscador,
     antiguo: !!antiguo,
+    orientador,
     modelo: modeloPublico ?? selector,
     sinCosto: selector.esLocal,
     consumo,
@@ -349,6 +361,7 @@ const app = crearAplicacion({
   registro,
   produccion: config.produccion,
   urlPublica: config.urlPublica,
+  urlLocal: config.urlLocal,
   // serveStatic resuelve las rutas desde la carpeta de trabajo.
   ...(config.produccion && { carpetaWeb: relative(process.cwd(), carpetaWeb) || '.' }),
 });

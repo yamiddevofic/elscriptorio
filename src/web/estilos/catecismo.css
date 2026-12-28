@@ -7,8 +7,7 @@
   margin-top: clamp(1.75rem, 4vw, 2.75rem);
 }
 
-.hoja .partes section,
-.hoja .grupos section {
+.hoja .partes section {
   margin-top: 0;
 }
 

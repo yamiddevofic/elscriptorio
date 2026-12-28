@@ -2,6 +2,7 @@ import SchemaBuilder from '@pothos/core';
 import { GraphQLError } from 'graphql';
 import type { Buscador } from '../conocimiento/buscador.ts';
 import type { ReferenciaOficial } from '../conocimiento/fuentes-locales.ts';
+import type { Orientacion, Orientador } from '../conocimiento/orientador.ts';
 import type { PasajesAntiguos } from '../conocimiento/pasajes-antiguos.ts';
 import { type Sugerencia, sugerir } from '../conocimiento/sugerencias.ts';
 import { type Adjunto, adjuntoValido, MAX_ADJUNTO } from '../dominio/adjunto.ts';
@@ -13,6 +14,7 @@ import {
   TOTAL_NUMERALES,
 } from '../dominio/catecismo.ts';
 import { paginaOficial } from '../dominio/cita.ts';
+import type { Cita } from '../dominio/delicados.ts';
 import { MAX_RANGO, MAX_TEXTO } from '../dominio/intencion.ts';
 import type { MaterialCitable } from '../dominio/notas.ts';
 import type { RepositorioSecciones, Seccion } from '../dominio/seccion.ts';
@@ -28,6 +30,7 @@ export interface Contexto {
   secciones: RepositorioSecciones;
   catecismo: RepositorioCatecismo;
   buscador: Buscador;
+  orientador: Orientador;
   asistente: Asistente;
   /** Quién responderá la próxima pregunta. */
   destino(): Promise<Destino>;
@@ -139,6 +142,26 @@ const TipoCatecismo = esquema
     }),
   });
 
+const TipoCita = esquema.objectRef<Cita>('Cita').implement({
+  description: 'Unas palabras copiadas de la fuente y el numeral del que salen.',
+  fields: (t) => ({ numero: t.exposeInt('numero'), texto: t.exposeString('texto') }),
+});
+
+const TipoOrientacion = esquema.objectRef<Orientacion>('Orientacion').implement({
+  description: 'Quién debe atender lo que se escribe: un texto, Antonio o la búsqueda.',
+  fields: (t) => ({
+    destino: t.exposeString('destino', { description: 'texto, antonio o resultados.' }),
+    certeza: t.exposeFloat('certeza', { description: 'De 0 a 1, si ese texto es la respuesta.' }),
+    numeral: t.field({ type: TipoNumeral, nullable: true, resolve: (o) => o.numeral }),
+    hasta: t.exposeInt('hasta', { description: 'Hasta qué numeral conviene leer.' }),
+    citas: t.field({
+      type: [TipoCita],
+      description: 'Las frases que responden. Vacío si la fuente no se puede mostrar.',
+      resolve: (o, _, contexto) => (o.numeral?.antiguo || seMuestra(contexto) ? o.citas : []),
+    }),
+  }),
+});
+
 /** Lo mínimo para mostrar y enlazar algo del cuaderno; el contenido completo tiene su propia API. */
 const TipoMencion = esquema.objectRef<MaterialCitable>('Mencion').implement({
   description: 'Contenido del cuaderno que la IA tuvo en cuenta.',
@@ -178,6 +201,11 @@ const TipoSuceso = esquema.objectRef<SucesoRespuesta>('SucesoRespuesta').impleme
     respaldada: t.boolean({
       nullable: true,
       resolve: (s) => ('respaldada' in s ? s.respaldada : null),
+    }),
+    literal: t.boolean({
+      nullable: true,
+      description: 'No la redactó una IA: son frases copiadas de la fuente.',
+      resolve: (s) => (s.tipo === 'fin' ? (s.literal ?? false) : null),
     }),
     numerales: t.field({
       type: [TipoNumeral],
@@ -355,6 +383,16 @@ esquema.queryType({
       args: { consulta: t.arg.string({ required: true }) },
       resolve: (_, { consulta }, { catecismo, secciones, antiguo }) =>
         sugerir(textoValido(consulta, 'La consulta'), antiguo?.pasajes ?? catecismo, secciones),
+    }),
+    orientacion: t.field({
+      type: TipoOrientacion,
+      description: 'Si un texto responde por sí solo a lo escrito, o si le toca a Antonio.',
+      args: {
+        consulta: t.arg.string({ required: true }),
+        aFondo: t.arg.boolean({ required: true, description: 'Buscar también por significado.' }),
+      },
+      resolve: (_, { consulta, aFondo }, { orientador }) =>
+        orientador.orientar(textoValido(consulta, 'La consulta'), aFondo),
     }),
     buscar: t.field({
       type: [TipoNumeral],

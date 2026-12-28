@@ -11,6 +11,32 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Lo que se elige en Apariencia. Todo se mide en rem: con la letra crece lo demás. */
+:root[data-tamano="menor"] {
+  font-size: 0.9375rem;
+}
+
+:root[data-tamano="grande"] {
+  font-size: 1.1875rem;
+}
+
+:root[data-tamano="mayor"] {
+  font-size: 1.3125rem;
+}
+
+:root[data-tamano="maximo"] {
+  font-size: 1.5rem;
+}
+
+:root[data-letra="palo"] {
+  --lectura: var(--interfaz);
+}
+
+:root[data-renglon="amplio"]
+  :is(.numeral-texto, .previo, .libro-texto, .antiguo-texto, .muestra-letra) {
+  line-height: 2;
+}
+
 body {
   margin: 0;
 }

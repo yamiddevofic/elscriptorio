@@ -1,38 +1,21 @@
-import type { CSSProperties } from 'react';
-import { Link } from 'react-router';
 import { tramo } from '../../dominio/cita.ts';
 import { Balanza, Caliz, Corazon, Libro, Tablas, Vela } from './Dibujos.tsx';
+import type { Tema } from './ExploradorCatecismo.tsx';
 
 /** Puertas de entrada al Catecismo: cada una abre el pasaje donde el libro trata ese tema. */
-export const TEMAS = [
-  { nombre: 'Credo', desde: 185, hasta: 197, color: 'var(--parte-1)', dibujo: <Libro /> },
-  { nombre: 'Sacramentos', desde: 1113, hasta: 1132, color: 'var(--parte-2)', dibujo: <Caliz /> },
-  { nombre: 'Mandamientos', desde: 2052, hasta: 2071, color: 'var(--parte-3)', dibujo: <Tablas /> },
-  { nombre: 'Virtudes', desde: 1803, hasta: 1822, color: 'var(--parte-3)', dibujo: <Corazon /> },
-  {
-    nombre: 'Doctrina social',
-    desde: 2419,
-    hasta: 2425,
-    color: 'var(--parte-3)',
-    dibujo: <Balanza />,
-  },
-  { nombre: 'Oración', desde: 2558, hasta: 2565, color: 'var(--parte-4)', dibujo: <Vela /> },
-];
-
-export function Temas() {
-  return (
-    <ul className="temas">
-      {TEMAS.map(({ nombre, desde, hasta, color, dibujo }, i) => (
-        <li key={nombre} style={{ '--orden': i, '--tema': color } as CSSProperties}>
-          <Link to={`/catecismo/${tramo(desde, hasta)}`} viewTransition>
-            {dibujo}
-            <strong>{nombre}</strong>
-            <small>
-              {desde}–{hasta}
-            </small>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  );
-}
+export const TEMAS: Tema[] = (
+  [
+    ['Credo', 185, 197, 1, <Libro key="d" />],
+    ['Sacramentos', 1113, 1132, 2, <Caliz key="d" />],
+    ['Mandamientos', 2052, 2071, 3, <Tablas key="d" />],
+    ['Virtudes', 1803, 1822, 3, <Corazon key="d" />],
+    ['Doctrina social', 2419, 2425, 3, <Balanza key="d" />],
+    ['Oración', 2558, 2565, 4, <Vela key="d" />],
+  ] as const
+).map(([titulo, desde, hasta, parte, dibujo]) => ({
+  titulo,
+  detalle: `${desde}–${hasta}`,
+  ruta: `/catecismo/${tramo(desde, hasta)}`,
+  color: `var(--parte-${parte})`,
+  dibujo,
+}));

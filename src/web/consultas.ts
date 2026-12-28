@@ -52,6 +52,7 @@ export interface SucesoVista {
   avisos?: string[];
   ocupado?: boolean;
   respaldada: boolean | null;
+  literal?: boolean | null;
   numerales: NumeralVista[];
   materiales: MaterialVista[];
   documentos?: DocumentoVista[];
@@ -156,6 +157,42 @@ export const SUGERENCIAS = gql<{ sugerencias: SugerenciaVista[] }, { consulta: s
   }
 `;
 
+export interface OrientacionVista {
+  destino: 'texto' | 'antonio' | 'resultados';
+  certeza: number;
+  numeral: Pick<NumeralVista, 'numero' | 'parte' | 'titulo' | 'epigrafe' | 'antiguo'> | null;
+  hasta: number;
+  citas: { numero: number; texto: string }[];
+}
+
+/** Si un texto responde por sí solo a lo escrito, o si le toca a Antonio. */
+export const ORIENTACION = gql<
+  { orientacion: OrientacionVista },
+  { consulta: string; aFondo: boolean }
+>`
+  query Orientacion($consulta: String!, $aFondo: Boolean!) {
+    orientacion(consulta: $consulta, aFondo: $aFondo) {
+      destino
+      certeza
+      numeral {
+        numero
+        parte
+        titulo
+        epigrafe
+        antiguo {
+          libro
+          ruta
+        }
+      }
+      hasta
+      citas {
+        numero
+        texto
+      }
+    }
+  }
+`;
+
 export const NUMERALES = gql<{ numerales: NumeralVista[] }, { desde: number; hasta: number }>`
   query Numerales($desde: Int!, $hasta: Int!) {
     numerales(desde: $desde, hasta: $hasta) {
@@ -234,6 +271,7 @@ export const PREGUNTAR = gql<
       avisos
       ocupado
       respaldada
+      literal
       numerales {
         ...CamposNumeral
       }

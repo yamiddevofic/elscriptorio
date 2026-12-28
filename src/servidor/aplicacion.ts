@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import { GraphQLError, NoSchemaIntrospectionCustomRule } from 'graphql';
@@ -18,6 +17,7 @@ import { esquemaCuaderno } from './esquema-cuaderno.ts';
 import type { Identidades } from './identidades.ts';
 import { limitarConsulta } from './limites.ts';
 import { crearPaginas } from './paginas.ts';
+import { leerPlantilla } from './plantilla.ts';
 import type { Registro } from './registro.ts';
 import { crearRutasIdentidad } from './rutas-identidad.ts';
 
@@ -57,6 +57,8 @@ interface Dependencias extends Contexto {
   identidades?: Identidades;
   /** Dirección pública, para enlaces absolutos y buscadores. */
   urlPublica?: string | null;
+  /** Dónde está la instancia completa de este equipo. Entrar en la pública por `localhost` lleva allí. */
+  urlLocal?: string | null;
   /** Carpeta con la interfaz construida. Sin ella, el servidor solo ofrece la API. */
   carpetaWeb?: string;
 }
@@ -71,6 +73,7 @@ export function crearAplicacion({
   cuaderno,
   identidades,
   urlPublica = null,
+  urlLocal = null,
   ...contexto
 }: Dependencias) {
   const reglas: Plugin = {
@@ -281,7 +284,7 @@ export function crearAplicacion({
       muestraTexto: !!fuente && puedeMostrarTexto(fuente.derechos, contexto.modoLocal),
       modoLocal: contexto.modoLocal,
       urlPublica,
-      plantilla: readFileSync(join(carpetaWeb, 'index.html'), 'utf8'),
+      plantilla: leerPlantilla(join(carpetaWeb, 'index.html')),
     });
     app.get('/robots.txt', (c) => c.text(paginas.robots()));
     app.get('/sitemap.xml', (c) => {
@@ -291,6 +294,9 @@ export function crearAplicacion({
     // Lo que no parece un archivo es una página, y su contenido lo resuelve el navegador.
     app.get('*', async (c, siguiente) => {
       if (/\.[a-z0-9]+$/i.test(c.req.path)) return siguiente();
+      // Quien llega por el dominio trae su nombre: `localhost` solo lo usa quien está en este equipo.
+      if (urlLocal && !contexto.modoLocal && esAnfitrionLocal(new URL(c.req.url).hostname))
+        return c.redirect(`${urlLocal}${c.req.path}`, 302);
       const { cuerpo, estado } = paginas.html(c.req.path);
       return c.html(cuerpo, estado);
     });

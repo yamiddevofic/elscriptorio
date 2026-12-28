@@ -1,4 +1,5 @@
 import type { Buscador } from '../src/conocimiento/buscador.ts';
+import { crearOrientador, type Orientador } from '../src/conocimiento/orientador.ts';
 import type { Fuente, Numeral, RepositorioCatecismo } from '../src/dominio/catecismo.ts';
 
 /** Textos inventados: las pruebas no copian el Catecismo ni dependen de él. */
@@ -46,4 +47,13 @@ export const buscadorSimple = (catecismo: RepositorioCatecismo): Buscador => ({
   buscar: async (consulta, limite) => catecismo.buscar(consulta, limite),
   relacionados: (numero) => catecismo.rango(numero + 1, numero + 1),
   vectorDe: () => null,
+  cercano: async () => null,
 });
+
+/** Un orientador sin diccionario ni significado. */
+export const orientadorSimple = (catecismo: RepositorioCatecismo): Orientador =>
+  crearOrientador({
+    catecismo,
+    buscador: buscadorSimple(catecismo),
+    diccionario: { nombrados: () => [], definicion: () => '' },
+  });

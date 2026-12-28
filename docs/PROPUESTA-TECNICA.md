@@ -231,17 +231,19 @@ Una herramienta de estudio **moderna y sobria**, donde lo primero que aparece es
 
 - **Color:** blanco, negro y grises, en tema claro y oscuro. El color solo distingue las partes del Catecismo y las secciones.
 - **Tipografía:** Schibsted Grotesk en la interfaz y en las respuestas de la IA; Literata solo en el texto del Catecismo. Se sirven desde la propia aplicación.
-- **Portada:** la pregunta «¿Qué quieres comprender hoy?», el eslogan y la barra, sobre un fondo en Three.js. Debajo, qué es El Scriptorio y qué contiene. Las preguntas frecuentes y el contacto tienen su propia página. Los seis temas con dibujo animado están en Catecismo.
+- **Portada:** la pregunta «¿Qué quieres comprender hoy?», el eslogan y la barra, sobre la mesa de un scriptorio en Three.js con el Catecismo abierto. Debajo, sobre la misma mesa, qué es El Scriptorio y qué contiene. Las preguntas frecuentes y el contacto tienen su propia página. Los seis temas con dibujo animado están en Catecismo.
 
 | Momento | Movimiento |
 |---|---|
-| Portada | Las letras de un libro abierto vuelan a una red de numerales. Un botón lo detiene |
-| Bajar por la portada | Se entra en el libro y sus letras componen el grabado; al subir, se deshace |
+| Portada | Una mesa con el Catecismo abierto, que se puede hojear. Un botón lo detiene |
+| Buscar o abrir un capítulo desde la portada | La cámara entra en el libro y aparece la página buscada |
+| Bajar por la portada | La mesa continúa bajo las hojas y unas letras componen el grabado; al subir, se deshace |
+| Pasar página al leer o buscar | La hoja gira |
 | Temas del Catecismo | Cada dibujo se mueve cuando le toca: el libro pasa la página, la balanza se equilibra |
 | Enviar una pregunta | La barra viaja desde la portada hasta el pie del estudio |
 | Respuesta del asistente | El texto aparece a medida que llega, con sus citas |
 | Abrir una cita | El numeral se despliega junto al texto, sin perder la lectura |
-| Lectura larga | Sin movimiento |
+| Lectura larga | Sin movimiento, salvo la hoja que se pasa |
 
 **Límites obligatorios:** contraste suficiente en ambos temas, todo manejable con teclado y todo quieto con «reducir movimiento» o con el botón de pausa.
 

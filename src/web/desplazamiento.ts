@@ -2,6 +2,7 @@ import Lenis from 'lenis';
 import { alCambiarMovimiento, estaQuieto } from './movimiento.ts';
 
 let lenis: Lenis | null = null;
+const seguidores = new Set<() => void>();
 
 /**
  * La rueda del ratón desplaza la página con suavidad. El dedo y el teclado siguen con el
@@ -13,7 +14,8 @@ function ajustar() {
     lenis = null;
     return;
   }
-  lenis ??= new Lenis({
+  if (lenis) return;
+  lenis = new Lenis({
     // Solo pide cuadros mientras la página se mueve.
     autoRaf: true,
     // El alto se lee en cada gesto: la página crece mientras Antonio escribe.
@@ -21,12 +23,26 @@ function ajustar() {
     naiveDimensions: true,
     // Lo que tiene su propio desplazamiento lo conserva.
     allowNestedScroll: true,
-    prevent: (nodo) => nodo.matches('dialog, .scrib-panel'),
+    prevent: (nodo) => nodo.matches('dialog, .scrib-panel, #telon'),
+  });
+  lenis.on('scroll', () => {
+    for (const hacer of seguidores) hacer();
   });
 }
 
 ajustar();
 alCambiarMovimiento(ajustar);
+
+/**
+ * Avisa cada vez que la página se mueve. Cuando la mueve Lenis lo hace en el mismo cuadro, sin
+ * esperar al evento del navegador, que llega uno después: quien dibuje algo que acompaña a la página
+ * no se queda atrás.
+ */
+export function alDesplazar(hacer: () => void, senal: AbortSignal) {
+  seguidores.add(hacer);
+  window.addEventListener('scroll', hacer, { signal: senal, passive: true });
+  senal.addEventListener('abort', () => seguidores.delete(hacer));
+}
 
 /** Si ahora mismo la página avanza suavizada: quien la siga no tiene que suavizar otra vez. */
 export const avanzaSuave = () => lenis?.isSmooth ?? false;

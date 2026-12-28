@@ -1,24 +1,29 @@
 /* Lectura de los catecismos antiguos: preguntas y respuestas breves, en columna de libro. */
 
-.antiguo {
-  max-width: 45.5rem;
+/* Una línea bajo el título, como en el Catecismo actual: así los temas se ven sin bajar. */
+.hoja .antiguo-aviso {
+  max-width: none;
+  margin-top: 0.65rem;
 }
 
-.antiguo-secciones {
-  margin-block: 1.75rem;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--linea);
+.hoja .antiguo-origen .nota {
+  margin-top: 0;
 }
 
-.antiguo-secciones li {
-  padding-block: 0.85rem;
+.hoja .antiguo-procedencia {
+  max-width: 64ch;
+  margin-top: 0.75rem;
+}
+
+.antiguo-origen {
+  max-width: 64ch;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
   border-top: 1px solid var(--linea);
-  line-height: 1.45;
 }
 
 .antiguo-texto {
-  margin-block: 2rem;
+  margin-block: 1.5rem;
   font-family: var(--lectura);
   font-size: 1.0625rem;
   line-height: 1.65;
@@ -67,4 +72,29 @@
 .antiguo-texto :target {
   background: var(--superficie);
   box-shadow: 0 0 0 0.5rem var(--superficie);
+}
+
+/* «Bienaventuranzas» es más larga que los demás: en pantallas estrechas la letra se ajusta a su hueco. */
+.antiguo .temas strong {
+  font-size: min(1.0625rem, 1.55vw);
+}
+
+@media (max-width: 48rem) {
+  .antiguo .temas {
+    grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
+  }
+
+  .antiguo .temas strong {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (max-width: 36rem) {
+  .antiguo .temas {
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+
+  .antiguo .temas strong {
+    font-size: min(0.8125rem, 3.2vw);
+  }
 }

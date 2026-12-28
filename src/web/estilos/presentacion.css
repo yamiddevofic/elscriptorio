@@ -1,14 +1,22 @@
-/* Lo que hay al bajar: qué es y qué se encuentra. */
+/* Lo que hay al bajar: la misma mesa, con hojas encima que dicen qué es y qué se encuentra. */
 
 .presentacion {
   display: grid;
-  gap: clamp(5rem, 12vw, 9rem);
-  max-width: calc(var(--ancho) + 2 * var(--margen));
-  margin-inline: auto;
-  --entrada: clamp(4rem, 10vw, 7.5rem);
+  gap: clamp(4.5rem, 10vw, 8rem);
+  --entrada: clamp(3rem, 8vw, 6rem);
   /* Las tarjetas entran giradas: que no ensanchen la página. */
   overflow-x: clip;
-  padding: var(--entrada) var(--margen) clamp(4rem, 10vw, 7.5rem);
+  padding: var(--entrada) max(var(--margen), (100% - var(--ancho)) / 2) clamp(5rem, 11vw, 8.5rem);
+}
+
+/* Sin la escena, o con el movimiento detenido, la mesa es de tablas dibujadas. */
+:root:not([data-mesa]) .presentacion {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--junta) 0 2px,
+    var(--madera) 2px calc(clamp(6rem, 13vw, 11rem) - 1px),
+    var(--junta) calc(clamp(6rem, 13vw, 11rem) - 1px) clamp(6rem, 13vw, 11rem)
+  );
 }
 
 .presentacion section {
@@ -21,10 +29,23 @@
   letter-spacing: -0.022em;
 }
 
+/* Un pliego abierto sobre la mesa: la lámina a un lado y el texto al otro. */
 .que-es {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: clamp(1.25rem, 3vw, 2rem);
+  width: min(100%, 70rem);
+  margin-inline: auto;
+  --orilla: clamp(1.1rem, 4vw, 3.5rem);
+  padding: clamp(1.75rem, 5vw, 4rem) var(--orilla);
+  border-radius: 3px;
+  background: var(--piel), var(--papel);
+  box-shadow:
+    0 1px 0 var(--canto),
+    0 2px 5px var(--sombra-hoja),
+    0 22px 44px -18px var(--sombra-hoja);
   text-align: center;
 }
 
@@ -44,16 +65,12 @@
 }
 
 /* Las letras que caen del libro. Empieza sobre él, en la primera pantalla; el alto lo pone la escena. */
-.que-es {
-  position: relative;
-}
-
 .que-es .lluvia {
   position: absolute;
   z-index: -1;
   top: calc(-1 * var(--entrada) - 12rem);
-  left: calc(-1 * var(--margen));
-  width: calc(100% + 2 * var(--margen));
+  left: 0;
+  width: 100%;
   color: var(--texto);
   pointer-events: none;
 }
@@ -77,7 +94,7 @@
   aspect-ratio: 3 / 2;
   object-fit: cover;
   object-position: 50% 39%;
-  border-radius: 20px;
+  border-radius: 2px;
   background: var(--superficie);
   filter: brightness(var(--brillo-lamina));
 }
@@ -102,21 +119,35 @@
   color: var(--suave);
 }
 
-/* Dos mitades iguales: el grabado a un lado y el texto al otro, con el título en el centro. */
+/* Dos páginas iguales, con el pliegue en medio. */
 @media (min-width: 60rem) {
   .que-es {
-    grid-template-columns: 1fr 1fr;
-    column-gap: clamp(2.5rem, 5vw, 4.5rem);
-    width: min(100%, 66rem);
-    margin-inline: auto;
-    align-items: center;
+    grid-template: auto 1fr / 1fr 1fr;
+    column-gap: 7rem;
+    background:
+      linear-gradient(
+        90deg,
+        transparent calc(50% - 3.25rem),
+        var(--pliegue) 50%,
+        transparent calc(50% + 2rem)
+      ),
+      var(--piel), var(--papel);
   }
 
   .que-es h2 {
-    grid-column: 1 / -1;
+    grid-area: 1 / 2;
+    justify-self: start;
+    align-self: end;
+  }
+
+  .grabado {
+    grid-area: 1 / 1 / 3;
+    align-self: center;
   }
 
   .que-es-texto {
+    grid-area: 2 / 2;
+    align-content: start;
     justify-items: start;
     text-align: start;
   }
@@ -125,22 +156,22 @@
     text-wrap: pretty;
   }
 
-  /* Cuadrado y a este ancho, cabe entero con su título en la pantalla de un portátil. */
   .grabado img {
     aspect-ratio: 1;
     object-position: 50% 85%;
   }
 }
 
-/* El pie de la portada. Deja sitio abajo para el botón de Antonio. */
+/* El pie de la portada, sobre fondo liso. Deja sitio abajo para el botón de Antonio. */
 .pie {
   display: grid;
   justify-items: center;
   gap: 1.75rem;
-  width: min(100% - 2 * var(--margen), var(--ancho));
-  margin-inline: auto;
-  padding: clamp(3rem, 7vw, 4.5rem) 0 calc(var(--base-lanzador) + var(--lanzador) + 1rem);
-  border-top: 1px solid var(--linea);
+  padding: clamp(3rem, 7vw, 4.5rem) var(--margen)
+    calc(var(--base-lanzador) + var(--lanzador) + 1rem);
+  /* El canto de la mesa: ahí se acaba. */
+  border-top: 0.7rem solid var(--junta);
+  background: var(--fondo);
   text-align: center;
 }
 
@@ -188,8 +219,9 @@
 }
 
 @media (max-width: 48rem) {
+  /* El 95 % de la hoja entera, no de lo que dejan sus márgenes. */
   .grabado {
-    width: 95%;
+    width: calc(95% + 1.9 * var(--orilla));
   }
 
   .grabado img {

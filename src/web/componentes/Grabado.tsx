@@ -35,7 +35,7 @@ export function Grabado() {
           ref={imagen}
           src={jeronimo}
           srcSet={`${jeronimoPequeno} 720w, ${jeronimo} 1080w`}
-          sizes="(min-width: 60rem) 31rem, (max-width: 48rem) 85vw, 42rem"
+          sizes="(min-width: 60rem) 31rem, (max-width: 48rem) 90vw, 42rem"
           width={1080}
           height={1415}
           loading="lazy"

@@ -8,7 +8,7 @@ import { soloPara } from '../../src/servidor/acceso-privado.ts';
 import { crearAplicacion } from '../../src/servidor/aplicacion.ts';
 import { leerConfiguracion } from '../../src/servidor/config.ts';
 import { crearRegistro } from '../../src/servidor/registro.ts';
-import { buscadorSimple, FUENTE, NUMERALES } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, orientadorSimple } from '../ayudas.ts';
 
 const dominio = 'https://equipo-de-prueba.cloudflareaccess.com';
 const audiencia = 'aplicacion-privada';
@@ -39,6 +39,7 @@ function crear() {
     secciones: repositorioSecciones(base),
     catecismo,
     buscador: buscadorSimple(catecismo),
+    orientador: orientadorSimple(catecismo),
     seccionesAfines: async () => [],
     destino: async () => ({
       local: true,

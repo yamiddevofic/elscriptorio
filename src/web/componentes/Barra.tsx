@@ -7,13 +7,18 @@ import { interpretar, MAX_TEXTO } from '../../dominio/intencion.ts';
 import { cliente } from '../cliente.ts';
 import { DESTINO, type DestinoVista, SUGERENCIAS, type SugerenciaVista } from '../consultas.ts';
 import { useCuaderno } from '../cuaderno.ts';
-import { empezarDeNuevo, enviar } from '../estudio.ts';
+import { empezarDeNuevo, enviar, type Visita, visitaActual } from '../estudio.ts';
 import { useNombreIaPropia } from '../ia-propia.ts';
 import { crearInvestigacion } from '../investigaciones.ts';
 import { destinoDe } from '../mensajes-ia.ts';
+import { type Hallazgo, orientarAhora, useOrientacion } from '../orientacion.ts';
+import { entrarAlLibro } from '../umbral.ts';
+import { Directa, lugarDe, rutaDe, yaMostrada } from './Directa.tsx';
 
 /** En la portada se ofrecen pocas, para que lo que sigue quede a la vista. */
 const SUGERENCIAS_EN_PORTADA = 4;
+/** Con la respuesta ya a la vista, las demás solo acompañan. */
+const CON_RESPUESTA = 2;
 
 export function Lupa() {
   return (
@@ -43,6 +48,18 @@ export function Barra({ portada = false }: { portada?: boolean }) {
   const consulta = texto.trim();
   const intencion = interpretar(consulta);
   const mostrar = abierta && !!consulta;
+  const hallazgo = useOrientacion(consulta, mostrar);
+  const vigente = hallazgo?.consulta === consulta;
+  /** Qué hará Intro. Mientras no se sepa, lo que dicen las palabras. */
+  const decidido = vigente
+    ? hallazgo.destino
+    : intencion.tipo === 'pregunta'
+      ? 'antonio'
+      : 'resultados';
+  const responde = hallazgo?.destino === 'texto';
+  const ofrecidas = sugerencias
+    .filter((s) => !responde || !yaMostrada(hallazgo, s.ruta))
+    .slice(0, responde ? CON_RESPUESTA : undefined);
 
   useEffect(() => {
     if (portada && window.matchMedia('(pointer: fine)').matches)
@@ -96,21 +113,36 @@ export function Barra({ portada = false }: { portada?: boolean }) {
     };
   }, [mostrar]);
 
-  const abrirRuta = (ruta: string) => {
+  /** Desde la portada se llega entrando en el libro. */
+  const irA = async (ruta: string, visita?: Visita) => {
     setAbierta(false);
+    campo.current?.blur();
+    const entro = pathname === '/' && (await entrarAlLibro());
     setTexto('');
-    navegar(ruta, { viewTransition: true });
+    navegar(ruta, { viewTransition: !entro, state: visita });
   };
+  const abrirHallazgo = (h: Hallazgo) => irA(rutaDe(h));
   const mandar = (modo: 'consulta' | 'pregunta') => {
     if (!consulta) return campo.current?.focus();
     if (intencion.tipo === 'numeral' && modo === 'consulta') {
-      return abrirRuta(`/catecismo/${tramo(intencion.desde, intencion.hasta)}`);
+      return irA(`/catecismo/${tramo(intencion.desde, intencion.hasta)}`);
     }
     if (pathname !== '/estudio') empezarDeNuevo();
+    // La respuesta se va buscando mientras se entra en el libro.
     enviar(consulta, modo, seccionDeRuta(pathname));
+    if (pathname !== '/estudio') return irA('/estudio', visitaActual());
+    // Cada consulta es una parada: con las flechas se vuelve a la anterior.
+    navegar('/estudio', { state: visitaActual(), preventScrollReset: true });
     setTexto('');
     setAbierta(false);
-    if (pathname !== '/estudio') navegar('/estudio', { viewTransition: true });
+  };
+  /** Intro y la lupa: el texto si responde, Antonio si hay que explicar, o la lista. */
+  const decidir = async () => {
+    if (!consulta || intencion.tipo === 'numeral') return mandar('consulta');
+    const h = vigente ? hallazgo : await orientarAhora(consulta);
+    if (campo.current?.value.trim() !== consulta) return;
+    if (h.destino === 'texto') return abrirHallazgo(h);
+    mandar(h.destino === 'antonio' ? 'pregunta' : 'consulta');
   };
   const guardar = async () => {
     if (!consulta || guardando) return;
@@ -124,23 +156,23 @@ export function Barra({ portada = false }: { portada?: boolean }) {
   };
   const enviarFormulario = (e: FormEvent) => {
     e.preventDefault();
-    const elegida = mostrar ? sugerencias[activa] : undefined;
-    if (elegida) abrirRuta(elegida.ruta);
-    else mandar('consulta');
+    const elegida = mostrar ? ofrecidas[activa] : undefined;
+    if (elegida) irA(elegida.ruta);
+    else decidir();
   };
   const alTeclar = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
       setAbierta(false);
       setActiva(-1);
-    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && sugerencias.length && mostrar) {
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && ofrecidas.length && mostrar) {
       e.preventDefault();
       const paso = e.key === 'ArrowDown' ? 1 : -1;
       setActiva((a) =>
         a < 0
           ? paso > 0
             ? 0
-            : sugerencias.length - 1
-          : (a + paso + sugerencias.length) % sugerencias.length,
+            : ofrecidas.length - 1
+          : (a + paso + ofrecidas.length) % ofrecidas.length,
       );
     }
   };
@@ -149,6 +181,7 @@ export function Barra({ portada = false }: { portada?: boolean }) {
     <search
       className="barra"
       data-portada={portada || undefined}
+      style={{ viewTransitionName: pathname === '/' ? 'none' : 'barra' }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setAbierta(false);
       }}
@@ -184,9 +217,24 @@ export function Barra({ portada = false }: { portada?: boolean }) {
         </button>
       </form>
       {mostrar && (
-        <div className="sugerencias">
+        <div className="sugerencias" data-responde={responde || undefined}>
+          {hallazgo?.numeral && (
+            <Directa
+              hallazgo={hallazgo}
+              vigente={vigente}
+              alAbrir={() => abrirHallazgo(hallazgo)}
+            />
+          )}
+          <p className="solo-lector" role="status">
+            {vigente &&
+              (decidido === 'texto'
+                ? `Intro abre ${lugarDe(hallazgo).replace(/^N/, 'el n')}, que responde a esto.`
+                : decidido === 'antonio'
+                  ? `Intro se lo pregunta a ${NOMBRE_AGENTE}.`
+                  : 'Intro muestra los resultados.')}
+          </p>
           <div id={lista} role="listbox" aria-label="Resultados sugeridos">
-            {sugerencias.map((s, i) => (
+            {ofrecidas.map((s, i) => (
               <button
                 key={s.ruta}
                 id={`${lista}-${i}`}
@@ -194,7 +242,7 @@ export function Barra({ portada = false }: { portada?: boolean }) {
                 role="option"
                 aria-selected={activa === i}
                 tabIndex={-1}
-                onClick={() => abrirRuta(s.ruta)}
+                onClick={() => irA(s.ruta)}
               >
                 <span>{s.titulo}</span>
                 <small>{s.detalle}</small>
@@ -202,18 +250,27 @@ export function Barra({ portada = false }: { portada?: boolean }) {
             ))}
           </div>
           <div className="sugerencias-acciones">
-            {intencion.tipo === 'numeral' && (
+            {intencion.tipo === 'numeral' && !hallazgo?.numeral && (
               <button type="button" onClick={() => mandar('consulta')}>
                 Abrir numeral {intencion.desde}
               </button>
             )}
-            <button type="button" className="preguntar" onClick={() => mandar('pregunta')}>
+            <button
+              type="button"
+              className="preguntar"
+              data-intro={decidido === 'antonio' || undefined}
+              onClick={() => mandar('pregunta')}
+            >
               Preguntar a {NOMBRE_AGENTE}
             </button>
             {destino && (
               <small className="sugerencias-privacidad">{destinoDe(destino, iaPropia)}</small>
             )}
-            <button type="button" onClick={() => mandar('consulta')}>
+            <button
+              type="button"
+              data-intro={decidido === 'resultados' || undefined}
+              onClick={() => mandar('consulta')}
+            >
               Ver resultados de búsqueda
             </button>
             {disponible && (

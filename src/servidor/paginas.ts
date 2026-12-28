@@ -29,8 +29,8 @@ interface Dependencias {
   modoLocal: boolean;
   /** Dirección pública, sin barra final. Sin ella no se dan direcciones absolutas. */
   urlPublica: string | null;
-  /** El `index.html` construido. */
-  plantilla: string;
+  /** El `index.html` construido, que cambia si se vuelve a compilar. */
+  plantilla: () => string;
 }
 
 const NOMBRE = 'El Scriptorio';
@@ -214,15 +214,19 @@ export function crearPaginas(d: Dependencias) {
     return etiquetas.join('\n    ');
   };
 
-  const plantilla = d.plantilla
-    .replace(/\s*<title>.*?<\/title>/s, '')
-    .replace(/\s*<meta name="description"[^>]*>/, '');
+  const sinCabecera = (plantilla: string) =>
+    plantilla
+      .replace(/\s*<title>.*?<\/title>/s, '')
+      .replace(/\s*<meta name="description"[^>]*>/, '');
 
   return {
     html(ruta: string): { cuerpo: string; estado: 200 | 404 } {
       const limpia = ruta.length > 1 ? ruta.replace(/\/+$/, '') : ruta;
       const pagina = describir(limpia);
-      const cuerpo = plantilla.replace('</head>', () => `  ${cabecera(limpia, pagina)}\n  </head>`);
+      const cuerpo = sinCabecera(d.plantilla()).replace(
+        '</head>',
+        () => `  ${cabecera(limpia, pagina)}\n  </head>`,
+      );
       return { cuerpo, estado: pagina.estado ?? 200 };
     },
 

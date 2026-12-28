@@ -60,6 +60,8 @@ PREGUNTAS_POR_HORA=30
 TOPE_MENSUAL_USD=5
 ```
 
+Si en el mismo equipo usas también la instancia local, añade `URL_LOCAL=http://127.0.0.1:4311`: al abrir `localhost:4310` irás a ella, que es la que tiene los ajustes y el cuaderno.
+
 El archivo no debe guardarse en Git. Las credenciales de la IA también van allí, nunca en el navegador ni en el archivo de ejemplo.
 
 Instala los dos servicios systemd de [`deploy/systemd/`](../deploy/systemd/), crea la cuenta de sistema `cloudflared` y comprueba las rutas de `node` y `cloudflared` del servidor. Luego:

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from 'urql';
 import { NOMBRE_AGENTE } from '../../dominio/agente.ts';
+import { TOTAL_NUMERALES } from '../../dominio/catecismo.ts';
 import { SUGERENCIAS } from '../consultas.ts';
 import { enviar, type Turno } from '../estudio.ts';
 import { CONFIGURABLE, SIN_IA } from '../mensajes-ia.ts';
@@ -9,13 +10,20 @@ import { useLibroAntiguo } from '../usos.ts';
 import { AvisosDelEquipo } from './AvisosDelEquipo.tsx';
 import { DeTuCuaderno } from './DeTuCuaderno.tsx';
 import { Cargando } from './Estados.tsx';
+import { Libro } from './Libro.tsx';
 import { Numeral } from './Numeral.tsx';
 import { AvisoDeEpoca, PasajeAntiguo } from './PasajeAntiguo.tsx';
 
 const PRIMEROS = 6;
 
-/** Numerales encontrados, sin redacción de IA. */
-export function Resultados({ turno }: { turno: Turno }) {
+interface Props {
+  turno: Turno;
+  /** El título del turno, que encabeza la primera página. */
+  children: ReactNode;
+}
+
+/** Numerales encontrados, sin redacción de IA: el libro abierto por ellos. */
+export function Resultados({ turno, children }: Props) {
   const { texto, tipo, estado, numerales, sinIa } = turno;
   const libro = useLibroAntiguo();
   const [todos, setTodos] = useState(false);
@@ -25,15 +33,26 @@ export function Resultados({ turno }: { turno: Turno }) {
     pause: tipo !== 'consulta',
   });
   const biblioteca = data?.sugerencias.filter((s) => s.tipo !== 'numeral') ?? [];
-  if (estado === 'en-curso')
-    return (
-      <Cargando texto={`Buscando «${texto}» en el ${libro ? 'catecismo antiguo' : 'Catecismo'}…`} />
-    );
   const visibles = todos ? numerales : numerales.slice(0, PRIMEROS);
   const restantes = numerales.length - visibles.length;
 
+  if (estado === 'en-curso')
+    return (
+      <Libro clave={turno.id} rotulo="Pasar página" avance={0.5}>
+        {children}
+        <Cargando
+          texto={`Buscando «${texto}» en el ${libro ? 'catecismo antiguo' : 'Catecismo'}…`}
+        />
+      </Libro>
+    );
+
   return (
-    <>
+    <Libro
+      clave={turno.id}
+      rotulo="Pasar página"
+      avance={libro ? 0.5 : (numerales[0]?.numero ?? 0) / TOTAL_NUMERALES}
+    >
+      {children}
       {sinIa && (
         <p className="nota" role="status">
           {SIN_IA[sinIa] ?? 'La IA no pudo responder.'}{' '}
@@ -103,6 +122,6 @@ export function Resultados({ turno }: { turno: Turno }) {
           </button>
         </p>
       )}
-    </>
+    </Libro>
   );
 }

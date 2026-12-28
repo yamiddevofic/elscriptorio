@@ -242,3 +242,63 @@
   outline: 2px solid var(--texto);
   outline-offset: 2px;
 }
+
+/* Opciones cortas, una al lado de otra: la elegida se ve de un vistazo. */
+.tramos {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.tramos legend {
+  padding: 0 0 0.6rem;
+  font-weight: 600;
+}
+
+.tramos > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tramos label {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.tramos input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tramos label:has(:checked) {
+  border-color: var(--texto);
+  background: var(--texto);
+  color: var(--fondo);
+  font-weight: 600;
+}
+
+.tramos label:has(:focus-visible) {
+  outline: 2px solid var(--texto);
+  outline-offset: 3px;
+}
+
+.muestra-letra {
+  margin-top: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  border-radius: var(--radio);
+  background: var(--superficie);
+  font-family: var(--lectura);
+}
+
+.configuracion section + section:has(.muestra-letra) {
+  margin-top: 2.75rem;
+}

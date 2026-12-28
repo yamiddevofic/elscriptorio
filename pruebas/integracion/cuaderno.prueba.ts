@@ -15,7 +15,7 @@ import { repositorioSecciones } from '../../src/persistencia/secciones.ts';
 import { almacenDeMateriales } from '../../src/persistencia/vectores.ts';
 import { crearAplicacion } from '../../src/servidor/aplicacion.ts';
 import { crearRegistro } from '../../src/servidor/registro.ts';
-import { buscadorSimple, FUENTE, NUMERALES } from '../ayudas.ts';
+import { buscadorSimple, FUENTE, NUMERALES, orientadorSimple } from '../ayudas.ts';
 
 let reloj: number;
 let caido: boolean;
@@ -45,6 +45,7 @@ function preparar({ modoLocal = true } = {}) {
     secciones: repositorioSecciones(base),
     catecismo,
     buscador,
+    orientador: orientadorSimple(catecismo),
     seccionesAfines: async () => [],
     destino: async () => ({
       local: true,

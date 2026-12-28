@@ -11,6 +11,8 @@ export interface PasajesAntiguos {
   rango(desde: number, hasta: number): Numeral[];
   /** Los más pertinentes primero. */
   buscar(consulta: string, limite: number): Numeral[];
+  /** El pasaje donde el libro hace la misma pregunta, si es también el más pertinente. */
+  mismaPregunta(consulta: string): Numeral | null;
 }
 
 /** «Los Apóstoles.» no se entiende solo: se juntan preguntas seguidas hasta tener contexto. */
@@ -181,9 +183,19 @@ export function crearPasajesAntiguos(
     return Math.log(1 + (fichas.length - n + 0.5) / (n + 0.5));
   };
 
-  return {
+  /** Qué parte de la pregunta del libro es lo que se busca; cero si le falta algo. */
+  const coincidencia = (definido: Set<string>, suya: Set<string>) =>
+    definido.size > 0 && [...definido].every((r) => suya.has(r)) ? definido.size / suya.size : 0;
+
+  const libro: PasajesAntiguos = {
     total: () => pasajes.length,
     rango: (desde, hasta) => pasajes.slice(Math.max(0, desde - 1), Math.max(0, hasta)),
+    mismaPregunta(consulta) {
+      const definido = definidoEn(consulta);
+      const [mejor] = libro.buscar(consulta, 1);
+      const suya = fichas.find((f) => f.p === mejor)?.preguntas ?? [];
+      return mejor && suya.some((p) => coincidencia(definido, p) >= 0.5) ? mejor : null;
+    },
     buscar(consulta, limite) {
       const buscadas = new Map<string, number>();
       const todas = terminos(consulta);
@@ -196,14 +208,10 @@ export function crearPasajesAntiguos(
       }
       for (const t of palabras) buscadas.set(raiz(comun(t)), 1);
       const definido = definidoEn(consulta);
-      /** Qué parte de la pregunta del libro es lo que se busca; cero si le falta algo. */
-      const coincide = (suya: Set<string>) =>
-        definido.size > 0 && [...definido].every((r) => suya.has(r))
-          ? definido.size / suya.size
-          : 0;
       return fichas
         .map(({ p, veces, largo, definidas, enumeradas, preguntas }) => {
-          let puntos = PESO_MISMA_PREGUNTA * Math.max(0, ...preguntas.map(coincide));
+          let puntos =
+            PESO_MISMA_PREGUNTA * Math.max(0, ...preguntas.map((p) => coincidencia(definido, p)));
           for (const [r, peso] of buscadas) {
             const n = veces.get(r) ?? 0;
             const enTexto = (n * (K + 1)) / (n + K * (1 - B + (B * largo) / medio));
@@ -220,4 +228,5 @@ export function crearPasajesAntiguos(
         .map((f) => f.p);
     },
   };
+  return libro;
 }

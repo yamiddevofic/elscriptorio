@@ -109,7 +109,7 @@ const rutaDeCapitulo = (desde: number, hasta: number) =>
 /** Explica el recorrido del Catecismo y enlaza cada capítulo a su lectura. */
 export function EstructuraCatecismo() {
   return (
-    <article className="hoja estructura-detalle">
+    <article className="hoja estructura-detalle en-libro">
       <title>Estructura del Catecismo · El Scriptorio</title>
       <p className="miga">
         <Link to="/catecismo" viewTransition>

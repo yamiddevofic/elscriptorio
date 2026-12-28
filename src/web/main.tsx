@@ -21,14 +21,12 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Provider } from 'urql';
 import { cliente } from './cliente.ts';
-import { Arranque } from './componentes/Estados.tsx';
 import { Marco } from './componentes/Marco.tsx';
 import { abrirCuaderno } from './cuaderno.ts';
 import { Acerca } from './paginas/Acerca.tsx';
 import { FalloInesperado, NoEncontrada } from './paginas/Avisos.tsx';
 import { Biblioteca } from './paginas/Biblioteca.tsx';
 import { Catecismo } from './paginas/Catecismo.tsx';
-import { EstructuraCatecismo } from './paginas/EstructuraCatecismo.tsx';
 import { Estudio } from './paginas/Estudio.tsx';
 import { Ingreso } from './paginas/Ingreso.tsx';
 import { Inicio } from './paginas/Inicio.tsx';
@@ -47,7 +45,8 @@ const cuaderno = (nombre: keyof typeof import('./paginas/cuaderno/index.ts')) =>
 const enrutador = createBrowserRouter([
   {
     element: <Marco />,
-    HydrateFallback: Arranque,
+    // Mientras llega el código de la página sigue puesta la pantalla de carga.
+    HydrateFallback: () => null,
     children: [
       {
         errorElement: <FalloInesperado />,
@@ -55,7 +54,12 @@ const enrutador = createBrowserRouter([
           { index: true, element: <Inicio /> },
           { path: 'estudio', element: <Estudio /> },
           { path: 'catecismo', element: <Catecismo /> },
-          { path: 'catecismo/estructura', element: <EstructuraCatecismo /> },
+          {
+            path: 'catecismo/estructura',
+            lazy: async () => ({
+              Component: (await import('./paginas/EstructuraCatecismo.tsx')).EstructuraCatecismo,
+            }),
+          },
           { path: 'catecismo/:pasaje', element: <Lectura /> },
           // Dirección anterior del Catecismo, cuando era una sección más.
           { path: 'biblioteca/catecismo', element: <Navigate to="/catecismo" replace /> },

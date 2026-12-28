@@ -1,47 +1,3 @@
-/* Biblioteca: colecciones reunidas por su uso. */
-
-.grupos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 2rem clamp(1.5rem, 3vw, 2.5rem);
-}
-
-.grupos h3 {
-  font-size: 1.125rem;
-}
-
-.grupos li {
-  border-top: 1px solid var(--linea);
-}
-
-.grupos ul {
-  margin-top: 0.75rem;
-}
-
-.grupos a {
-  display: grid;
-  gap: 0.25rem;
-  padding: 1.1rem 0;
-  text-decoration: none;
-}
-
-.grupos strong {
-  color: var(--seccion);
-  font-size: 1.125rem;
-  line-height: 1.3;
-}
-
-.grupos a:is(:hover, [data-senalada]) strong {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.grupos span {
-  color: var(--suave);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-}
-
 .resultados-biblioteca ul {
   display: grid;
   gap: 0.6rem;
@@ -57,7 +13,7 @@
   margin-block: 1.25rem;
 }
 
-/* El estante, y debajo la misma biblioteca en una lista. */
+/* El estante, y debajo la misma biblioteca, obra por obra. */
 .biblioteca-cabecera {
   display: grid;
 }
@@ -118,7 +74,7 @@
 }
 
 /* Cada apartado: de qué trata a la izquierda, lo que contiene a la derecha. */
-.biblioteca > section {
+.biblioteca > section:not(.sala) {
   display: grid;
   grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
   gap: 1rem clamp(2rem, 5vw, 4.5rem);
@@ -129,45 +85,6 @@
 
 .biblioteca > section > header .nota {
   margin-top: 0.4rem;
-}
-
-.obras li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 16rem);
-  align-items: baseline;
-  gap: 0.15rem 1.5rem;
-  position: relative;
-  padding-block: 0.8rem;
-}
-
-.obras li:first-child {
-  padding-top: 0;
-}
-
-.obras li + li {
-  border-top: 1px solid var(--linea);
-}
-
-.obras a {
-  font: 500 1.0625rem / 1.4 var(--lectura);
-  text-decoration: none;
-}
-
-/* Todo el renglón abre la obra. */
-.obras a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.obras small {
-  color: var(--suave);
-  font-size: 0.875rem;
-  line-height: 1.45;
-}
-
-.obras a:is(:hover, :focus-visible, [data-senalada]) {
-  color: var(--seccion);
 }
 
 .tus-investigaciones details {
@@ -226,7 +143,7 @@
 }
 
 @media (max-width: 60rem) {
-  .biblioteca > section {
+  .biblioteca > section:not(.sala) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -234,9 +151,5 @@
 @media (max-width: 48rem) {
   .estante {
     margin-inline: calc(-0.5 * var(--margen));
-  }
-
-  .obras li {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
