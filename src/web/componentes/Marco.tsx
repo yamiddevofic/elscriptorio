@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
 import { useCuaderno } from '../cuaderno.ts';
 import { frenar } from '../desplazamiento.ts';
+import { levantarTelon } from '../telon.ts';
 import { useRutaCatecismo } from '../usos.ts';
 import { Barra } from './Barra.tsx';
 import { Emblema } from './Emblema.tsx';
@@ -30,6 +31,11 @@ export function Marco() {
     visita.current = key;
     frenar();
   }, [key]);
+
+  // En la portada lo levanta el scriptorio, cuando está completo.
+  useLayoutEffect(() => {
+    if (pathname !== '/') levantarTelon({ deUnaVez: true });
+  }, [pathname]);
 
   // Al cambiar de página, el foco va al contenido para que el lector de pantalla lo anuncie.
   useEffect(() => {

@@ -13,6 +13,8 @@ test('lo que no cabe se lee pasando páginas, y la hoja se ve pasar', async ({ p
   await expect(cifra(page, 10)).not.toBeInViewport();
   await expect(pagina(page, 'anterior')).toBeEnabled();
   const folio = page.locator('.folio-del-libro [role="status"]');
+  // Con la letra definitiva cambian las páginas que ocupa el texto.
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   const antes = await folio.textContent();
 
   await pagina(page, 'siguiente').click();

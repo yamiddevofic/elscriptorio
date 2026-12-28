@@ -16,8 +16,9 @@
     <link rel="stylesheet" href="/src/web/estilos/cargando.css" />
   </head>
   <body>
-    <div id="raiz">
-      <!-- El mismo dibujo que `Arranque` en Estados.tsx: se ve hasta que la aplicación está lista. -->
+    <div id="raiz"></div>
+    <!-- Cubre la página hasta que está completa; lo retira `src/web/telon.ts`. -->
+    <div id="telon">
       <div class="arranque" role="status" aria-label="Abriendo El Scriptorio">
         <svg class="emblema emblema-escribiendo" viewBox="7 5 50 53" aria-hidden="true">
           <g class="emblema-hueco">
@@ -35,9 +36,9 @@
           </g>
         </svg>
         <p aria-hidden="true"><strong>El Scriptorio:</strong> donde la Tradición se encuentra con la inteligencia</p>
+        <noscript>El Scriptorio necesita JavaScript para mostrar la biblioteca.</noscript>
       </div>
     </div>
-    <noscript>El Scriptorio necesita JavaScript para mostrar la biblioteca.</noscript>
     <script type="module" src="/src/web/main.tsx"></script>
   </body>
 </html>

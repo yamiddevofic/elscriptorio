@@ -51,6 +51,11 @@
   opacity: 1;
 }
 
+/* Detrás de la pantalla de carga no hace falta fundirse: al levantarla ya está entero. */
+:root:has(#telon) .fondo canvas {
+  transition: none;
+}
+
 /* Sobre la piedra en sombra el gris de la interfaz no se lee: aquí los enlaces van en tinta. */
 :root:has(.fondo) .cabecera nav a {
   color: var(--texto);

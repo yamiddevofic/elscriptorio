@@ -21,7 +21,6 @@ import { createBrowserRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Provider } from 'urql';
 import { cliente } from './cliente.ts';
-import { Arranque } from './componentes/Estados.tsx';
 import { Marco } from './componentes/Marco.tsx';
 import { abrirCuaderno } from './cuaderno.ts';
 import { Acerca } from './paginas/Acerca.tsx';
@@ -47,7 +46,8 @@ const cuaderno = (nombre: keyof typeof import('./paginas/cuaderno/index.ts')) =>
 const enrutador = createBrowserRouter([
   {
     element: <Marco />,
-    HydrateFallback: Arranque,
+    // Mientras llega el código de la página sigue puesta la pantalla de carga.
+    HydrateFallback: () => null,
     children: [
       {
         errorElement: <FalloInesperado />,

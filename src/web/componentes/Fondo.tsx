@@ -5,13 +5,14 @@ import { LIBRO_PUBLICO } from '../consultas.ts';
 import { useCuaderno } from '../cuaderno.ts';
 import type { Scriptorio } from '../escena/scriptorio.ts';
 import { libroDeLaMesa } from '../pliegos.ts';
+import { levantarTelon } from '../telon.ts';
 import { elegirTema, esOscuro } from '../tema.ts';
 import { entrarAlLibro } from '../umbral.ts';
 import { useLibroAntiguo } from '../usos.ts';
 
 /**
- * El scriptorio sobre el que está la portada. Llega después que la página: sin él, todo lo demás
- * funciona igual. Es otra forma de llegar a lo que ya enlaza la página, por eso no se anuncia.
+ * El scriptorio sobre el que está la portada. Al abrir la aplicación, la pantalla de carga espera a que
+ * esté completo; sin él, todo lo demás funciona igual. Es otra forma de llegar a lo que ya enlaza la página, por eso no se anuncia.
  */
 export function Fondo() {
   const marco = useRef<HTMLDivElement>(null);
@@ -59,7 +60,9 @@ export function Fondo() {
       );
     };
     // Es un adorno: si no se puede cargar, la portada se queda con el fondo liso.
-    montar().catch((error) => console.warn('No se pudo dibujar el scriptorio.', error));
+    montar()
+      .catch((error) => console.warn('No se pudo dibujar el scriptorio.', error))
+      .finally(() => !control.signal.aborted && levantarTelon());
     return () => {
       control.abort();
       escena.current = null;

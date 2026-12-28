@@ -23,7 +23,7 @@ function ajustar() {
     naiveDimensions: true,
     // Lo que tiene su propio desplazamiento lo conserva.
     allowNestedScroll: true,
-    prevent: (nodo) => nodo.matches('dialog, .scrib-panel'),
+    prevent: (nodo) => nodo.matches('dialog, .scrib-panel, #telon'),
   });
   lenis.on('scroll', () => {
     for (const hacer of seguidores) hacer();

@@ -172,6 +172,26 @@
   font-weight: 600;
 }
 
+/* Cubre la página hasta que lo de detrás está completo, y entonces se funde. */
+#telon {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  overflow: auto;
+  background: var(--fondo);
+}
+
+#telon[data-levantado] {
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+  pointer-events: none;
+}
+
+:root:has(#telon:not([data-levantado])) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
 /* Al abrir la aplicación ocupa la pantalla, con el emblema y el lema en el centro. */
 .arranque {
   align-content: center;

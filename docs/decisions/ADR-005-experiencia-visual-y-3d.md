@@ -93,7 +93,7 @@ Al verlo, ese mismo día pidió una estética más medieval, sin perder el estil
 
 **Imagen antigua.** «Qué es El Scriptorio» lleva un grabado de Alberto Durero, *San Jerónimo en su gabinete* (1514), recortado y en blanco y negro. En escritorio va a un lado del texto; en el teléfono, centrado y al 95 % del ancho. Es de dominio público según la ficha del Metropolitan Museum of Art, n.º 19.73.68, enlazada al pie. Está en `src/web/imagenes/`, en AVIF: 60 KB, o 183 KB en pantallas de alta densidad, y solo se descarga al acercarse.
 
-**Pantalla de carga.** El icono de la aplicación, animado, con el eslogan. Los estilos están en `estilos/cargando.css`.
+**Pantalla de carga.** El icono de la aplicación, animado, con el eslogan. Está en `index.html` y la retira `telon.ts`. En la portada, a petición del responsable, espera a que el scriptorio esté completo, con todas las páginas del libro y el muro de los dos temas, y entonces se funde de una vez. El coste es que la barra tarda unos segundos en verse la primera vez. Si la escena falla o no hay WebGL se levanta enseguida, y a los 15 segundos en todo caso. Al volver a la portada desde otra página ya no aparece. Los estilos están en `estilos/cargando.css`.
 
 **Seis temas con dibujo animado.** Credo, Sacramentos, Mandamientos, Virtudes, Doctrina social y Oración. Cada uno abre su pasaje del Catecismo. Son SVG propios movidos con CSS: no pesan casi nada, se ven nítidos a cualquier tamaño, cambian con el tema y no dependen de derechos de imagen.
 
@@ -144,7 +144,7 @@ Con la escena, el estante y Lenis (26 de diciembre de 2026): 160 KB de JavaScrip
 | JavaScript inicial, comprimido | 168,7 KB | 170 KB: queda muy justo |
 | Three.js y la escena, aparte | 147 KB y 21 KB | — |
 | La hoja que se pasa y su física, aparte | 2,7 KB | — |
-| Hasta que aparece la escena | Unos 4 s en desarrollo; antes se ve la mesa en CSS | — |
+| Hasta que aparece la escena | Unos 4 s en desarrollo; mientras, la pantalla de carga | — |
 
 Cuadros por segundo a 1440 × 900 en la Intel UHD 620, con la ventana sin mostrar:
 

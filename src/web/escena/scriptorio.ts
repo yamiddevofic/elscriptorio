@@ -522,22 +522,22 @@ export async function montar(
 
   componer();
   await mesa.lista();
-  if (senal.aborted) return null;
-  atender();
-  lienzo.dataset.listo = '';
-  // Lo que se verá al entrar en el libro o al pasar la primera hoja se imprime con calma.
-  const adelantar = [() => imprenta.corrida(), () => imprenta.blanca()].concat(
+  // Se enseña cuando está todo: también las demás páginas del libro y el muro del otro tema. Así nada
+  // aparece a trozos ni da un tirón la primera vez. Entre una y otra se deja respirar al navegador.
+  const preparar = [() => imprenta.corrida(), () => imprenta.blanca()].concat(
     encargo.libro.pliegos.flatMap((_, n) => [
       () => imprenta.izquierda(n),
       () => imprenta.derecha(n),
     ]),
   );
-  const imprimir = () => {
-    const siguiente = adelantar.shift();
-    if (!siguiente || senal.aborted) return;
-    pintor.initTexture(siguiente().textura);
-    setTimeout(imprimir, 250);
-  };
-  setTimeout(() => !senal.aborted && mesa.adelantar().then(imprimir), 1200);
+  if (!senal.aborted) await mesa.adelantar();
+  for (const imprimir of preparar) {
+    if (senal.aborted) return null;
+    pintor.initTexture(imprimir().textura);
+    await new Promise((seguir) => setTimeout(seguir));
+  }
+  if (senal.aborted) return null;
+  atender();
+  lienzo.dataset.listo = '';
   return { pasar };
 }

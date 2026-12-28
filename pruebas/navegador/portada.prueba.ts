@@ -96,6 +96,7 @@ test('sin WebGL la portada funciona igual', async ({ page }) => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto('/');
+  await expect(page.locator('#telon')).toHaveCount(0);
   await expect(page.locator('.lema')).toBeVisible();
   await barra(page).fill('jardín');
   await expect(page.getByRole('option').first()).toBeVisible();
@@ -209,6 +210,7 @@ for (const [ancho, alto] of [
     test.skip(isMobile, 'El tamaño lo pone la prueba.');
     await page.setViewportSize({ width: ancho, height: alto });
     await page.goto('/');
+    await expect(page.locator('#telon')).toHaveCount(0);
     await expect(barra(page)).toBeInViewport();
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -259,6 +261,25 @@ test.describe('con la escena encendida', () => {
       await conCalma(lienzo(page)).toHaveAttribute('data-animado', '');
       for (const contraste of await contrastes(page)) expect(contraste).toBeGreaterThan(4.5);
     });
+
+  test('la pantalla de carga espera a que el scriptorio esté completo', async ({ page }) => {
+    // Qué se veía de la escena en el momento de levantarse.
+    await page.addInitScript(() => {
+      new MutationObserver((_, vigia) => {
+        if (!document.querySelector('#telon[data-levantado]')) return;
+        vigia.disconnect();
+        const lienzo = document.querySelector('.fondo canvas');
+        document.documentElement.dataset.prueba = String(lienzo?.hasAttribute('data-listo'));
+      }).observe(document, { subtree: true, childList: true, attributes: true });
+    });
+    await page.goto('/', { waitUntil: 'commit' });
+    await expect(page.locator('#telon')).toBeVisible();
+    // Sin tarjeta gráfica puede acabarse antes la paciencia: entonces se entra sin la escena.
+    await conCalma(page.locator('#telon')).toHaveCount(0);
+    await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
+    const abierta = await page.evaluate(() => performance.now());
+    if (abierta < 14_000) await expect(page.locator('html')).toHaveAttribute('data-prueba', 'true');
+  });
 
   test('tocar un renglón del libro entra en él', async ({ page, isMobile }) => {
     await page.goto('/');
