@@ -1,7 +1,9 @@
 import '../estilos/libro.css';
 import {
   type CSSProperties,
+  createContext,
   type ReactNode,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -32,6 +34,9 @@ interface Props {
 /** Lo que hace volar las hojas llega después que el texto: mientras tanto, las páginas cambian sin más. */
 let vuelo: typeof import('../hojear.ts') | null = null;
 
+/** Abre el libro por la página donde está algo de su texto. */
+export const AbrirPor = createContext<(nodo: Element) => void>(() => undefined);
+
 /** Con tan poco alto, o en papel, pasar páginas estorba: el texto corre seguido. */
 const SEGUIDO = window.matchMedia('(max-height: 34rem), print');
 /** Lo que hay que deslizar el dedo para pasar la hoja, en píxeles. */
@@ -52,6 +57,8 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
   const pendiente = useRef<{ foto: Foto | null; sentido: Sentido } | null>(null);
   /** Lo primero que se ve: al cambiar el tamaño de la ventana, se sigue leyendo por ahí. */
   const ancla = useRef<Element | null>(null);
+  /** Lo que se pidió ver: hasta que se pase la hoja, el libro sigue abierto por ahí. */
+  const pedido = useRef<Element | null>(null);
 
   const medir = () => {
     const v = ventana.current;
@@ -94,6 +101,9 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
     return Math.floor((left - v.getBoundingClientRect().left + v.scrollLeft + 2) / medir().paso);
   };
 
+  /** La página en la que está el libro, la haya movido quien la haya movido. */
+  const porDonde = () => Math.round((ventana.current?.scrollLeft ?? 0) / medir().paso);
+
   const fotografiarAhora = (sentido: Sentido) =>
     vuelo && paginas.current && !estaQuieto() && !SEGUIDO.matches
       ? vuelo.fotografiar(paginas.current, sentido, medir().dos)
@@ -104,6 +114,7 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
   };
 
   const pasar = (sentido: Sentido) => {
+    pedido.current = null;
     const destino = lugar + sentido;
     if (destino < 0 || destino >= total) {
       const vecino = sentido === 1 ? siguiente : anterior;
@@ -118,15 +129,22 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
   };
 
   // Lo que escuchan los avisos del navegador es siempre lo último.
-  const actual = useRef({ pasar, colocar, lugarDe });
+  const actual = useRef({ pasar, colocar, lugarDe, porDonde });
   useLayoutEffect(() => {
-    actual.current = { pasar, colocar, lugarDe };
+    actual.current = { pasar, colocar, lugarDe, porDonde };
   });
+
+  const abrirPor = useCallback((nodo: Element) => {
+    if (SEGUIDO.matches) return nodo.scrollIntoView({ block: 'center' });
+    pedido.current = nodo;
+    actual.current.colocar(actual.current.lugarDe(nodo));
+  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: solo al cambiar lo que se lee.
   useLayoutEffect(() => {
     const viene = pendiente.current;
     pendiente.current = null;
+    pedido.current = null;
     actual.current.colocar(viene?.sentido === -1 ? Number.POSITIVE_INFINITY : 0);
     if (viene?.foto && paginas.current) vuelo?.volar(paginas.current, viene.foto);
   }, [clave]);
@@ -145,7 +163,7 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
     const control = new AbortController();
     const { signal } = control;
     const seguir = () => {
-      const { current } = ancla;
+      const current = pedido.current ?? ancla.current;
       const donde = current?.isConnected ? actual.current.lugarDe(current) : 0;
       actual.current.colocar(donde);
     };
@@ -153,24 +171,26 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
     tamano.observe(v);
     // Un comentario o un subrayado alargan el texto: cambian las páginas, no por dónde se va.
     const cambios = new MutationObserver(() =>
-      actual.current.colocar(Math.round(v.scrollLeft / Math.max(1, v.clientWidth))),
+      pedido.current ? seguir() : actual.current.colocar(actual.current.porDonde()),
     );
     cambios.observe(t, { childList: true, subtree: true, characterData: true });
     document.fonts.ready.then(() => !signal.aborted && seguir());
+    // Cada letra que llega tarde mueve los renglones, y con ellos las páginas.
+    document.fonts.addEventListener('loadingdone', seguir, { signal });
     SEGUIDO.addEventListener('change', seguir, { signal });
 
     // Al buscar en la página o avanzar con el tabulador, el navegador se mueve solo: se abre por ahí.
     v.addEventListener(
       'focusin',
-      (e) =>
-        e.target instanceof Element && actual.current.colocar(actual.current.lugarDe(e.target)),
+      (e) => {
+        pedido.current = null;
+        if (e.target instanceof Element) actual.current.colocar(actual.current.lugarDe(e.target));
+      },
       { signal },
     );
-    v.addEventListener(
-      'scrollend',
-      () => actual.current.colocar(Math.round(v.scrollLeft / Math.max(1, v.clientWidth))),
-      { signal },
-    );
+    v.addEventListener('scrollend', () => actual.current.colocar(actual.current.porDonde()), {
+      signal,
+    });
 
     window.addEventListener(
       'keydown',
@@ -229,7 +249,7 @@ export function Libro({ clave, rotulo, anterior, siguiente, avance, children }: 
       <div className="libro-paginas" ref={paginas}>
         <div className="libro-ventana" ref={ventana}>
           <div className="libro-texto" ref={texto}>
-            {children}
+            <AbrirPor value={abrirPor}>{children}</AbrirPor>
           </div>
         </div>
       </div>

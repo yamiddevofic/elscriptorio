@@ -26,9 +26,9 @@ import { LIBRO } from './mirada.ts';
 import {
   crearAtril,
   crearCinta,
+  crearCuaderno,
   crearHojaSuelta,
   crearLibros,
-  crearNavaja,
   crearNube,
   crearPluma,
   crearTintero,
@@ -39,10 +39,11 @@ import {
   PLUMA,
 } from './objetos.ts';
 import { crearMuro, type Luz, MURO } from './piedra.ts';
+import { crearSala, type Hueco } from './sala.ts';
 import { cargarLetras } from './tinta.ts';
 
 /** Lo que se puede tocar además del libro. */
-export type Cosa = 'vela' | 'libros' | 'cuaderno';
+export type Cosa = 'vela' | 'antorchas' | 'libros' | 'estantes' | 'cuaderno';
 
 const LARGO_MESA = 60;
 const ANCHO_MESA = 34;
@@ -53,28 +54,24 @@ const AIRE_DE_LA_SALA = { min: [-3.8, 0.1, -1.4], max: [3.8, 3.4, 2.6] } as cons
 const LUGARES = {
   ancha: {
     vela: [-2.7, -0.75],
-    libros: [3.15, -0.6, -0.24],
-    tintero: [2.45, 0.95, 0],
+    libros: [3.2, -1.05, -0.24],
+    cuaderno: [2.72, 0.68, -0.13],
+    tintero: [2.16, -0.42, 0.35],
     luz: { sube: 0.85, fuerza: 1, hacia: [1.5, 1.05] },
-    navaja: [-2.05, 1.72, 0.5],
     hojas: [
       [-2.85, 1.1, 0.3],
       [-2.5, 1.5, -0.08],
-      [3.35, 2, -0.35],
     ],
   },
   alta: {
     vela: [-1.25, 1.95],
     libros: null,
+    cuaderno: [0.72, 2.32, -0.1],
     // La pluma, hacia fuera: hacia dentro taparía el índice.
-    tintero: [1.05, 1.85, 2.7],
+    tintero: [1.42, 1.72, 2.7],
     // El candelero es bajo y está delante del libro: la luz sube para alcanzar las dos páginas.
     luz: { sube: 2.3, fuerza: 1.75, hacia: [1.1, -1.1] },
-    navaja: null,
-    hojas: [
-      [-0.1, 2.5, 0.16],
-      [0.35, 2.75, -0.2],
-    ],
+    hojas: [[-0.55, 2.75, 0.2]],
   },
 } as const;
 
@@ -88,8 +85,9 @@ const AMBIENTE = {
   },
   noche: {
     // Poca luna por la ventana, para que lo oscuro sea azul y no negro.
-    cielo: ['#6a6872', '#24180e', 0.56],
-    general: ['#b9bfd6', 0.18, [-5, 7, 3.4]],
+    cielo: ['#746c6c', '#2a1b0f', 0.66],
+    // La antorcha de la derecha: llega adonde la vela no alcanza.
+    general: ['#ffb271', 0.5, [4.4, 5.2, -0.6]],
     foco: ['#ffc389', 9.5, 1.12, 0.75],
     madera: '#c2a07e',
     sombra: 0.7,
@@ -102,7 +100,7 @@ type Punto = [number, number, number];
 export async function crearMesa(detalle: number, alCambiar: () => void) {
   const grupo = new Group();
   const [veta] = await Promise.all([madera(detalle), cargarLetras()]);
-  const piedra = await crearMuro(detalle);
+  const [piedra, sala] = await Promise.all([crearMuro(detalle), crearSala(veta)]);
   veta.repeat.set(ANCHO_MESA / PASO_DE_MADERA.ancho, LARGO_MESA / PASO_DE_MADERA.largo);
   // Llena casi toda la pantalla: la luz más barata es la que deja mover el resto con soltura.
   const tabla = new MeshLambertMaterial({ map: veta });
@@ -115,7 +113,7 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   const atril = crearAtril(new MeshLambertMaterial({ map: vetaChica, color: color('#a87c58') }));
 
   const lisa = new MeshBasicMaterial();
-  const muro = new Mesh(new PlaneGeometry(MURO.ancho * 3, MURO.alto), lisa);
+  const muro = new Mesh(new PlaneGeometry(MURO.ancho * 3, MURO.alto * 2), lisa);
   const muros = new Map<string, Texture>();
 
   const canto = cantos();
@@ -123,10 +121,10 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   const vela = crearVela();
   const vuelo = pluma();
   const tintero = crearTintero(vuelo);
-  const navaja = crearNavaja();
+  const cuaderno = crearCuaderno();
   const cintas = [crearCinta('#a3241b', 0.06, 1.55), crearCinta('#b3873a', -0.06, 1.25)];
   const escritos = [manuscrito(4), manuscrito(5)] as const;
-  const hojas = [0, 1, 2].map((i) => crearHojaSuelta(i % 2 ? escritos[1] : escritos[0]));
+  const hojas = [0, 1].map((i) => crearHojaSuelta(i % 2 ? escritos[1] : escritos[0]));
   const cielo = new HemisphereLight();
   const general = new DirectionalLight();
   const foco = new SpotLight();
@@ -159,7 +157,7 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   };
   vela.grupo.add(apoyada(1.25, 1.25));
   tintero.grupo.add(apoyada(0.95, 0.95));
-  navaja.add(apoyada(1.5, 0.34));
+  cuaderno.grupo.add(apoyada(1.8, 1.32));
   libros.grupo.add(apoyada(2.1, 1.75));
   atril.add(apoyada(LIBRO.ancho * 3, LIBRO.largo * 1.5, 0, 0.1));
 
@@ -167,10 +165,11 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
     mesa,
     atril,
     muro,
+    sala.grupo,
     libros.grupo,
     vela.grupo,
     tintero.grupo,
-    navaja,
+    cuaderno.grupo,
     ...cintas.map((c) => c.malla),
     ...hojas.map((h) => h.malla),
     cielo,
@@ -192,10 +191,13 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   let cerrada = false;
   let turno = 0;
   let lugares: (typeof LUGARES)[keyof typeof LUGARES] = LUGARES.ancha;
-  const cosas: Record<Cosa, Object3D> = {
-    vela: vela.grupo,
-    libros: libros.grupo,
-    cuaderno: tintero.grupo,
+  /** De lo más cercano a lo más lejano, por si una tapa a otra. */
+  const cosas: Record<Cosa, Object3D[]> = {
+    vela: [vela.grupo],
+    cuaderno: [cuaderno.grupo, tintero.grupo],
+    libros: [libros.grupo],
+    antorchas: sala.tocables.antorchas,
+    estantes: sala.tocables.estantes,
   };
 
   /** De noche la luz sale de la llama, un poco por encima para que las sombras no sean infinitas. */
@@ -224,12 +226,15 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
     return 0.9 * Math.max(0, 1 - (d / 1.5) ** 2);
   };
 
-  /** El muro se ilumina una vez para el día y otra por cada lugar donde quede la vela. */
-  const luzDelMuro = (deNoche: boolean): Luz | null => {
+  /** El muro se ilumina una vez para el día y otra por cada lugar donde queden las llamas. */
+  const luzDelMuro = (deNoche: boolean): { vela: Luz; antorchas: Luz[] } | null => {
     if (!deNoche) return null;
     const l = vela.llama();
-    const [x, y, lejos] = [l.x, l.y, l.z - fondo].map((n) => Math.round(n * 4) / 4) as Punto;
-    return { x, y, lejos };
+    const aCuartos = (n: number) => Math.round(n * 4) / 4;
+    return {
+      vela: { x: aCuartos(l.x), y: aCuartos(l.y), lejos: aCuartos(l.z - fondo) },
+      antorchas: sala.lumbres().map((a) => ({ x: a.x, y: a.y, lejos: a.z })),
+    };
   };
   const claveDeMuro = (deNoche: boolean) => JSON.stringify(luzDelMuro(deNoche));
   const vestirMuro = (mapa: Texture) => {
@@ -259,12 +264,14 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   const respirar = (paso: number, reloj: number, energia: number): boolean => {
     const crece = vela.mover(paso, reloj);
     if (noche) alumbrarDesdeLaLlama(crece, reloj);
+    sala.mover(paso, reloj);
     polvo.mover(paso * (1 + energia), reloj);
     motas.aclarar(enElHaz);
     // Con la llama tiemblan las sombras. De tres en tres cuadros se nota igual y cuesta mucho menos.
     turno = (turno + 1) % 3;
     let movido = noche && turno === 0;
-    for (const algo of [libros, tintero, ...cintas, ...hojas]) movido = algo.mover(paso) || movido;
+    for (const algo of [libros, tintero, cuaderno, ...cintas, ...hojas])
+      movido = algo.mover(paso) || movido;
     return movido;
   };
 
@@ -280,7 +287,8 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       cielo.intensity = a.cielo[2];
       general.color.copy(color(a.general[0]));
       general.intensity = a.general[1];
-      general.position.set(...a.general[2]);
+      const [x, y, z] = a.general[2];
+      general.position.set(x, y, z);
       foco.color.copy(color(a.foco[0]));
       foco.intensity = a.foco[1];
       foco.angle = a.foco[2];
@@ -294,6 +302,7 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
         foco.position.set(-6.4, 7.6, 5.2);
         foco.target.position.set(0.5, 0.2, 0.5);
       }
+      sala.ambientar(noche);
       tabla.color.copy(color(a.madera));
       sombra.opacity = a.sombra;
       const mapa = muros.get(claveDeMuro(noche));
@@ -302,13 +311,14 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       if (cambia) vela.prender(noche);
       estrena = false;
     },
-    /** Dispone las cosas según la forma de la pantalla y dónde acaba la mesa. */
-    disponer(estrecha: boolean, nuevoFondo: number) {
-      fondo = nuevoFondo;
+    /** Dispone las cosas según la forma de la pantalla y lo que se vea del muro. */
+    disponer(estrecha: boolean, hueco: Hueco) {
+      fondo = hueco.fondo;
+      sala.disponer(hueco);
       lugares = LUGARES[estrecha ? 'alta' : 'ancha'];
       const l = lugares;
       mesa.position.z = fondo + LARGO_MESA / 2;
-      muro.position.set(0, MURO.alto / 2, fondo);
+      muro.position.set(0, MURO.alto, fondo);
       vela.grupo.position.set(l.vela[0], 0, Math.max(fondo + 0.6, l.vela[1]));
       vela.disponer(!estrecha);
       libros.grupo.visible = !!l.libros;
@@ -319,13 +329,11 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       tintero.grupo.position.set(l.tintero[0], 0, l.tintero[1]);
       tintero.grupo.rotation.y = l.tintero[2];
       tintero.grupo.scale.setScalar(estrecha ? 0.75 : 1);
-      navaja.visible = !!l.navaja;
-      if (l.navaja) {
-        navaja.position.set(l.navaja[0], 0.03, l.navaja[1]);
-        navaja.rotation.y = l.navaja[2];
-      }
+      cuaderno.grupo.position.set(l.cuaderno[0], 0.004, l.cuaderno[1]);
+      cuaderno.grupo.rotation.y = l.cuaderno[2];
+      cuaderno.grupo.scale.setScalar(estrecha ? 0.86 : 0.84);
       hojas.forEach(({ malla }, i) => {
-        const lugar = l.hojas[i];
+        const lugar = (l.hojas as readonly (readonly [number, number, number])[])[i];
         malla.visible = !!lugar;
         if (!lugar) return;
         malla.position.set(lugar[0], i * 0.012, lugar[1]);
@@ -366,6 +374,8 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       vela.senalar(cosa === 'vela');
       libros.senalar(cosa === 'libros');
       tintero.senalar(cosa === 'cuaderno');
+      cuaderno.senalar(cosa === 'cuaderno');
+      sala.senalar(cosa);
     },
     /** Algo pasa por ahí a esa velocidad y mueve el aire. */
     soplar(de: Punto, velocidad: Punto) {
@@ -381,6 +391,9 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       if (enLaLlama) vela.soplar(velocidad[0] * enLaLlama * 0.06, fuerza * enLaLlama);
       const enLaPluma = cerca(tintero.grupo, 0.7, 1.7);
       if (enLaPluma) tintero.soplar(velocidad[0] * enLaPluma * 0.07);
+      const enElCuaderno = cerca(cuaderno.grupo, 0.1, 1.5);
+      if (enElCuaderno) cuaderno.soplar(fuerza * enElCuaderno * 0.03);
+      if (de[2] < 0) sala.soplar(velocidad[0] * 0.05);
       for (const hoja of hojas) {
         const suya = cerca(hoja.malla, 0, 2);
         if (suya) hoja.soplar(fuerza * suya * 0.035);
@@ -407,6 +420,8 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
     cerrar() {
       cerrada = true;
       libros.cerrar();
+      cuaderno.cerrar();
+      sala.cerrar();
       for (const t of [
         luces.dia,
         luces.noche,

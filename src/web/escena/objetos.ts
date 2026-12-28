@@ -467,37 +467,101 @@ export function crearTintero(vuelo: Texture) {
   };
 }
 
-/** La navaja del copista: corta la pluma y raspa las erratas. */
-export function crearNavaja() {
+const HOJA_DE_CUADERNO = { ancho: 0.66, largo: 0.92 };
+
+/** Una página del cuaderno: renglones, margen y, a la izquierda, unas líneas ya escritas a mano. */
+function paginaDeCuaderno(escrita: boolean) {
+  const { nodo, pincel } = papel(420, 586, escrita ? 21 : 22);
+  pincel.lineWidth = 1.4;
+  pincel.strokeStyle = 'rgb(74 92 130 / 34%)';
+  const renglones = Array.from({ length: 15 }, (_, i) => 78 + i * 33);
+  for (const y of renglones) {
+    pincel.beginPath();
+    pincel.moveTo(26, y);
+    pincel.lineTo(394, y);
+    pincel.stroke();
+  }
+  pincel.strokeStyle = 'rgb(168 58 44 / 52%)';
+  pincel.beginPath();
+  pincel.moveTo(66, 20);
+  pincel.lineTo(66, 566);
+  pincel.stroke();
+  if (escrita) {
+    pincel.font = `italic 400 25px ${LECTURA}`;
+    pincel.fillStyle = '#26304a';
+    const palabras = PAGINAS[1].split(' ');
+    let i = 0;
+    for (const y of renglones.slice(0, 11)) {
+      let linea = '';
+      while (pincel.measureText(`${linea} ${palabras[i % palabras.length]}`).width < 308)
+        linea = `${linea} ${palabras[i++ % palabras.length]}`.trim();
+      pincel.fillText(linea, 76, y - 5);
+    }
+  }
+  return textura(nodo);
+}
+
+/** Un cuaderno abierto por la mitad: tapas de cuero, hojas cosidas y una punta que se levanta. */
+export function crearCuaderno() {
+  const { ancho, largo } = HOJA_DE_CUADERNO;
   const grupo = new Group();
-  const hoja = new Shape();
-  hoja.moveTo(0, -0.045);
-  hoja.lineTo(0.42, -0.05);
-  hoja.quadraticCurveTo(0.6, -0.03, 0.66, 0.055);
-  hoja.quadraticCurveTo(0.4, 0.05, 0, 0.045);
+  const piel = new MeshLambertMaterial({ color: color('#4d2b1c') });
+  const hojas = new MeshLambertMaterial({ color: color('#dccba4') });
   grupo.add(
-    fundir(
-      new MeshStandardMaterial({ color: color('#8f8d88'), roughness: 0.42, metalness: 0.35 }),
-      [
-        new ExtrudeGeometry(hoja, { depth: 0.012, bevelEnabled: false })
-          .rotateX(-Math.PI / 2)
-          .translate(0, 0.035, 0),
-      ],
-    ),
-    fundir(new MeshLambertMaterial({ color: color('#4a2c1a') }), [
-      new CapsuleGeometry(0.052, 0.5, 4, 10)
-        .rotateZ(Math.PI / 2)
-        .scale(1, 0.72, 1)
-        .translate(-0.29, 0.042, 0),
+    fundir(piel, [
+      caja(ancho * 2 + 0.1, 0.028, largo + 0.09, 0, 0.014),
+      new CylinderGeometry(0.03, 0.03, largo + 0.09, 10)
+        .rotateX(Math.PI / 2)
+        .translate(0, 0.022, 0),
     ]),
-    fundir(laton(), [
-      new CylinderGeometry(0.056, 0.056, 0.05, 14)
-        .rotateZ(Math.PI / 2)
-        .scale(1, 0.76, 1)
-        .translate(-0.01, 0.042, 0),
+    fundir(hojas, [
+      caja(ancho - 0.01, 0.05, largo, -ancho / 2 - 0.004, 0.052),
+      caja(ancho - 0.01, 0.05, largo, ancho / 2 + 0.004, 0.052),
     ]),
   );
-  return grupo;
+  const dibujos = [paginaDeCuaderno(true), paginaDeCuaderno(false)];
+  const COLUMNAS = 14;
+  const paginas = dibujos.map((mapa, i) => {
+    const lado = i ? 1 : -1;
+    const forma = new PlaneGeometry(ancho, largo, COLUMNAS, 6)
+      .rotateX(-Math.PI / 2)
+      .translate((lado * ancho) / 2, 0, 0);
+    const malla = new Mesh(forma, new MeshLambertMaterial({ map: mapa }));
+    malla.receiveShadow = true;
+    malla.castShadow = true;
+    grupo.add(malla);
+    return { forma, lado };
+  });
+  const alza = crearResorte(70, 7);
+  const colocar = (n: number) => {
+    for (const { forma, lado } of paginas) {
+      const p = forma.getAttribute('position');
+      for (let i = 0; i < p.count; i++) {
+        const u = Math.abs(p.getX(i)) / ancho;
+        const v = p.getZ(i) / largo + 0.5;
+        // Se hunden hacia el cosido y luego se tienden.
+        const lomo = Math.sin(Math.min(1, u * 1.5) * Math.PI) * 0.034 + Math.min(1, u * 5) * 0.022;
+        const punta = lado === 1 ? Math.max(0, u + v - 1.25) ** 2 * (0.12 + n * 0.75) : 0;
+        p.setY(i, 0.062 + lomo + punta);
+      }
+      p.needsUpdate = true;
+      forma.computeVertexNormals();
+    }
+  };
+  colocar(0);
+  return {
+    grupo,
+    senalar: (si: boolean) => alza.ir(si ? 1 : 0),
+    soplar: (fuerza: number) => alza.empujar(Math.min(5, fuerza * 2.2)),
+    mover(dt: number) {
+      if (alza.quieto()) return false;
+      colocar(Math.max(-0.1, alza.mover(dt)));
+      return true;
+    },
+    cerrar() {
+      for (const d of dibujos) d.dispose();
+    },
+  };
 }
 
 /** El atril: un tablero inclinado con su repisa moldurada, sobre dos costados. */

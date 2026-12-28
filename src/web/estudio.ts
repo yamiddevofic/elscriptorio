@@ -51,6 +51,13 @@ export interface Turno {
 /** La conversación vive en esta pestaña; lo que se conserva de ella es el historial del cuaderno. */
 let turnos: Turno[] = [];
 let siguienteId = 1;
+/**
+ * Los estudios de antes, para poder regresar a ellos con las flechas o el botón del navegador. El
+ * historial guarda solo su número: ni la dirección ni el navegador saben qué se preguntó.
+ */
+const anteriores = new Map<number, Turno[]>();
+const CUANTOS_ANTERIORES = 20;
+let estudio = Date.now();
 let cancelar: (() => void) | null = null;
 const oyentes = new Set<() => void>();
 
@@ -59,8 +66,13 @@ const publicar = (nuevos: Turno[]) => {
   for (const avisar of oyentes) avisar();
 };
 
-const cambiar = (id: number, cambio: (turno: Turno) => Partial<Turno>) =>
-  publicar(turnos.map((t) => (t.id === id ? { ...t, ...cambio(t) } : t)));
+const cambiar = (id: number, cambio: (turno: Turno) => Partial<Turno>) => {
+  const cambiado = (t: Turno) => (t.id === id ? { ...t, ...cambio(t) } : t);
+  if (turnos.some((t) => t.id === id)) return publicar(turnos.map(cambiado));
+  // Una búsqueda puede terminar cuando ya se mira otro estudio.
+  for (const [cual, suyos] of anteriores)
+    if (suyos.some((t) => t.id === id)) anteriores.set(cual, suyos.map(cambiado));
+};
 
 /** Aplica un suceso del asistente a un turno. Es pura para poder probarla sin red. */
 export function aplicar(turno: Turno, suceso: SucesoVista): Partial<Turno> {
@@ -258,9 +270,38 @@ export function detener() {
     cambiar(abierto.id, () => ({ estado: 'detenida', consultando: null, leyendo: null }));
 }
 
-export function empezarDeNuevo() {
+/** Deja aparte la conversación que haya, y abre otra. */
+function cambiarA(nuevo: number, suyos: Turno[]) {
   detener();
-  publicar([]);
+  if (turnos.length) {
+    anteriores.set(estudio, turnos);
+    const [masViejo] = anteriores.keys();
+    if (anteriores.size > CUANTOS_ANTERIORES && masViejo !== undefined) anteriores.delete(masViejo);
+  }
+  anteriores.delete(nuevo);
+  estudio = nuevo;
+  publicar(suyos);
+}
+
+export const empezarDeNuevo = () => cambiarA(Math.max(Date.now(), estudio + 1), []);
+
+/** Lo que se guarda en el historial para volver justo aquí. */
+export interface Visita {
+  estudio: number;
+  turno?: number;
+}
+export const visitaActual = (): Visita => {
+  const turno = turnos.at(-1)?.id;
+  return { estudio, ...(turno !== undefined && { turno }) };
+};
+
+export const seConserva = (visita: Partial<Visita> | null) =>
+  visita?.estudio !== undefined && anteriores.has(visita.estudio);
+
+/** Vuelve al estudio de esa visita, si todavía se conserva. */
+export function retomar(visita: Partial<Visita> | null) {
+  const suyos = visita?.estudio === undefined ? undefined : anteriores.get(visita.estudio);
+  if (visita?.estudio !== undefined && suyos) cambiarA(visita.estudio, suyos);
 }
 
 export const useTurnos = () =>

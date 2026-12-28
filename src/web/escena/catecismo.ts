@@ -52,6 +52,7 @@ interface Suelta {
   dorso: MeshStandardMaterial;
   /** El pliego que queda a la vista con la hoja a la derecha. */
   desde: number;
+  hasta: number;
   vuelo: Vuelo;
   /** Al entrar en el libro pasan por su cuenta: cuánto llevan, contando la espera. */
   sola: number;
@@ -164,6 +165,7 @@ export function crearCatecismo(imprenta: Imprenta, total: number) {
       frente,
       dorso,
       desde: 0,
+      hasta: 0,
       vuelo: crearVuelo(),
       sola: 0,
       libre: true,
@@ -192,17 +194,18 @@ export function crearCatecismo(imprenta: Imprenta, total: number) {
   };
   asentar();
 
-  /** Prepara la hoja que separa el pliego `n` del siguiente. */
-  const separar = (n: number, giro: 0 | 1): Suelta => {
+  /** Prepara la hoja que separa el pliego `n` del siguiente, o de otro más allá si se saltan varios. */
+  const separar = (n: number, giro: 0 | 1, siguiente = n + 1): Suelta => {
     const s = nuevaSuelta();
     s.libre = false;
     s.desde = n;
+    s.hasta = siguiente;
     s.vuelo.coger(giro);
     s.grupo.visible = true;
     vestir(s.frente, imprenta.derecha(n).textura);
-    vestir(s.dorso, imprenta.izquierda(n + 1).textura);
+    vestir(s.dorso, imprenta.izquierda(siguiente).textura);
     vestir(izquierda.material, imprenta.izquierda(n).textura);
-    vestir(derecha.material, imprenta.derecha(n + 1).textura);
+    vestir(derecha.material, imprenta.derecha(siguiente).textura);
     s.hoja.poner({ giro }, ALTURA + 0.004);
     izquierda.esquina.ir(0);
     derecha.esquina.ir(0);
@@ -233,6 +236,14 @@ export function crearCatecismo(imprenta: Imprenta, total: number) {
       enCurso = separar(paso === 1 ? actual : actual - 1, paso === 1 ? 0 : 1);
       if (desde === null) enCurso.vuelo.soltar(paso === 1 ? 1 : 0);
       else cogida = Math.min(1, Math.abs(desde));
+      return true;
+    },
+    /** Abre el libro por ese pliego, de un solo golpe de hojas. */
+    abrirPor(n: number): boolean {
+      if (enCurso || entrando || n === actual || n < 0 || n >= total) return false;
+      const adelante = n > actual;
+      enCurso = separar(Math.min(n, actual), adelante ? 0 : 1, Math.max(n, actual));
+      enCurso.vuelo.soltar(adelante ? 1 : 0);
       return true;
     },
     /** La mano está a esa distancia del lomo, de -1 a 1. */
@@ -321,7 +332,7 @@ export function crearCatecismo(imprenta: Imprenta, total: number) {
         s.grupo.visible = false;
         if (s === enCurso) {
           enCurso = null;
-          actual = s.vuelo.giro() === 1 ? s.desde + 1 : s.desde;
+          actual = s.vuelo.giro() === 1 ? s.hasta : s.desde;
         }
         asentar();
       }

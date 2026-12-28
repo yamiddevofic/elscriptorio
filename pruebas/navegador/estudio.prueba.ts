@@ -170,7 +170,7 @@ test('un número abre su página, y desde ella se pasa a la siguiente', async ({
 
 test('la biblioteca agrupa las demás secciones', async ({ page }) => {
   await page.goto('/biblioteca');
-  await expect(page.locator('.grupos').getByRole('link')).toHaveCount(6);
+  await expect(page.locator('.colecciones h3').getByRole('link')).toHaveCount(6);
   await page.getByRole('link', { name: 'Santos y espiritualidad' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Santos' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Secciones' }).getByRole('link')).toHaveCount(
@@ -178,7 +178,62 @@ test('la biblioteca agrupa las demás secciones', async ({ page }) => {
   );
 });
 
-test('el tema sigue al sistema hasta que la persona lo cambia', async ({ page }) => {
+test('sin elegir nada, se ve oscuro', async ({ browser, baseURL }) => {
+  const contexto = await browser.newContext({ colorScheme: 'light', ...(baseURL && { baseURL }) });
+  const page = await contexto.newPage();
+  await page.goto('/catecismo');
+  await expect(page.locator('html')).toHaveAttribute('data-tema', 'oscuro');
+  await contexto.close();
+});
+
+test('se regresa a lo consultado y se vuelve a adelantar', async ({ page }) => {
+  await page.goto('/catecismo');
+  const regresar = page.getByRole('button', { name: 'Regresar' });
+  const adelantar = page.getByRole('button', { name: 'Adelantar' });
+  await expect(regresar).toBeDisabled();
+  const buscar = (texto: string) =>
+    barra(page)
+      .fill(texto)
+      .then(() => barra(page).press('Enter'));
+  const titulo = (nombre: string) => page.getByRole('heading', { level: 2, name: nombre });
+  await buscar('molinos');
+  await expect(titulo('molinos')).toBeVisible();
+  await buscar('1-3');
+  await expect(page).toHaveURL('/catecismo/1-3');
+  await expect(page.getByText('Segundo párrafo del jardín.')).toBeVisible();
+  await expect(barra(page)).toHaveValue('');
+  await buscar('jardín');
+  await expect(titulo('jardín')).toBeVisible();
+  await expect(titulo('molinos')).toHaveCount(0);
+
+  await regresar.click();
+  await expect(page).toHaveURL('/catecismo/1-3');
+  await regresar.click();
+  await expect(titulo('molinos')).toBeVisible();
+  await expect(titulo('jardín')).toHaveCount(0);
+  await adelantar.click();
+  await adelantar.click();
+  await expect(titulo('jardín')).toBeVisible();
+  await expect(adelantar).toBeDisabled();
+});
+
+test('la letra se agranda en Apariencia y se recuerda', async ({ page }) => {
+  await page.goto('/configuracion/apariencia');
+  const medida = () =>
+    page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const antes = await medida();
+  await page.getByText('Muy grande', { exact: true }).click();
+  await expect.poll(medida).toBeGreaterThan(antes);
+  await page.getByText('Sin serifa', { exact: true }).click();
+  await expect(page.locator('.muestra-letra')).toHaveCSS('font-family', /Schibsted/);
+  await accesible(page);
+  await page.reload();
+  expect(await medida()).toBeGreaterThan(antes);
+  await page.getByRole('radio', { name: 'Con serifa' }).focus();
+  await expect(page.getByRole('radio', { name: 'Muy grande' })).toBeChecked();
+});
+
+test('el tema sigue al sistema cuando se elige, y la elección se recuerda', async ({ page }) => {
   const fondo = () =>
     page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -196,15 +251,17 @@ test('el tema sigue al sistema hasta que la persona lo cambia', async ({ page })
   await page.reload();
   expect(await fondo()).toBe(oscuro);
 
-  // «Como el sistema» borra la preferencia: a partir de ahí lo sigue otra vez.
+  // «Como el sistema» se guarda como las demás: el que viene puesto es el oscuro.
   await page.getByRole('radio', { name: 'Como el sistema' }).check();
   await expect.poll(fondo).toBe(claro);
-  expect(await page.evaluate(() => localStorage.getItem('tema'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('tema'))).toBe('sistema');
 });
 
-test('cada tema abre su pasaje del Catecismo', async ({ page }) => {
+test('cada tema abre su pasaje del Catecismo', async ({ page, isMobile }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'o explorar por temas' }).click();
+  // En el teléfono la portada solo lleva la pregunta y la barra.
+  if (isMobile) await irPorElMenu(page, 'Catecismo');
+  else await page.getByRole('link', { name: 'o explorar por temas' }).click();
   await expect(page).toHaveURL('/catecismo');
   const temas = page.locator('.temas-catecismo .temas').getByRole('link');
   await expect(temas).toHaveCount(6);

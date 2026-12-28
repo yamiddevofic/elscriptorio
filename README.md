@@ -87,13 +87,19 @@ La IA recibe con cada pregunta hasta tres cosas parecidas de tu cuaderno. Puede 
 
 ## Portada
 
-La portada es la mesa de un scriptorio medieval en 3D (`src/web/escena/scriptorio.ts`): un muro de piedra con arcos y, sobre el roble, el Catecismo como un códice abierto por su índice. Se hojea arrastrando la página o con los botones, y tocar un capítulo o buscar algo entra en el libro. La vela cambia el tema claro y oscuro; los libros llevan a la Biblioteca, y el tintero, al Cuaderno. Todo lo que se hace en la mesa tiene también su enlace o su botón, y sin WebGL la portada funciona igual.
+La portada es un scriptorio medieval en 3D (`src/web/escena/scriptorio.ts`): una biblioteca de piedra con estantes, plantas y antorchas y, sobre la mesa de roble, el Catecismo abierto por su índice. Puedes acercarte a la mesa y al libro, hojearlo arrastrando la página y abrirlo por un capítulo; tocar un renglón o buscar algo entra en él. La vela y las antorchas cambian el tema; los libros llevan a la Biblioteca, y el cuaderno, al Cuaderno. Todo tiene también su enlace o su botón, Escape da un paso atrás y sin WebGL la portada funciona igual.
 
 Las hojas, las cintas, la llama y el polvo se mueven con peso y con el aire que levanta la mano. Esa física está en `src/web/escena/fisica.ts`, sin Three.js, y tiene sus propias pruebas. Lo que decide cada parte de la escena está en [ADR-005](docs/decisions/ADR-005-experiencia-visual-y-3d.md).
 
 El botón de pausa detiene la escena, las demás animaciones y el desplazamiento suave, y se recuerda en el navegador. Con «reducir movimiento» en el sistema, todo aparece quieto.
 
 Al bajar, la mesa continúa bajo las hojas de la presentación, al mismo paso que la página, y unas letras componen el grabado. El desplazamiento mueve la animación en los dos sentidos.
+
+## Apariencia y lectura
+
+Viene puesto el tema oscuro. En **Configuración → Apariencia** eliges el tema, el tamaño de la letra, el espacio entre renglones y la letra de los textos. Se guarda en ese navegador.
+
+Las flechas junto a la barra regresan a lo que consultaste antes, sea un numeral, un documento o una búsqueda, y vuelven a adelantar. Las búsquedas se conservan mientras no recargues la página.
 
 ## Leer en el libro
 
@@ -119,6 +125,7 @@ Todas las variables son opcionales y se leen de `.env`.
 | `ANFITRION`, `PUERTO` | `127.0.0.1`, `4310`      | Dirección y puerto. Para la LAN usa una IPv4 privada y un puerto que no use la instancia pública.                                                                          |
 | `CLAVE_RED_LOCAL`     | —                        | Clave de al menos 32 caracteres. Obligatoria al enlazar el modo local a una IP privada o a `0.0.0.0`; protege toda la aplicación con autenticación HTTP básica.            |
 | `URL_PUBLICA`         | —                        | Dirección pública, si la hay. Activa las direcciones absolutas, la vista previa con imagen y `sitemap.xml`                                                                 |
+| `URL_LOCAL`           | —                        | En la instancia pública: dirección de la local en el mismo equipo. Al abrir la pública desde localhost, lleva a ella                                                       |
 | `RUTA_BASE`           | `datos/scriptorio.db`    | Archivo de la base                                                                                                                                                         |
 | `NIVEL_REGISTRO`      | `info`                   | `error`, `aviso`, `info` o `detalle`                                                                                                                                       |
 | `OLLAMA_URL`          | `http://127.0.0.1:11434` | Dirección de Ollama                                                                                                                                                        |

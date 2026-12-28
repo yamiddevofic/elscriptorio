@@ -575,7 +575,6 @@
   /* El menú se abre encima de la página: no la empuja ni mueve lo que se estaba leyendo. */
   .cabecera {
     position: relative;
-    z-index: 6;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
@@ -835,6 +834,11 @@
   border-bottom: 1px solid var(--linea);
 }
 
+/* Solo pasa por encima de Antonio y de su chat con el menú abierto. */
+.cabecera:has(nav[data-abierto="true"]) {
+  z-index: 6;
+}
+
 .cabecera-busqueda {
   order: 1;
   flex: 1 1 20rem;
@@ -845,6 +849,41 @@
 .cabecera-busqueda + nav,
 .cabecera > nav {
   order: 2;
+}
+
+/* Las flechas van con la barra: son dos formas de moverse por lo mismo. */
+.cabecera-busqueda:has(.ir-y-volver) {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ir-y-volver {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ir-y-volver button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--texto);
+}
+
+.ir-y-volver button:hover:enabled {
+  background: color-mix(in srgb, var(--texto) 9%, transparent);
+}
+
+.ir-y-volver button:disabled {
+  opacity: 0.32;
 }
 
 .cabecera-busqueda .campo {

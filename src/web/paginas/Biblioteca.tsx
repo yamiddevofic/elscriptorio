@@ -1,7 +1,15 @@
-import { type CSSProperties, type PointerEvent, useMemo, useState } from 'react';
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type PointerEvent,
+  useMemo,
+  useState,
+} from 'react';
 import { Link } from 'react-router';
 import { Provider } from 'urql';
+import { DOCUMENTOS } from '../../conocimiento/catalogo-fuentes.ts';
 import { colorDeTema } from '../colores.ts';
+import { Documento } from '../componentes/Documento.tsx';
 import { ElDiccionario } from '../componentes/ElDiccionario.tsx';
 import { Cargando, FalloDeCarga } from '../componentes/Estados.tsx';
 import { Estante } from '../componentes/Estante.tsx';
@@ -10,8 +18,8 @@ import { TusRecursos } from '../componentes/TusRecursos.tsx';
 import type { SeccionVista } from '../consultas.ts';
 import { clienteCuaderno } from '../consultas-cuaderno.ts';
 import { useCuaderno } from '../cuaderno.ts';
-import { ANTIGUOS, enPreparacion, type Obra, OFICIALES } from '../estante.ts';
-import { useSecciones } from '../usos.ts';
+import { ANTIGUOS, coleccionDe, enPreparacion, OFICIALES } from '../estante.ts';
+import { useLibroAntiguo, useSecciones } from '../usos.ts';
 
 /** Lo que acompaña al Catecismo, reunido por el uso que se le da. */
 const GRUPOS = [
@@ -45,21 +53,11 @@ export function Biblioteca() {
     onFocus: () => setSenalada(id),
     onBlur: () => setSenalada(null),
   });
-  const lista = (obrasDeLaLista: Obra[]) => (
-    <ul className="obras">
-      {obrasDeLaLista.map(({ id, titulo, detalle, ruta, coleccion }) => (
-        <li key={id} style={{ '--seccion': colorDeTema(coleccion) } as CSSProperties}>
-          <Link to={ruta} viewTransition {...alSenalar(id)}>
-            {titulo}
-          </Link>
-          <small>{detalle}</small>
-        </li>
-      ))}
-    </ul>
-  );
+  const libro = useLibroAntiguo();
+  const colecciones = agrupar(secciones ?? []).flatMap((g) => g.secciones);
 
   return (
-    <div className="hoja biblioteca">
+    <div className="hoja biblioteca en-biblioteca">
       <title>Biblioteca · El Scriptorio</title>
       <header className="biblioteca-cabecera">
         <h1>Biblioteca</h1>
@@ -68,20 +66,66 @@ export function Biblioteca() {
         </p>
         <Estante obras={obras} senalada={senalada} alSenalar={setSenalada} />
       </header>
-      <section>
+      <section className="sala" aria-labelledby="catecismos">
         <header>
-          <h2>Catecismos antiguos</h2>
-          <p className="nota">De dominio público, para leerlos aquí con su texto original.</p>
+          <h2 id="catecismos">Catecismos</h2>
+          <p className="nota">
+            {libro
+              ? 'El antiguo se lee entero aquí; del actual está el índice, que lleva a cada texto oficial.'
+              : 'El que enseña la Iglesia hoy y, a su lado, el que se aprendía de memoria.'}
+          </p>
         </header>
-        {lista(ANTIGUOS)}
+        <ul className="tomos">
+          {ANTIGUOS.map(({ id, titulo, detalle, ruta, lomo }) => (
+            <Tomo
+              key={id}
+              titulo={titulo}
+              detalle={detalle}
+              pie={lomo?.join(', ') ?? ''}
+              ruta={ruta}
+              {...alSenalar(id)}
+            />
+          )).concat(
+            <Tomo
+              key="actual"
+              actual
+              titulo="Catecismo de la Iglesia Católica"
+              detalle={
+                libro ? 'Su índice, con enlace al texto oficial' : 'Completo, numeral a numeral'
+              }
+              pie=""
+              ruta="/catecismo"
+            />,
+          )}
+        </ul>
       </section>
-      <section>
-        <header>
-          <h2>Fuentes oficiales</h2>
-          <p className="nota">Documentos de la Santa Sede, con enlace a cada original.</p>
-        </header>
-        {lista(OFICIALES)}
-      </section>
+      <div className="colecciones">
+        <h2 className="solo-lector">Colecciones</h2>
+        {error && <FalloDeCarga alReintentar={reintentar} />}
+        {cargando && <Cargando texto="Abriendo la biblioteca…" />}
+        {colecciones.map(({ slug, nombre, resumen }) => (
+          <section
+            key={slug}
+            className="sala"
+            aria-labelledby={`coleccion-${slug}`}
+            style={{ '--seccion': colorDeTema(slug) } as CSSProperties}
+          >
+            <header>
+              <h3 id={`coleccion-${slug}`}>
+                <Link to={`/biblioteca/${slug}`} viewTransition {...alSenalar(slug)}>
+                  {nombre}
+                </Link>
+              </h3>
+              <p className="nota">{resumen}</p>
+            </header>
+            <ul className="documentos">
+              {DOCUMENTOS.filter((d) => coleccionDe(d) === slug).map((d) => (
+                <Documento key={d.id} documento={d} {...alSenalar(d.id)} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
       {disponible && (
         <Provider value={clienteCuaderno}>
           <ElDiccionario />
@@ -89,35 +133,30 @@ export function Biblioteca() {
           <TusRecursos />
         </Provider>
       )}
-      <section>
-        <header>
-          <h2>Colecciones</h2>
-          <p className="nota">Están en preparación: ya puedes ver qué reunirá cada una.</p>
-        </header>
-        <div>
-          {error && <FalloDeCarga alReintentar={reintentar} />}
-          {cargando && <Cargando texto="Abriendo la biblioteca…" />}
-          {secciones && (
-            <div className="grupos">
-              {agrupar(secciones).map((grupo) => (
-                <section key={grupo.nombre}>
-                  <h3>{grupo.nombre}</h3>
-                  <ul>
-                    {grupo.secciones.map(({ slug, nombre, resumen }) => (
-                      <li key={slug} style={{ '--seccion': colorDeTema(slug) } as CSSProperties}>
-                        <Link to={`/biblioteca/${slug}`} viewTransition {...alSenalar(slug)}>
-                          <strong>{nombre}</strong>
-                          <span>{resumen}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
     </div>
+  );
+}
+
+interface DatosDeTomo extends Omit<ComponentProps<typeof Link>, 'to'> {
+  titulo: string;
+  detalle: string;
+  /** Lo que lleva estampado al pie de la tapa. */
+  pie: string;
+  ruta: string;
+  actual?: boolean;
+}
+
+/** Un libro de tapa dura, visto de frente. */
+function Tomo({ titulo, detalle, pie, ruta, actual, ...resto }: DatosDeTomo) {
+  return (
+    <li className="tomo" data-actual={actual || undefined}>
+      <Link to={ruta} viewTransition {...resto}>
+        <span className="tapa">
+          <strong>{titulo}</strong>
+          {pie && <span aria-hidden="true">{pie}</span>}
+        </span>
+        <small>{detalle}</small>
+      </Link>
+    </li>
   );
 }

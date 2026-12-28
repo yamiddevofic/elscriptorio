@@ -5,7 +5,15 @@ import { TOTAL_NUMERALES } from '../../src/dominio/catecismo.ts';
 import { leerTramo } from '../../src/dominio/cita.ts';
 import { MAX_RANGO } from '../../src/dominio/intencion.ts';
 import { crearHoja } from '../../src/web/escena/hoja.ts';
-import { APERTURA, encuadrar, LIBRO, mirar, sobreLaMesa } from '../../src/web/escena/mirada.ts';
+import {
+  APERTURA,
+  encuadrar,
+  LIBRO,
+  type Medidas,
+  mirar,
+  sobreElMuro,
+  sobreLaMesa,
+} from '../../src/web/escena/mirada.ts';
 import { libroDeLaMesa } from '../../src/web/pliegos.ts';
 
 const PANTALLAS = [
@@ -16,11 +24,26 @@ const PANTALLAS = [
   { ancho: 844, alto: 390, claro: 230, pie: 320 },
 ];
 const QUIETO = { x: 0, y: 0 };
+/** Dónde está cada vista en esa pantalla, y cuánto se está en ella. */
+const lugar = (medidas: Medidas, mesa = 0, libro = 0) => ({
+  vistas: {
+    sala: encuadrar(medidas),
+    mesa: encuadrar(medidas, 'mesa'),
+    libro: encuadrar(medidas, 'libro'),
+  },
+  mesa,
+  libro,
+});
 
 /** En qué píxel de la pantalla se ve un punto de la escena. */
-function pixel(punto: Vector3, medidas: (typeof PANTALLAS)[number], scroll: number) {
+function pixel(
+  punto: Vector3,
+  medidas: (typeof PANTALLAS)[number],
+  scroll: number,
+  donde = lugar(medidas),
+) {
   const camara = new PerspectiveCamera(APERTURA, 1, 0.05, 80);
-  mirar(camara, encuadrar(medidas), medidas, scroll, QUIETO);
+  mirar(camara, donde, medidas, scroll, QUIETO);
   camara.updateMatrixWorld();
   const { x, y } = punto.clone().project(camara);
   return { x: ((x + 1) / 2) * medidas.ancho, y: ((1 - y) / 2) * medidas.alto };
@@ -37,6 +60,31 @@ describe.each(PANTALLAS)('en $ancho × $alto', (medidas) => {
     const centro = pixel(new Vector3(0, LIBRO.alto, 0), medidas, 0);
     expect(centro.y).toBeGreaterThan(caja.arriba);
     expect(centro.y).toBeLessThan(caja.abajo);
+  });
+
+  it('de cerca el libro crece y sigue a la vista', () => {
+    const lejos = encuadrar(medidas).caja;
+    const ancho = (c: typeof lejos) => c.derecha - c.izquierda;
+    const mesa = encuadrar(medidas, 'mesa').caja;
+    const libro = encuadrar(medidas, 'libro').caja;
+    expect(ancho(mesa)).toBeGreaterThan(ancho(lejos));
+    expect(libro.izquierda).toBeGreaterThanOrEqual(0);
+    expect(libro.derecha).toBeLessThanOrEqual(medidas.ancho);
+    // La cámara va adonde se calculó: el lomo cae donde dice la caja.
+    const { x, y } = pixel(new Vector3(0, LIBRO.alto, 0), medidas, 0, lugar(medidas, 1, 1));
+    expect(y).toBeGreaterThan(libro.arriba);
+    expect(y).toBeLessThan(libro.abajo);
+    const lomo = medidas.ancho < 700 ? libro.izquierda : medidas.ancho / 2;
+    // Las páginas se abomban: el lomo queda algo más hondo que las esquinas.
+    expect(Math.abs(x - lomo)).toBeLessThan(12);
+  });
+
+  it('sabe qué punto del muro se ve en cada píxel', () => {
+    const [px, py, fondo] = [medidas.ancho * 0.7, medidas.alto * 0.1, -3];
+    const { x, y } = sobreElMuro(px, py, fondo, encuadrar(medidas), medidas);
+    const vuelta = pixel(new Vector3(x, y, fondo), medidas, 0);
+    expect(vuelta.x).toBeCloseTo(px, 1);
+    expect(vuelta.y).toBeCloseTo(py, 1);
   });
 
   it('al dejar atrás la portada, la mesa avanza lo mismo que la página', () => {

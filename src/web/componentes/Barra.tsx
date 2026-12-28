@@ -7,7 +7,7 @@ import { interpretar, MAX_TEXTO } from '../../dominio/intencion.ts';
 import { cliente } from '../cliente.ts';
 import { DESTINO, type DestinoVista, SUGERENCIAS, type SugerenciaVista } from '../consultas.ts';
 import { useCuaderno } from '../cuaderno.ts';
-import { empezarDeNuevo, enviar } from '../estudio.ts';
+import { empezarDeNuevo, enviar, type Visita, visitaActual } from '../estudio.ts';
 import { useNombreIaPropia } from '../ia-propia.ts';
 import { crearInvestigacion } from '../investigaciones.ts';
 import { destinoDe } from '../mensajes-ia.ts';
@@ -114,12 +114,12 @@ export function Barra({ portada = false }: { portada?: boolean }) {
   }, [mostrar]);
 
   /** Desde la portada se llega entrando en el libro. */
-  const irA = async (ruta: string) => {
+  const irA = async (ruta: string, visita?: Visita) => {
     setAbierta(false);
     campo.current?.blur();
-    const entro = portada && (await entrarAlLibro());
+    const entro = pathname === '/' && (await entrarAlLibro());
     setTexto('');
-    navegar(ruta, { viewTransition: !entro });
+    navegar(ruta, { viewTransition: !entro, state: visita });
   };
   const abrirHallazgo = (h: Hallazgo) => irA(rutaDe(h));
   const mandar = (modo: 'consulta' | 'pregunta') => {
@@ -130,7 +130,9 @@ export function Barra({ portada = false }: { portada?: boolean }) {
     if (pathname !== '/estudio') empezarDeNuevo();
     // La respuesta se va buscando mientras se entra en el libro.
     enviar(consulta, modo, seccionDeRuta(pathname));
-    if (pathname !== '/estudio') return irA('/estudio');
+    if (pathname !== '/estudio') return irA('/estudio', visitaActual());
+    // Cada consulta es una parada: con las flechas se vuelve a la anterior.
+    navegar('/estudio', { state: visitaActual(), preventScrollReset: true });
     setTexto('');
     setAbierta(false);
   };

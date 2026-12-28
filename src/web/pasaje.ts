@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from 'react';
 import { type Adjunto, adjuntar } from '../dominio/adjunto.ts';
+import { almacen } from './almacen.ts';
 
 /** Un pasaje del Catecismo con el que se va a hacer algo. */
 export interface Pasaje {
@@ -44,25 +44,6 @@ export interface Fragmento {
 /** Un trozo seleccionado de algo propio o de un catecismo antiguo: lo marcado con `data-origen`. */
 export interface TextoActivo extends Adjunto {
   lugar: PasajeActivo['lugar'];
-}
-
-function almacen<T>() {
-  let valor: T | null = null;
-  const oyentes = new Set<() => void>();
-  const suscribir = (avisar: () => void) => {
-    oyentes.add(avisar);
-    return () => oyentes.delete(avisar);
-  };
-  const leer = () => valor;
-  return {
-    leer,
-    poner(nuevo: T | null) {
-      if (nuevo === valor) return;
-      valor = nuevo;
-      for (const avisar of oyentes) avisar();
-    },
-    usar: () => useSyncExternalStore(suscribir, leer),
-  };
 }
 
 export const activo = almacen<PasajeActivo>();

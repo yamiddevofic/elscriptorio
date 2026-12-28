@@ -7,6 +7,7 @@ const CLAVE = 'tema';
 const raiz = document.documentElement;
 const oyentes = new Set<() => void>();
 
+/** Sin elegir nada se ve oscuro, es la hora de la vela: lo pone `public/tema.js` antes de pintar. */
 const actual = (): Preferencia => PREFERENCIAS.find((p) => p === raiz.dataset.tema) ?? 'sistema';
 
 /** La barra del navegador móvil acompaña al fondo de la página. */
@@ -21,8 +22,7 @@ function fijar(preferencia: Preferencia) {
   if (propia) raiz.dataset.tema = preferencia;
   else delete raiz.dataset.tema;
   try {
-    if (propia) localStorage.setItem(CLAVE, preferencia);
-    else localStorage.removeItem(CLAVE);
+    localStorage.setItem(CLAVE, preferencia);
   } catch {
     // Sin almacenamiento, la elección dura lo que dure la pestaña.
   }

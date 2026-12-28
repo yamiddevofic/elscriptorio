@@ -8,6 +8,10 @@ export const test = base.extend<{ sinErrores: undefined; conEscena: boolean }>({
   // página abierta a la vez. Solo la encienden las pruebas que tratan de ella.
   conEscena: [false, { option: true }],
   page: async ({ page, conEscena }, usar) => {
+    // El oscuro viene puesto; aquí se sigue al sistema para poder probar los dos.
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('tema')) localStorage.setItem('tema', 'sistema');
+    });
     if (!conEscena)
       await page.addInitScript(() => {
         const original = HTMLCanvasElement.prototype.getContext;

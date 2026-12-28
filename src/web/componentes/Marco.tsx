@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router';
+import { cercania, sinBarra } from '../acercarse.ts';
 import { useCuaderno } from '../cuaderno.ts';
 import { frenar } from '../desplazamiento.ts';
 import { levantarTelon } from '../telon.ts';
@@ -7,6 +8,7 @@ import { useRutaCatecismo } from '../usos.ts';
 import { Barra } from './Barra.tsx';
 import { Emblema } from './Emblema.tsx';
 import { Herramientas } from './Herramientas.tsx';
+import { IrYVolver } from './IrYVolver.tsx';
 import { Pie } from './Pie.tsx';
 import { Scrib } from './Scrib.tsx';
 
@@ -22,6 +24,9 @@ export function Marco() {
   const visita = useRef(key);
   const regresoConfiguracion = useRef('/');
   const [menuMovil, setMenuMovil] = useState(false);
+  const cerca = cercania.usar();
+  const abajo = sinBarra.usar();
+  const conBarra = pathname !== '/' || !!cerca || !!abajo;
   const configuracionAbierta =
     pathname === '/configuracion' || pathname.startsWith('/configuracion/');
 
@@ -29,8 +34,10 @@ export function Marco() {
   useLayoutEffect(() => {
     if (visita.current === key) return;
     visita.current = key;
+    // Otra consulta del mismo estudio: la página ya va de camino a ella.
+    if (pathname === '/estudio' && anterior.current === pathname) return;
     frenar();
-  }, [key]);
+  }, [key, pathname]);
 
   // En la portada lo levanta el scriptorio, cuando está completo.
   useLayoutEffect(() => {
@@ -80,7 +87,7 @@ export function Marco() {
       <a className="saltar" href="#contenido">
         Ir al contenido
       </a>
-      <header className="cabecera">
+      <header className="cabecera" data-fija={(pathname === '/' && abajo) || undefined}>
         <Link to="/" className="marca" viewTransition>
           <Emblema />
           <span>El Scriptorio</span>
@@ -150,8 +157,9 @@ export function Marco() {
             </span>
           </NavLink>
         </nav>
-        {pathname !== '/' && (
+        {conBarra && (
           <div className="cabecera-busqueda">
+            {pathname !== '/' && <IrYVolver />}
             <Barra />
           </div>
         )}

@@ -120,6 +120,9 @@ test('el historial no repite, se filtra y se borra', async ({ page }) => {
   await enviar(page, 'molinos');
   await expect(page.locator('.numeral').first()).toBeVisible();
   await enviar(page, 'Molinos');
+  // Que termine y quede guardada antes de irse.
+  await expect(page.locator('.turno').nth(1).locator('.numeral').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
   await page.goto('/cuaderno/historial');
   const entradas = page.locator('.dia li');
   await expect(entradas.filter({ hasText: /molinos/i })).toHaveCount(1);

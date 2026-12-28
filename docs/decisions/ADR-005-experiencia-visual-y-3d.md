@@ -1,6 +1,6 @@
 # ADR-005: Experiencia visual y movimiento
 
-**Estado:** Revisado a petición del responsable; la última vez, el 27 de diciembre de 2026
+**Estado:** Revisado a petición del responsable; la última vez, el 28 de diciembre de 2026
 **Fecha:** 25 de diciembre de 2026
 
 ## Contexto
@@ -27,13 +27,19 @@ El 27 de diciembre de 2026 pidió que la portada fuera un scriptorio de verdad, 
 
 Al verlo, ese mismo día pidió una estética más medieval, sin perder el estilo ni los detalles, y que la física, la coherencia y la interacción fueran más realistas e inmersivas. Esto sustituye, para la escena y las páginas de lectura, a la indicación del día 25 de evitar la estética medieval. La interfaz sigue siendo neutra.
 
+El 28 de diciembre de 2026 pidió poder acercarse a la mesa y al libro y abrirlo por un capítulo; un fondo de biblioteca con estantes, plantas, antorchas y un letrero de madera; un cuaderno con su pluma en lugar de la navaja; el tema oscuro por defecto; ajustes de lectura; en el teléfono, solo la pregunta y la barra; menos botones a la vista; una Biblioteca que parezca hecha de documentos; que el Catecismo público se recorra como el local; y poder regresar y adelantar en lo consultado.
+
 ## Decisión
 
 **Interfaz neutra.** Blanco, negro y grises. El color se reserva para distinguir las partes del Catecismo. Los valores están en `estilos/variables.css` y una prueba comprueba su contraste en los dos temas.
 
-**Dos letras.** Schibsted Grotesk en la interfaz y en las respuestas de la IA; Literata solo en el texto del Catecismo. Así se distingue a simple vista lo que dice la fuente de lo que redacta la máquina.
+**Dos letras para leer.** Schibsted Grotesk en la interfaz y en las respuestas de la IA; Literata solo en el texto del Catecismo. Así se distingue a simple vista lo que dice la fuente de lo que redacta la máquina. La gótica Pirata One (OFL 1.1, 8 KB) solo talla el letrero de la portada.
 
-**Tema claro y oscuro.** Sigue al sistema. Se cambia en Configuración, Apariencia, y la elección se guarda en el navegador. `public/tema.js` la aplica antes de pintar, para que no haya un destello.
+**Tema oscuro, claro o el del sistema.** Viene puesto el oscuro. Se cambia en Configuración, Apariencia, y la elección se guarda en el navegador. `public/tema.js` la aplica antes de pintar, para que no haya un destello.
+
+**Ajustes de lectura.** En Apariencia se eligen el tamaño de la letra, el espacio entre renglones y si los textos llevan serifa, con una muestra al lado. Se guardan en el navegador y se aplican antes de pintar, como el tema.
+
+**Regresar y adelantar.** Dos flechas junto a la barra recorren lo consultado: numerales, documentos y búsquedas. Usan el historial de la pestaña, igual que los botones del navegador. Se conservan en memoria los últimos 20 estudios; el historial guarda solo su número, para que lo preguntado no quede en la dirección. Al recargar se pierden.
 
 **Cada cosa en su lugar.** Ninguna página hace el trabajo de otra:
 
@@ -41,33 +47,39 @@ Al verlo, ese mismo día pidió una estética más medieval, sin perder el estil
 |---|---|
 | Portada | Preguntar o buscar; debajo, qué es El Scriptorio y qué contiene |
 | Catecismo | El índice del libro y los seis temas para empezar |
-| Biblioteca | Investigar: las investigaciones propias, los documentos de la Santa Sede y las seis colecciones |
+| Biblioteca | Los catecismos y las seis colecciones, cada una con sus documentos; en local, además, el diccionario, las investigaciones y los recursos |
 | Preguntas frecuentes | Dudas sobre las fuentes, Antonio y los datos |
 | Contacto | Correo, WhatsApp y formulario de PQRS |
 | Configuración | Conexión con IA, Búsqueda y Apariencia, cada una en su apartado |
 
 **Icono de la aplicación.** Un escritorio con un libro abierto y una pluma, en trazo negro sobre blanco.
 
-**La portada es la mesa del scriptorio.** Una mesa de roble ante un muro de sillares con arcos ojivales ciegos. De día entra el sol por una ventana; en el tema oscuro alumbra una vela. Está en `src/web/escena/`.
+**La portada es la mesa del scriptorio.** Una mesa de roble ante un muro de sillares, con estantes de libros, plantas, antorchas y un letrero de madera que dice «El Scriptorio». De día entra el sol por una ventana; en el tema oscuro alumbra una vela. Está en `src/web/escena/`.
 
 | Qué hay | Qué hace |
 |---|---|
 | El Catecismo, abierto por su índice | Se hojea arrastrando o con los botones. Al acercar el puntero al borde, la esquina se despega. Tocar un renglón entra en el libro y abre ese capítulo |
 | La vela | Cambia entre el tema claro y el oscuro: se enciende, o se apaga y echa humo |
 | Los libros apilados | Llevan a la Biblioteca. Al señalarlos se separan un poco |
-| El tintero con su pluma, donde el cuaderno está habilitado | Lleva al Cuaderno |
+| Las antorchas | Lo mismo que la vela |
+| Los estantes | Lo mismo que los libros |
+| El cuaderno con su pluma, donde está habilitado | Lleva al Cuaderno |
+
+- **Acercarse.** Hay tres distancias: la sala, la mesa y el libro. Se avanza tocando la mesa o el libro, o con un solo mando al pie de la portada, que en cada distancia ofrece solo lo que sirve ahí. Escape deshace el camino. Al acercarse, el título se aparta y la barra pasa a la cabecera. Desde la mesa, **Capítulos** abre el índice y el libro se abre por el elegido.
+- **En el teléfono** quedan la pregunta, la barra y el scriptorio entero. La primera vez que se toca el libro, se acerca; el globo de Antonio no aparece en la portada, para no taparlo.
+- **La luz de los muebles está precalculada** por vértice (`horno.ts`), no con más focos: así los estantes no cuestan cuadros.
 
 - **Entrar en el libro.** Al buscar, preguntar o tocar un capítulo desde la portada, la cámara baja hasta la página y su papel llena la pantalla. Detrás ya está la página de destino, del mismo color. Dura menos de dos segundos y no retrasa la búsqueda, que sale al mismo tiempo.
 - **El índice es de verdad.** Sale de `indice.ts` (`pliegos.ts` lo reparte en páginas). En la instalación pública el libro es el de Astete, porque es el que allí se puede leer (ADR-013).
 - **Nada solo con el ratón.** Todo lo que hace la escena tiene su enlace o botón fuera de ella. Para el teclado y los lectores de pantalla, el lienzo no existe.
-- **Un taller medieval, sin recargar.** El libro es un códice de tapas de cuero, con cantoneras, broches y dos cintas de registro. Sus páginas son de pergamino, con pauta, hiedra en los márgenes y letras rubricadas en rojo y azul. Alrededor hay un cirio en su candelero, libros de tapas gofradas, un tintero de barro, una pluma, la navaja del copista y hojas con el prólogo de san Juan en latín. El adorno no lleva texto propio ni copia ningún manuscrito, y el centro del muro queda liso, que es donde se lee.
+- **Un taller medieval, sin recargar.** El libro es un códice de tapas de cuero, con cantoneras, broches y dos cintas de registro. Sus páginas son de pergamino, con pauta, hiedra en los márgenes y letras rubricadas en rojo y azul. Alrededor hay un cirio en su candelero, libros de tapas gofradas, un tintero de barro, un cuaderno con su pluma y hojas con el prólogo de san Juan en latín. El adorno no lleva texto propio ni copia ningún manuscrito, y el centro del muro queda liso, que es donde se lee.
 - **La luz sale de donde se ve.** De día, sombras y relieve del muro obedecen a la misma ventana. De noche, a la llama: si tiembla, tiemblan las sombras. En el teléfono la vela es baja y su luz se sube para que las dos páginas se lean.
 - **Lo que se mueve tiene peso** (`fisica.ts`, sin Three.js y con sus pruebas):
   - La hoja sigue justo al dedo por donde se la cogió. Soltada, cae al lado al que se inclina; si lleva impulso, sigue. Al levantarla se comba hacia delante y al caer, el aire la retrasa y la frena.
   - Las cintas cuelgan, saltan la repisa del atril y se apoyan en la mesa.
   - La mano y las hojas mueven el aire: se ladea la llama, se balancea la pluma, se levantan las esquinas sueltas y se aparta el polvo. El polvo solo se ve donde le da la luz.
 - **Todo se dibuja en el momento:** la piedra, la madera, el pergamino, el cuero y las páginas se generan en el navegador (`piedra.ts`, `materia.ts`, `ornamento.ts`, `imprenta.ts`). No hay fotografías ni modelos que descargar ni derechos que comprobar.
-- **Título y barra legibles.** Antes no se dibujaba nada detrás de ellos. Ahora hay piedra o madera, y una prueba de navegador mide el contraste real de cada texto sobre lo dibujado, en los dos temas: 4,5:1 o más. Por eso los enlaces de la cabecera van en tinta en la portada, y no en el gris de las demás páginas: el gris se perdía sobre la sombra de los arcos.
+- **Título y barra legibles.** Antes no se dibujaba nada detrás de ellos. Ahora hay piedra o madera, y una prueba de navegador mide el contraste real de cada texto sobre lo dibujado, en los dos temas: 4,5:1 o más. Por eso los enlaces de la cabecera van en tinta en la portada, y no en el gris de las demás páginas: el gris se perdía sobre la piedra.
 - **Quieta, es un dibujo.** Con «reducir movimiento» o en pausa, la mesa se dibuja una vez con todo en su sitio. Una prueba comprueba que de noche la luz sale de la vela desde ese primer dibujo.
 - **Sin WebGL** queda un fondo liso con la mesa hecha en CSS, y todo funciona igual.
 - **Se adapta al equipo:** mide lo que tarda cada cuadro y, si no llega, baja la resolución y el detalle. Se detiene al salir de la vista.
@@ -82,6 +94,10 @@ Al verlo, ese mismo día pidió una estética más medieval, sin perder el estil
 - **Al enfocar o buscar algo** que está en otra página, el libro se abre por ella.
 - **Con poco alto** (un teléfono apaisado) o al imprimir, el texto corre seguido, sin páginas.
 - **La interfaz neutra se conserva** fuera del papel. Lo que cambia es el fondo; las letras, los colores de las partes y los controles son los de siempre, y el contraste sobre el papel también se comprueba.
+
+**La Biblioteca, en muebles.** Cada colección es un mueble de madera con sus documentos como pliegos, con el tipo, el título, quién lo firma y el año. Los catecismos son dos tomos encuadernados. Todo es CSS (`estilos/documentos.css`). En público dice qué se lee entero allí y qué lleva al texto oficial.
+
+**El mismo recorrido en los dos catecismos** (`componentes/ExploradorCatecismo.tsx`): por tema o por capítulo. En público es el de Astete, con sus propios temas; donde ese libro no trata un asunto como el actual, no se le pone el nombre de hoy.
 
 **Pie.** Solo en la portada: marca, enlaces, avisos y autoría.
 
@@ -153,6 +169,19 @@ Cuadros por segundo a 1440 × 900 en la Intel UHD 620, con la ventana sin mostra
 | Primera hoja, mientras se ajusta la resolución | 23–25 | 18–19 |
 | Las siguientes | 41–44 | 17–30 |
 | Al bajar | 27–40 | 16–36 |
+
+**Con el fondo de biblioteca y las tres distancias (28 de diciembre de 2026),** compilado, a 1440 × 900, de noche y con el equipo ocupado (carga entre 6 y 7):
+
+| Qué | Resultado |
+|---|---|
+| JavaScript inicial, comprimido | 168,5 KB de 170 |
+| Hasta que aparece la escena | Unos 6 s |
+| Pasar una hoja de cerca | 36–40 cuadros por segundo |
+| Acercarse a la mesa y al libro | 35 y 43 |
+| Al bajar, la primera vez, mientras se ajusta la resolución | 13–18 |
+| Al bajar, la segunda | 18–29 |
+
+Falta repetirlo con el equipo libre para compararlo con la tabla anterior.
 
 **La meta de 30 no se cumple siempre:** falla en el primer segundo, en algunos tramos al bajar y cuando otros programas ocupan el equipo. Si no llega, la escena baja su resolución; si aun así va muy lenta, queda como un dibujo quieto. **No se ha medido en un teléfono real.**
 

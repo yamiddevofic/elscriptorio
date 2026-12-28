@@ -14,6 +14,13 @@ describe('catecismo de Astete', () => {
     expect(Object.keys(contenido)).toEqual(secciones?.map((s) => s.id));
     for (const bloques of Object.values(contenido)) expect(bloques.length).toBeGreaterThan(20);
   });
+  it('cada capítulo del índice abre un título del texto, y ninguna sección se queda fuera', () => {
+    const { partes = [], secciones = [] } = catecismoAntiguo('astete') ?? {};
+    const entradas = partes.flatMap((p) => p.entradas);
+    for (const { titulo, seccion, bloque = 0 } of entradas.filter((e) => e.bloque !== undefined))
+      expect(contenido[seccion]?.[bloque]?.[0], titulo).toBe('titulo');
+    expect([...new Set(entradas.map((e) => e.seccion))]).toEqual(secciones.map((s) => s.id));
+  });
   it('no arrastra marcas de la transcripción ni restos de la digitalización', () => {
     for (const [tipo, texto] of Object.values(contenido).flat()) {
       expect(['titulo', 'pregunta', 'respuesta', 'parrafo']).toContain(tipo);
@@ -46,7 +53,7 @@ describe('páginas para buscadores', () => {
     muestraTexto: false,
     modoLocal: false,
     urlPublica: 'https://ejemplo.test',
-    plantilla: '<head><title>x</title></head>',
+    plantilla: () => '<head><title>x</title></head>',
   });
   it('el mapa lleva a lo que se puede leer entero aquí', () => {
     const mapa = paginas.sitemap() ?? '';

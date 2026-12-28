@@ -1,5 +1,8 @@
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { type DocumentNode, print } from 'graphql';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Asistente } from '../../src/ia/asistente.ts';
 import type { Vuelta } from '../../src/ia/puerto.ts';
 import { abrirBase } from '../../src/persistencia/base.ts';
@@ -46,7 +49,16 @@ const asistente: Asistente = {
   },
 };
 
-function crear({ modoLocal = true, produccion = true } = {}) {
+function crear({
+  modoLocal = true,
+  produccion = true,
+  ...mas
+}: {
+  modoLocal?: boolean;
+  produccion?: boolean;
+  carpetaWeb?: string;
+  urlLocal?: string;
+} = {}) {
   const base = abrirBase(':memory:');
   guardarCatecismo(base, FUENTE, NUMERALES);
   const catecismo = repositorioCatecismo(base);
@@ -67,6 +79,7 @@ function crear({ modoLocal = true, produccion = true } = {}) {
     modoLocal,
     registro: crearRegistro('detalle', (l) => lineas.push(l)),
     produccion,
+    ...mas,
   });
 }
 let app: ReturnType<typeof crear>;
@@ -250,5 +263,44 @@ describe('protección', () => {
       secciones: 7,
       numerales: NUMERALES.length,
     });
+  });
+});
+
+describe('la interfaz construida', () => {
+  let carpeta = '';
+  const escribir = (archivo: string, fecha: number) => {
+    const ruta = join(carpeta, 'index.html');
+    writeFileSync(ruta, `<html><head><script src="/assets/${archivo}"></script></head></html>`);
+    utimesSync(ruta, fecha, fecha);
+  };
+  const abrir = async (aplicacion: typeof app, url: string) => aplicacion.request(url);
+
+  beforeEach(() => {
+    carpeta = mkdtempSync(join(tmpdir(), 'scriptorio-web-'));
+    escribir('vieja.js', 1000);
+  });
+  afterEach(() => rmSync(carpeta, { recursive: true, force: true }));
+
+  it('al compilar de nuevo sirve la última, sin reiniciar', async () => {
+    const aplicacion = crear({ carpetaWeb: carpeta });
+    const url = 'http://127.0.0.1:4311/configuracion';
+    expect(await (await abrir(aplicacion, url)).text()).toContain('vieja.js');
+    escribir('nueva.js', 2000);
+    expect(await (await abrir(aplicacion, url)).text()).toContain('nueva.js');
+    // Durante la compilación el archivo no está: sigue la que había.
+    rmSync(join(carpeta, 'index.html'));
+    expect(await (await abrir(aplicacion, url)).text()).toContain('nueva.js');
+  });
+
+  it('abrir la pública por localhost lleva a la completa, y por su dominio no', async () => {
+    const urlLocal = 'http://127.0.0.1:4311';
+    const publica = crear({ modoLocal: false, carpetaWeb: carpeta, urlLocal });
+    const porLocalhost = await abrir(publica, 'http://localhost:4310/biblioteca');
+    expect(porLocalhost.status).toBe(302);
+    expect(porLocalhost.headers.get('Location')).toBe(`${urlLocal}/biblioteca`);
+    expect((await abrir(publica, 'https://ejemplo.org/biblioteca')).status).toBe(200);
+    expect((await abrir(publica, 'http://127.0.0.1:4310/salud')).status).toBe(200);
+    const sola = crear({ modoLocal: false, carpetaWeb: carpeta });
+    expect((await abrir(sola, 'http://localhost:4310/')).status).toBe(200);
   });
 });

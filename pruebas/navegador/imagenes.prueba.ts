@@ -133,8 +133,8 @@ test('avisa si falta el texto o el archivo no es una imagen', async ({ page }) =
 });
 
 test('un numeral se comenta solo con una imagen', async ({ page }) => {
-  await page.goto('/catecismo/3');
-  await page.getByRole('button', { name: 'Comentar el numeral 3' }).click();
+  await page.goto('/catecismo/2');
+  await page.getByRole('button', { name: 'Comentar el numeral 2' }).click();
   const dialogo = page.getByRole('dialog');
   await dialogo.getByLabel('Añadir imágenes').setInputFiles(FOTO);
   await expect(dialogo.locator('.adjuntas li')).toHaveCount(1);

@@ -30,6 +30,7 @@
     "@anthropic-ai/sdk": "1.25.0",
     "@fontsource-variable/literata": "5.3.1",
     "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@fontsource/pirata-one": "6.0.0",
     "@hono/node-server": "2.2.0",
     "@pothos/core": "4.18.2",
     "@urql/core": "6.0.4",

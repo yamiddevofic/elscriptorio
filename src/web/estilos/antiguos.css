@@ -1,20 +1,9 @@
 /* Lectura de los catecismos antiguos: preguntas y respuestas breves, en columna de libro. */
 
-.antiguo:not(.lectura) {
-  max-width: 45.5rem;
-}
-
-.antiguo-secciones {
-  margin-block: 1.75rem;
-  padding: 0;
-  list-style: none;
-  border-bottom: 1px solid var(--linea);
-}
-
-.antiguo-secciones li {
-  padding-block: 0.85rem;
+.antiguo-origen {
+  max-width: 64ch;
+  padding-top: 1.5rem;
   border-top: 1px solid var(--linea);
-  line-height: 1.45;
 }
 
 .antiguo-texto {

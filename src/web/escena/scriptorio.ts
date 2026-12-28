@@ -18,8 +18,21 @@ import { alEntrar } from '../umbral.ts';
 import { crearCatecismo } from './catecismo.ts';
 import { abrirImprenta } from './imprenta.ts';
 import { type Cosa, crearMesa } from './mesa.ts';
-import { APERTURA, encuadrar, LIBRO, mirar, POR_PIXEL, sobreLaMesa } from './mirada.ts';
+import {
+  APERTURA,
+  type Encuadre,
+  encuadrar,
+  fondoDeLaMesa,
+  LIBRO,
+  type Medidas,
+  mirar,
+  POR_PIXEL,
+  sobreElMuro,
+  sobreLaMesa,
+  type Vista,
+} from './mirada.ts';
 import { abrirPintor, DENSIDAD_MINIMA } from './pintor.ts';
+import { CUERPO } from './sala.ts';
 
 /** Por encima de esto, en milisegundos por cuadro, se baja la resolución; o se deja quieto. */
 const LENTO = 30;
@@ -41,22 +54,34 @@ const MANO = { alto: 0.55, rapida: 9 };
 const JUNTO_AL_BORDE = 0.62;
 /** Lo que hay que mover el puntero para que sea arrastrar y no tocar. */
 const ARRASTRE = 7;
+/** Hasta dónde se puede girar la cabeza arrastrando la mesa, en radianes. */
+const ALREDEDOR = { x: 0.42, y: 0.17, porPixel: 0.0016 };
+/** Lo que tarda en caer una hoja que se pasa sola, en segundos. */
+const PASAR = 0.95;
+/** Con qué prisa se llega a una vista nueva. */
+const ACERCARSE = 3.4;
 
 export interface Encargo {
   libro: LibroDeLaMesa;
   /** Lo que se lee sobre la pared: el libro va debajo. */
   contenido: Element[];
+  /** De eso, lo que no lleva fondo propio: los estantes empiezan a sus lados y el letrero, encima. */
+  rotulos: Element[];
   /** Las hojas de la página, para que parezcan apoyadas en la mesa. */
   hojas: () => Element[];
   rotulo: HTMLElement;
   nombres: Partial<Record<Cosa, string>>;
   ir(ruta: string): void;
   tocar(cosa: Cosa): void;
+  acercar(vista: 'mesa' | 'libro'): void;
 }
 
 /** Lo que React puede pedirle a la escena. */
 export interface Scriptorio {
   pasar(paso: 1 | -1): void;
+  mirarDesde(vista: Vista): void;
+  /** Abre el libro por ese pliego. Se cumple cuando ha terminado de pasar las hojas. */
+  abrirPor(pliego: number): Promise<void>;
 }
 
 /**
@@ -98,8 +123,15 @@ export async function montar(
   const main = lienzo.closest('main') ?? document.body;
   const { rotulo } = encargo;
   let densidad = abierto.densidad;
-  let medidas = { ancho: 1, alto: 1, claro: 0, pie: 0 };
-  let encuadre = encuadrar({ ancho: 1000, alto: 700, claro: 300, pie: 640 });
+  let medidas: Medidas = { ancho: 1000, alto: 700, claro: 300, pie: 640 };
+  const encuadres = () => ({
+    sala: encuadrar(medidas),
+    mesa: encuadrar(medidas, 'mesa'),
+    libro: encuadrar(medidas, 'libro'),
+  });
+  const lugar = { vistas: encuadres(), mesa: 0, libro: 0 };
+  let vista = 'sala' as Vista;
+  const encuadre = (): Encuadre => lugar.vistas[vista];
   let reloj = 6;
   let energia = 0;
   let entrada = 0;
@@ -110,6 +142,8 @@ export async function montar(
   let demasiadoLento = false;
   const balanceo = { x: 0, y: 0 };
   const puntero = { x: 0, y: 0 };
+  /** Hacia dónde se ha girado la vista arrastrando. */
+  const vuelta = { x: 0, y: 0 };
 
   /** Quieta porque la persona lo prefiere o porque el equipo no da para más. */
   const detenida = () => estaQuieto() || demasiadoLento;
@@ -120,7 +154,7 @@ export async function montar(
     const este = { cuadro: Number(document.timeline.currentTime), scroll: window.scrollY };
     if (este.cuadro === pintado.cuadro && este.scroll === pintado.scroll) return;
     pintado = este;
-    mirar(camara, encuadre, medidas, scrollDeAhora(), balanceo, entrada);
+    mirar(camara, lugar, medidas, scrollDeAhora(), balanceo, entrada);
     pintor.render(escena, camara);
   };
   const repintar = () => {
@@ -161,28 +195,103 @@ export async function montar(
     mesa.repartir(debajo, plumas);
   };
 
+  /** Va hacia la vista elegida. Devuelve si aún se está moviendo. */
+  const avanzar = (paso: number) => {
+    const metas = { mesa: vista === 'sala' ? 0 : 1, libro: vista === 'libro' ? 1 : 0 };
+    let movida = false;
+    for (const cual of ['mesa', 'libro'] as const) {
+      const falta = metas[cual] - lugar[cual];
+      if (!falta) continue;
+      movida = true;
+      lugar[cual] =
+        Math.abs(falta) < 0.0015
+          ? metas[cual]
+          : lugar[cual] + falta * (1 - Math.exp(-paso * ACERCARSE));
+    }
+    return movida;
+  };
+
+  /** Qué se ve del muro: a los lados del título van los estantes, y encima, el letrero. */
+  const repartirElMuro = (sala: Encuadre, estrecha: boolean) => {
+    const { ancho } = medidas;
+    const fondo = fondoDeLaMesa(sala, medidas);
+    const enElMuro = (x: number, y: number) => sobreElMuro(x, y, fondo, sala, medidas);
+    const cajas = encargo.rotulos
+      .map((e) => e.getBoundingClientRect())
+      .filter((c) => c.width > 0)
+      .map((c) => ({ arriba: c.top + window.scrollY, medio: c.width / 2 }));
+    const titulo = Math.min(medidas.claro, ...cajas.map((c) => c.arriba));
+    const medio = Math.max(0, ...cajas.map((c) => c.medio));
+    const orilla = enElMuro(ancho, titulo).x;
+    // En el teléfono asoman por los lados; con sitio, dejan libre el título y la antorcha.
+    const desde = estrecha
+      ? orilla * 0.8
+      : Math.max(2.5, enElMuro(ancho / 2 + medio + 24, titulo).x + 0.82);
+    const [arriba, abajo] = [estrecha ? (medidas.techo ?? 0) - 6 : 10, titulo - 12];
+    const alto = enElMuro(ancho / 2, arriba).y - enElMuro(ancho / 2, abajo).y;
+    const primero = Math.round(desde * 4) / 4;
+    // La llama, a la altura del título: por debajo de la cabecera y lejos de lo que se lee.
+    const llama = enElMuro(ancho / 2, titulo + (estrecha ? 14 : 26)).y;
+    const escala = estrecha ? 0.62 : 0.78;
+    // Con la letra grande el menú llega más al centro: el letrero se estrecha para no quedar debajo.
+    const menu = document.querySelector('.cabecera nav a')?.getBoundingClientRect();
+    const hastaElMenu =
+      !estrecha && menu?.width
+        ? Math.max(0.4, enElMuro(menu.left - 16, abajo).x)
+        : Number.POSITIVE_INFINITY;
+    return {
+      fondo,
+      desde: primero,
+      antorcha: {
+        // Sin sitio en el muro, cuelga del montante del estante.
+        ...(estrecha ? { x: 0, z: CUERPO.fondo } : { x: -0.44, z: 0 }),
+        y: llama - 0.5 * escala,
+        escala,
+      },
+      letrero: {
+        y: enElMuro(ancho / 2, (arriba + abajo) / 2).y,
+        ancho: Math.min(
+          Math.max(1.5, alto * 3.7),
+          estrecha ? orilla * 1.35 : desde * 1.15,
+          2 * hastaElMenu,
+        ),
+      },
+    };
+  };
+
+  /** Dónde queda el libro en la vista elegida, para lo que la página coloca según él. */
+  const decirDondeEsta = () => {
+    for (const [nombre, valor] of Object.entries(encuadre().caja))
+      main.style.setProperty(`--libro-${nombre}`, `${Math.round(valor)}px`);
+  };
+
   const componer = () => {
     const { clientWidth: ancho, clientHeight: alto } = lienzo;
     if (!ancho || !alto) return;
     const cajas = encargo.contenido.map((e) => e.getBoundingClientRect());
-    const claro = Math.max(0, ...cajas.map((c) => c.bottom + window.scrollY));
+    const claro = Math.max(0, ...cajas.map((c) => (c.width ? c.bottom + window.scrollY : 0)));
     const pie = document.querySelector('.portada-pie')?.getBoundingClientRect();
     const estrecha = ancho / alto < 0.95;
     medidas = {
       ancho,
       alto,
       claro,
-      pie: estrecha || !pie ? alto * 0.86 : pie.top + window.scrollY + 8,
+      pie: pie ? pie.top + window.scrollY : alto * 0.86,
+      techo: document.querySelector<HTMLElement>('.cabecera')?.offsetHeight ?? 0,
     };
-    encuadre = encuadrar(medidas);
+    // De cerca, en el teléfono la barra de buscar va en otra fila, debajo de la cabecera.
+    const deCerca = { ...medidas, techo: (medidas.techo ?? 0) + (estrecha ? 56 : 0) };
+    lugar.vistas = {
+      sala: encuadrar(medidas),
+      mesa: encuadrar(deCerca, 'mesa'),
+      libro: encuadrar(deCerca, 'libro'),
+    };
     pintor.setPixelRatio(densidad);
     pintor.setSize(ancho, alto, false);
-    mesa.disponer(estrecha, encuadre.fondo);
+    mesa.disponer(estrecha, repartirElMuro(lugar.vistas.sala, estrecha));
     mesa.ambientar(esOscuro());
     repartir();
-    const { izquierda, derecha, arriba, abajo } = encuadre.caja;
-    for (const [nombre, valor] of Object.entries({ izquierda, derecha, arriba, abajo }))
-      main.style.setProperty(`--libro-${nombre}`, `${Math.round(valor)}px`);
+    decirDondeEsta();
     rehacerSombras();
   };
 
@@ -239,8 +348,13 @@ export async function montar(
     reloj += paso * (1 + energia);
     energia *= Math.exp(-paso * 1.1);
     const suave = Math.min(1, paso * 2.6);
-    balanceo.x += (puntero.x * 0.055 + Math.sin(reloj * 0.17) * 0.012 - balanceo.x) * suave;
-    balanceo.y += (puntero.y * 0.025 + Math.sin(reloj * 0.23) * 0.006 - balanceo.y) * suave;
+    if (avanzar(paso)) ultimoGesto = ahora;
+    // Desde la sala, al soltar se vuelve a mirar de frente.
+    if (vista === 'sala' && !mano)
+      for (const eje of ['x', 'y'] as const) vuelta[eje] *= Math.exp(-paso * 2.4);
+    const [x, y] = [puntero.x * 0.055 + vuelta.x, puntero.y * 0.025 + vuelta.y];
+    balanceo.x += (x + Math.sin(reloj * 0.17) * 0.012 - balanceo.x) * suave;
+    balanceo.y += (y + Math.sin(reloj * 0.23) * 0.006 - balanceo.y) * suave;
     const pasa = catecismo.mover(paso);
     if (pasa) ultimoGesto = ahora;
     const aire = catecismo.aire();
@@ -265,6 +379,7 @@ export async function montar(
     if (quieto) {
       balanceo.x = 0;
       balanceo.y = 0;
+      avanzar(Number.POSITIVE_INFINITY);
       catecismo.detener();
       mesa.asentar();
       rehacerSombras();
@@ -296,15 +411,28 @@ export async function montar(
       const lado = pagina.object.name === 'izquierda' ? 'izquierda' : 'derecha';
       return { que: 'pagina', lado, ...catecismo.enPagina(lado, pagina.uv) };
     }
-    for (const [cosa, objeto] of Object.entries(mesa.cosas) as [Cosa, (typeof mesa.cosas)[Cosa]][])
-      if (encargo.nombres[cosa] && objeto.visible && rayo.intersectObject(objeto, true).length > 0)
+    for (const [cosa, objetos] of Object.entries(mesa.cosas) as [Cosa, (typeof mesa.cosas)[Cosa]][])
+      if (
+        encargo.nombres[cosa] &&
+        rayo.intersectObjects(
+          objetos.filter((o) => o.visible),
+          true,
+        ).length > 0
+      )
         return { que: 'cosa', cosa };
     return null;
   };
 
-  const anchoDePagina = () => (encuadre.caja.derecha - encuadre.caja.izquierda) / 2;
+  /** En el teléfono, de cerca solo cabe la página derecha: el lomo es su borde. */
+  const enLaPantalla = () => {
+    const { caja, foco } = encuadre();
+    const ancho = caja.derecha - caja.izquierda;
+    return foco[0] > 0
+      ? { pagina: ancho, lomo: caja.izquierda }
+      : { pagina: ancho / 2, lomo: caja.izquierda + ancho / 2 };
+  };
   const entradaEn = (t: Tocado | null) => {
-    if (t?.que !== 'pagina' || anchoDePagina() < PAGINA_TOCABLE) return null;
+    if (t?.que !== 'pagina' || enLaPantalla().pagina < PAGINA_TOCABLE) return null;
     const renglon = catecismo.renglonEn(t.lado, t.y);
     const suya = renglon && encargo.libro.pliegos[catecismo.actual()]?.entradas[renglon.entrada];
     return suya ? { renglon, entrada: suya } : null;
@@ -316,7 +444,9 @@ export async function montar(
     enLaPortada() &&
     !entrando &&
     !!e.target.closest('main') &&
-    !e.target.closest('a, button, input, .barra, .presentacion, h1, .lema');
+    !e.target.closest('a, button, input, dialog, .barra, .presentacion, h1, .lema') &&
+    // Con algo abierto encima, tocar fuera es cerrarlo.
+    !document.querySelector('.sugerencias, .scrib-panel, dialog[open]');
 
   /** Dónde pasa la mano sobre la mesa, para que mueva el aire y lo que encuentre. */
   const aLaAltura = new Plane(new Vector3(0, 1, 0), -MANO.alto);
@@ -346,7 +476,16 @@ export async function montar(
     const tocado = vale ? loQueHayEn(x, y) : null;
     const suya = entradaEn(tocado);
     catecismo.realzar(suya?.renglon ?? null);
-    main.style.cursor = !tocado ? '' : tocado.que === 'cosa' || suya ? 'pointer' : 'grab';
+    main.style.cursor =
+      tocado?.que === 'cosa' || suya
+        ? 'pointer'
+        : tocado
+          ? 'grab'
+          : vale
+            ? vista === 'sala'
+              ? 'zoom-in'
+              : 'grab'
+            : '';
     if (tocado?.que === 'cosa') decir(encargo.nombres[tocado.cosa] ?? '', x, y);
     else decir('', x, y);
     if (detenida()) return;
@@ -364,8 +503,11 @@ export async function montar(
     x: number;
     y: number;
     paso: 1 | -1 | 0;
-    tocado: Tocado;
+    /** Nulo si se cogió la mesa o el muro. */
+    tocado: Tocado | null;
+    girando: boolean;
     ultimo: number;
+    alto: number;
     prisa: number;
   } | null = null;
   const pasar = (paso: 1 | -1) => {
@@ -373,14 +515,38 @@ export async function montar(
     ultimoGesto = performance.now();
     if (!lienzo.hasAttribute('data-animado')) atender();
   };
+  const abrirPor = async (pliego: number) => {
+    if (!catecismo.abrirPor(pliego)) return;
+    ultimoGesto = performance.now();
+    atender();
+    if (!detenida()) await new Promise((seguir) => setTimeout(seguir, PASAR * 1000));
+  };
+  const mirarDesde = (nueva: Vista) => {
+    if (nueva === vista) return;
+    vista = nueva;
+    if (nueva === 'sala') vuelta.x = vuelta.y = 0;
+    ultimoGesto = performance.now();
+    encargo.rotulo.removeAttribute('data-visible');
+    decirDondeEsta();
+    atender();
+  };
   /** A qué distancia del lomo cae el puntero, en anchos de página. */
-  const desdeElLomo = (x: number) =>
-    (x - (encuadre.caja.izquierda + encuadre.caja.derecha) / 2) / anchoDePagina();
-  const abrirEn = (tocado: Tocado) => {
+  const desdeElLomo = (x: number) => {
+    const { lomo, pagina } = enLaPantalla();
+    return (x - lomo) / pagina;
+  };
+  const abrirEn = (tocado: Tocado | null, conRaton: boolean) => {
+    // Con el dedo no hay rótulo que avise de adónde lleva el fondo: primero se acerca.
+    const alFondo = tocado?.que === 'cosa' && tocado.cosa === 'estantes' && !conRaton;
+    if (!tocado || (alFondo && vista === 'sala')) {
+      if (vista === 'sala') encargo.acercar('mesa');
+      return;
+    }
     if (tocado.que === 'cosa') return encargo.tocar(tocado.cosa);
     const suya = entradaEn(tocado);
     if (suya) return encargo.ir(suya.entrada.ruta);
-    if (anchoDePagina() < PAGINA_TOCABLE) return encargo.ir(encargo.libro.ruta);
+    if (enLaPantalla().pagina < PAGINA_TOCABLE)
+      return vista === 'libro' ? encargo.ir(encargo.libro.ruta) : encargo.acercar('libro');
     pasar(tocado.lado === 'derecha' ? 1 : -1);
   };
 
@@ -399,9 +565,23 @@ export async function montar(
         return;
       }
       const dx = x - mano.x;
-      if (!mano.paso && Math.abs(dx) > ARRASTRE && mano.tocado.que === 'pagina' && !detenida()) {
+      if (!mano.paso && !mano.girando && Math.abs(dx) > ARRASTRE && !detenida()) {
         const paso = dx < 0 ? 1 : -1;
-        if (catecismo.tomar(paso, desdeElLomo(mano.x))) mano.paso = paso;
+        if (mano.tocado?.que !== 'pagina') mano.girando = true;
+        else if (catecismo.tomar(paso, desdeElLomo(mano.x))) mano.paso = paso;
+      }
+      if (mano.girando) {
+        const girar = (eje: 'x' | 'y', cuanto: number) => {
+          const tope = ALREDEDOR[eje];
+          vuelta[eje] = Math.min(tope, Math.max(-tope, vuelta[eje] + cuanto * ALREDEDOR.porPixel));
+        };
+        girar('x', mano.ultimo - x);
+        girar('y', y - mano.alto);
+        mano.ultimo = x;
+        mano.alto = y;
+        ultimoGesto = performance.now();
+        main.style.cursor = 'grabbing';
+        return;
       }
       if (!mano.paso) return;
       ultimoGesto = performance.now();
@@ -418,8 +598,7 @@ export async function montar(
       if (e.button !== 0 || !esDeLaEscena(e)) return;
       const { clientX: x, clientY: y } = e;
       const tocado = loQueHayEn(x, y);
-      if (!tocado) return;
-      mano = { x, y, paso: 0, tocado, ultimo: x, prisa: 0 };
+      mano = { x, y, paso: 0, tocado, girando: false, ultimo: x, alto: y, prisa: 0 };
       // Mientras se lleva una hoja no se selecciona el texto de alrededor.
       raiz.style.userSelect = 'none';
     },
@@ -432,7 +611,8 @@ export async function montar(
     raiz.style.userSelect = '';
     main.style.cursor = '';
     if (paso) catecismo.dejar(prisa);
-    else if (!cancelado && Math.hypot(e.clientX - x, e.clientY - y) < ARRASTRE) abrirEn(tocado);
+    else if (!cancelado && Math.hypot(e.clientX - x, e.clientY - y) < ARRASTRE)
+      abrirEn(tocado, e.pointerType === 'mouse');
   };
   window.addEventListener('pointerup', (e) => soltar(e), opciones);
   window.addEventListener('pointercancel', (e) => soltar(e, true), opciones);
@@ -449,7 +629,6 @@ export async function montar(
   alDesplazar(() => {
     if (detenida()) return;
     ultimoGesto = performance.now();
-    main.toggleAttribute('data-lejos', window.scrollY > medidas.alto * 0.06);
     mesa.alejar(window.scrollY > medidas.alto * LEJOS);
     if (enLaPortada() !== enPortada) {
       enPortada = enLaPortada();
@@ -505,7 +684,6 @@ export async function montar(
     tamano.disconnect();
     for (const f of dejar) f();
     raiz.removeAttribute('data-mesa');
-    main.removeAttribute('data-lejos');
     main.style.cursor = '';
     raiz.style.userSelect = '';
     escena.traverse((objeto) => {
@@ -539,5 +717,5 @@ export async function montar(
   if (senal.aborted) return null;
   atender();
   lienzo.dataset.listo = '';
-  return { pasar };
+  return { pasar, mirarDesde, abrirPor };
 }

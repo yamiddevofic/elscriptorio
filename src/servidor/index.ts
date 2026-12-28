@@ -361,6 +361,7 @@ const app = crearAplicacion({
   registro,
   produccion: config.produccion,
   urlPublica: config.urlPublica,
+  urlLocal: config.urlLocal,
   // serveStatic resuelve las rutas desde la carpeta de trabajo.
   ...(config.produccion && { carpetaWeb: relative(process.cwd(), carpetaWeb) || '.' }),
 });

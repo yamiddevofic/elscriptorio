@@ -3,11 +3,21 @@ import { accesible, test } from './comun.ts';
 
 const conCalma = expect.configure({ timeout: 20_000 });
 
-test('sin WebGL, la biblioteca es su lista y no deja un hueco', async ({ page }) => {
+test('sin WebGL, la biblioteca son sus muebles y no deja un hueco', async ({ page }) => {
   await page.goto('/biblioteca');
-  await expect(page.locator('.obras').getByRole('link')).toHaveCount(11);
+  await expect(page.locator('.tomos').getByRole('link')).toHaveCount(2);
+  await expect(page.locator('.documentos').getByRole('link')).toHaveCount(10);
   await expect(page.locator('.estante')).toHaveCount(0);
   await accesible(page);
+});
+
+test('cada colección es una sección con sus documentos', async ({ page }) => {
+  await page.goto('/biblioteca');
+  const liturgia = page.getByRole('region', { name: 'Liturgia y sacramentos' });
+  await expect(liturgia.locator('.documento')).toHaveCount(2);
+  await expect(liturgia).toContainText('Concilio Vaticano II, 1963');
+  await liturgia.getByRole('link', { name: /Sacrosanctum Concilium/ }).click();
+  await expect(page).toHaveURL('/biblioteca/fuentes/sacrosanctum-concilium');
 });
 
 test.describe('el estante', () => {

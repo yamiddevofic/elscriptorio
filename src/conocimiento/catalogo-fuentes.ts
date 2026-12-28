@@ -90,3 +90,7 @@ export const DOCUMENTOS: DocumentoOficial[] = [
     temas: ['santa Teresa del Niño Jesús', 'santos', 'misiones', 'espiritualidad'],
   },
 ];
+
+/** El año del documento: la Santa Sede lleva su fecha en la dirección. */
+export const anioDe = ({ url }: Pick<DocumentoOficial, 'url'>): string | null =>
+  /((?:19|20)\d{2})(?:0\d|1[0-2])[0-3]\d/.exec(url.split('/').at(-1) ?? '')?.[1] ?? null;
