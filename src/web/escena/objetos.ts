@@ -394,7 +394,13 @@ export function crearPluma(mapa: Texture) {
   forma.computeVertexNormals();
   const malla = new Mesh(
     forma,
-    new MeshLambertMaterial({ map: mapa, alphaTest: 0.3, alphaToCoverage: true, side: DoubleSide }),
+    new MeshLambertMaterial({
+      map: mapa,
+      color: 0xffffff,
+      alphaTest: 0.3,
+      alphaToCoverage: true,
+      side: DoubleSide,
+    }),
   );
   malla.castShadow = true;
   return malla;
@@ -417,7 +423,7 @@ export function crearTintero(vuelo: Texture) {
   const sujeta = new Group();
   sujeta.position.set(0.02, 0.2, 0);
   // La pluma descansa tendida y sale hacia fuera del libro, sin cruzar las páginas.
-  sujeta.rotation.z = -0.3;
+  sujeta.rotation.z = 0;
   sujeta.add(ave);
   grupo.add(
     fundir(barro, [
@@ -447,8 +453,8 @@ export function crearTintero(vuelo: Texture) {
   const vaiven = crearResorte(95, 3.4);
   const alza = crearResorte(80, 9);
   const colocar = () => {
-    // Apoyada en el borde: descansa hacia fuera y se balancea sobre él.
-    sujeta.rotation.z = -0.3 + vaiven.valor() * 0.16;
+    // El cañón parte del tintero y baja hasta casi rozar la mesa.
+    sujeta.rotation.z = vaiven.valor() * 0.04;
     sujeta.position.y = 0.2 + alza.valor() * 0.1;
   };
   colocar();
@@ -709,7 +715,7 @@ export function manuscrito(semilla: number) {
 }
 
 export const HOJA_SUELTA = { ancho: 1.32, largo: 1.8 };
-const ALZADO_MAXIMO_DE_HOJA = 0.4;
+const ALZADO_MAXIMO_DE_HOJA = 0.06;
 
 /** La forma de una hoja suelta, con una esquina que no termina de asentarse. */
 export function formaDeHoja() {
@@ -720,7 +726,7 @@ export function formaDeHoja() {
     for (let i = 0; i < p.count; i++) {
       const [u, v] = [p.getX(i) / ancho + 0.5, p.getZ(i) / largo + 0.5];
       const esquina = Math.max(0, u + v - 1.35);
-      p.setY(i, 0.012 + esquina * esquina * (0.5 + n) + Math.sin(u * 5 + v * 3) * 0.006);
+      p.setY(i, 0.001 + esquina * esquina * (0.006 + n) + Math.sin(u * 5 + v * 3) * 0.001);
     }
     p.needsUpdate = true;
     forma.computeVertexNormals();
@@ -730,7 +736,7 @@ export function formaDeHoja() {
 }
 
 /** Una hoja suelta: el aire de lo que pasa cerca le levanta la esquina. */
-export function crearHojaSuelta(mapa: Texture) {
+export function crearHojaSuelta(mapa: Texture, animada = true) {
   const { forma, alzar } = formaDeHoja();
   const malla = new Mesh(forma, new MeshLambertMaterial({ map: mapa, side: DoubleSide }));
   malla.castShadow = true;
@@ -738,11 +744,13 @@ export function crearHojaSuelta(mapa: Texture) {
   const esquina = crearResorte(55, 4.2);
   return {
     malla,
-    soplar: (fuerza: number) => esquina.empujar(Math.min(9, fuerza * 4)),
+    soplar: (fuerza: number) => {
+      if (animada) esquina.empujar(Math.min(9, fuerza * 4));
+    },
     mover(dt: number) {
-      if (esquina.quieto()) return false;
-      // El papel no se encabrita hasta atravesar el libro ni las cosas de alrededor.
-      alzar(Math.max(-0.42, Math.min(ALZADO_MAXIMO_DE_HOJA, esquina.mover(dt))));
+      if (!animada || esquina.quieto()) return false;
+      // El borde puede levantarse, pero la hoja nunca atraviesa la mesa ni su apoyo.
+      alzar(Math.max(0, Math.min(ALZADO_MAXIMO_DE_HOJA, esquina.mover(dt))));
       return true;
     },
   };

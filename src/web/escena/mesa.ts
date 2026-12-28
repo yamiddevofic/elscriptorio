@@ -56,11 +56,13 @@ const LUGARES = {
     vela: [-2.7, -0.75],
     libros: [3.2, -1.05, -0.24],
     cuaderno: [2.72, 0.68, -0.13],
-    tintero: [2.25, -0.2, -2.8],
+    // La pluma sale hacia la derecha, paralela al borde del montón de libros.
+    tintero: [2.25, -0.2, 3.24],
     luz: { sube: 0.85, fuerza: 1, hacia: [1.5, 1.05] },
+    // Dos hojas casi alineadas. La segunda descansa encima y deja ver el borde inferior.
     hojas: [
-      [-3.35, 1.1, 0.25],
-      [-3.35, -1.6, -0.04],
+      [-3.16, 0, 0.9, 0.25],
+      [-3.09, 0.006, 0.95, 0.25],
     ],
   },
   alta: {
@@ -71,7 +73,7 @@ const LUGARES = {
     tintero: [2, 1.6, 2.7],
     // El candelero es bajo y está delante del libro: la luz sube para alcanzar las dos páginas.
     luz: { sube: 2.3, fuerza: 1.75, hacia: [1.1, -1.1] },
-    hojas: [[-0.55, 2.75, 0.2]],
+    hojas: [null, [-0.55, 0.003, 2.75, 0.2]],
   },
 } as const;
 
@@ -124,7 +126,7 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   const cuaderno = crearCuaderno();
   const cintas = [crearCinta('#a3241b', 0.06, 1.55), crearCinta('#b3873a', -0.06, 1.25)];
   const escritos = [manuscrito(4), manuscrito(5)] as const;
-  const hojas = [0, 1].map((i) => crearHojaSuelta(i % 2 ? escritos[1] : escritos[0]));
+  const hojas = [0, 1].map((i) => crearHojaSuelta(i % 2 ? escritos[1] : escritos[0], i === 1));
   const cielo = new HemisphereLight();
   const general = new DirectionalLight();
   const foco = new SpotLight();
@@ -333,11 +335,11 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       cuaderno.grupo.rotation.y = l.cuaderno[2];
       cuaderno.grupo.scale.setScalar(estrecha ? 0.86 : 0.84);
       hojas.forEach(({ malla }, i) => {
-        const lugar = (l.hojas as readonly (readonly [number, number, number])[])[i];
+        const lugar = l.hojas[i];
         malla.visible = !!lugar;
         if (!lugar) return;
-        malla.position.set(lugar[0], i * 0.012, lugar[1]);
-        malla.rotation.y = lugar[2];
+        malla.position.set(lugar[0], lugar[1], lugar[2]);
+        malla.rotation.y = lugar[3];
       });
     },
     /** Deja una hoja debajo de cada pliego de la página, y una pluma donde haya sitio. */

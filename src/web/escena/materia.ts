@@ -400,7 +400,7 @@ export function pluma() {
       // Por donde se coge al escribir se le quitan las barbas.
       if (t > 0.76 || (abiertas(t * 34, lado + 3) > 0.93 && t > 0.12)) continue;
       const tono = 232 + Math.round(dado() * 23);
-      pincel.strokeStyle = `rgb(${tono} ${tono - 4} ${tono - 14} / 90%)`;
+      pincel.strokeStyle = `rgb(${tono} ${tono} ${tono} / 90%)`;
       pincel.lineWidth = 1.7;
       const x = 14 + t * 960;
       const largo = ancho * (0.93 + dado() * 0.09);
@@ -412,8 +412,8 @@ export function pluma() {
   }
   // El cañón: claro arriba y con algo de sombra debajo.
   for (const [corre, tono, grueso] of [
-    [1.6, '#a8906a', 5],
-    [0, '#efe3c4', 3.6],
+    [1.6, '#c8c8c8', 5],
+    [0, '#ffffff', 3.6],
   ] as const) {
     pincel.strokeStyle = tono;
     pincel.lineWidth = grueso;
