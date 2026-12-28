@@ -40,7 +40,7 @@ export function compartirTextoAstete({ origen, texto, rango }: TextoActivo): Com
   return {
     titulo: 'Fragmento de Astete',
     texto: `«${texto}»`,
-    referencia: `${origen}. Gaspar Astete, Catecismo de la doctrina cristiana, edición de 1787.`,
+    referencia: `${origen} (edición de 1787).`,
     url: local ? null : url,
   };
 }
