@@ -21,12 +21,20 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('compartir', () => {
   it('desde este equipo se da la dirección oficial, no la local', () => {
-    vi.stubGlobal('location', { host: '127.0.0.1:4310', origin: 'http://127.0.0.1:4310' });
+    vi.stubGlobal('location', {
+      host: '127.0.0.1:4310',
+      hostname: '127.0.0.1',
+      origin: 'http://127.0.0.1:4310',
+    });
     expect(compartirPasaje(pasaje).url).toBe(pagina);
   });
 
   it('en un sitio público se da la página del numeral', () => {
-    vi.stubGlobal('location', { host: 'ejemplo.test', origin: 'https://ejemplo.test' });
+    vi.stubGlobal('location', {
+      host: 'ejemplo.test',
+      hostname: 'ejemplo.test',
+      origin: 'https://ejemplo.test',
+    });
     expect(compartirPasaje(pasaje).url).toBe('https://ejemplo.test/catecismo/3');
     const varios = compartirTramo([vista(1), vista(2), vista(3)]);
     expect(varios?.url).toBe('https://ejemplo.test/catecismo/1-3');
@@ -35,7 +43,11 @@ describe('compartir', () => {
   });
 
   it('la cita viaja con su referencia y sin romper el enlace', () => {
-    vi.stubGlobal('location', { host: 'localhost:4310', origin: 'http://localhost:4310' });
+    vi.stubGlobal('location', {
+      host: 'localhost:4310',
+      hostname: 'localhost',
+      origin: 'http://localhost:4310',
+    });
     const texto = `«Una canción & más»\n— Catecismo de la Iglesia Católica, 3`;
     expect(enlace('WhatsApp', compartirPasaje(pasaje)).get('text')).toBe(`${texto}\n${pagina}`);
     expect(enlace('Telegram', compartirPasaje(pasaje)).get('url')).toBe(pagina);

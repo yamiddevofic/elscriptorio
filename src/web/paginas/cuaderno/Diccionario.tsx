@@ -97,6 +97,7 @@ export function Diccionario() {
           alGuardar={(nombre) => {
             if (nuevo.current) nuevo.current.open = false;
             setAviso(`«${nombre}» ya está en el diccionario.`);
+            void reintentar();
             cambiar({ busca: nombre, grupo: '', letra: '' });
           }}
         />
@@ -144,23 +145,30 @@ export function Diccionario() {
           <FichaTermino
             key={t.clave}
             termino={t}
-            alGuardar={(nombre) => setAviso(`Guardaste «${nombre}».`)}
-            alAprobar={async () =>
+            alGuardar={(nombre) => {
+              setAviso(`Guardaste «${nombre}».`);
+              void reintentar();
+            }}
+            alAprobar={async () => {
+              const guardado = await aprobarTermino(t.clave);
+              if (guardado) void reintentar();
               setAviso(
-                (await aprobarTermino(t.clave))
+                guardado
                   ? `Aprobaste «${t.termino}». ${NOMBRE_AGENTE} ya puede usarlo.`
                   : 'No se pudo aprobar.',
-              )
-            }
-            alBorrar={async () =>
+              );
+            }}
+            alBorrar={async () => {
+              const guardado = await borrarTermino(t.clave);
+              if (guardado) void reintentar();
               setAviso(
-                (await borrarTermino(t.clave))
+                guardado
                   ? t.dePartida
                     ? `«${t.termino}» volvió a su definición original.`
                     : `Borraste «${t.termino}».`
                   : 'No se pudo borrar.',
-              )
-            }
+              );
+            }}
           />
         ))}
       </ul>

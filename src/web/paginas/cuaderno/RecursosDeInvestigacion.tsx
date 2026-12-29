@@ -5,7 +5,7 @@ import { useRecursos } from '../../recursos.ts';
 
 /** Lo que se reunió para una investigación. Se añade aquí mismo, sin perder lo que se escribe. */
 export function RecursosDeInvestigacion({ investigacionId }: { investigacionId: number }) {
-  const { recursos = [] } = useRecursos();
+  const { recursos = [], reintentar } = useRecursos();
   const suyos = recursos.filter((r) => r.investigacionId === investigacionId);
   const [guardado, setGuardado] = useState(false);
   const nuevo = useRef<HTMLDetailsElement>(null);
@@ -20,6 +20,7 @@ export function RecursosDeInvestigacion({ investigacionId }: { investigacionId: 
           alGuardar={() => {
             if (nuevo.current) nuevo.current.open = false;
             setGuardado(true);
+            void reintentar();
           }}
         />
       </details>

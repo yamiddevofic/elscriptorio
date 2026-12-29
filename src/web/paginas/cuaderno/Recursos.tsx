@@ -17,8 +17,11 @@ export function Recursos() {
   const [aviso, setAviso] = useState('');
   const nuevo = useRef<HTMLDetailsElement>(null);
 
-  const borrar = async (id: number) =>
-    setAviso((await borrarRecurso(id)) ? 'Recurso borrado.' : 'No se pudo borrar.');
+  const borrar = async (id: number) => {
+    const borrado = await borrarRecurso(id);
+    if (borrado) void reintentar();
+    setAviso(borrado ? 'Recurso borrado.' : 'No se pudo borrar.');
+  };
 
   return (
     <div className="hoja recursos">
@@ -41,6 +44,7 @@ export function Recursos() {
           alGuardar={() => {
             if (nuevo.current) nuevo.current.open = false;
             setAviso('Recurso guardado.');
+            void reintentar();
           }}
         />
       </details>
@@ -58,7 +62,10 @@ export function Recursos() {
           recurso={r}
           investigaciones={investigaciones}
           destacar={busqueda.get('ver') === `${r.id}`}
-          alGuardar={() => setAviso('Cambios guardados.')}
+          alGuardar={() => {
+            setAviso('Cambios guardados.');
+            void reintentar();
+          }}
           alBorrar={() => borrar(r.id)}
         />
       ))}
