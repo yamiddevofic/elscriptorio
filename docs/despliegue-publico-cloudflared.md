@@ -74,6 +74,25 @@ sudo systemctl status scriptorio.service cloudflared-scriptorio.service
 
 Comprueba primero `curl http://127.0.0.1:4310/salud` en el servidor y después `https://scriptorio.yamid.dev/salud` desde otra red. `/salud` no contiene datos personales ni credenciales.
 
+## Instalación activa observada en este equipo
+
+La instalación descrita arriba usa `/opt/scriptorio/app` como ejemplo de una instalación limpia. En la última publicación de `scriptorio.yamid.dev`, la unidad efectiva era distinta:
+
+- Unidad systemd: `/etc/systemd/system/scriptorio.service`.
+- Carpeta servida: `/home/yamiddevofic/Proyectos/clientes/Catecismo/Catecismo/app`.
+- Node: `/home/yamiddevofic/.local/share/fnm/node-versions/v24.22.1/installation/bin/node`.
+- Entorno: `/etc/scriptorio/scriptorio.env`.
+
+Comprueba siempre la instalación efectiva antes de usar rutas o copiar archivos:
+
+```bash
+sudo systemctl show scriptorio.service -p FragmentPath -p WorkingDirectory -p ExecStart -p EnvironmentFiles --no-pager
+```
+
+En este equipo `npm` no está disponible al invocarlo con `sudo`; usa la cuenta que tiene `fnm` y ejecuta `npm ci` y `npm run build` desde la carpeta confirmada. Ejecutar `sudo git pull` puede cambiar al contexto de `root` y fallar por falta de sus claves SSH. No continúes con otros comandos si el `cd` anterior falló.
+
+En la última comprobación no existía una unidad llamada `cloudflared-scriptorio.service`, aunque el dominio volvió a responder 200. Busca el nombre real del servicio o proceso del túnel antes de reiniciarlo; la guía de instalación no confirma qué unidad está activa en esta máquina. Comprueba tanto `/salud` local como el público y revisa el HTML servido para confirmar los nombres de recursos del build actual.
+
 ## Configurar las dos formas de cuenta
 
 En Cloudflare Zero Trust, agrega el proveedor **One-time PIN**. Crea una aplicación Self-hosted para la ruta exacta `scriptorio.yamid.dev/auth/cloudflare/sesion`; Access permite proteger rutas específicas sin poner el reto delante de toda la biblioteca ([reglas por ruta](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/)). En esa aplicación crea una política **Allow** con **Include → Login Methods → One-time PIN**. Así cualquier visitante que verifique el correo con el código puede continuar; Cloudflare solo envía el código si la política permite ese método ([OTP](https://developers.cloudflare.com/cloudflare-one/integrations/identity-providers/one-time-pin/), [políticas comunes](https://developers.cloudflare.com/cloudflare-one/access-controls/policies/common-policies/)). Usa el nombre del equipo que aparece en `ACCESS_TEAM_DOMAIN`.
@@ -145,6 +164,6 @@ Para la red doméstica, sin pasar por Cloudflare, sigue disponible la opción de
 
 - Haz copias de seguridad cifradas de `/var/lib/scriptorio/` y prueba su restauración.
 - No copies la base de desarrollo a producción: las notas previas permanecen sin propietario y no se asignan automáticamente a ninguna cuenta.
-- Supervisa `journalctl -u scriptorio -u cloudflared-scriptorio` sin registrar preguntas ni contenidos del cuaderno.
+- Supervisa los registros de la unidad Scriptorio y de la unidad real del túnel, sin registrar preguntas ni contenidos del cuaderno.
 - Actualiza Node, dependencias y `cloudflared`; reconstruye la interfaz con `npm run build` antes de reiniciar Scriptorio.
 - Revisa el límite de gasto del proveedor en su propia cuenta. El tope actual de la aplicación solo es aproximado y debe verificarse para cada proveedor.

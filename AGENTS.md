@@ -577,6 +577,23 @@ Prioritize:
 **User understanding over technological spectacle.**  
 **Incremental progress over premature sophistication.**
 
+## 18. Publicación en el equipo actual
+
+La guía de despliegue describe una instalación limpia en `/opt/scriptorio/app`, pero no se debe asumir que esa sea la instalación que está sirviendo el sitio. En la última comprobación de esta máquina, `scriptorio.service` usaba:
+
+- Unidad: `/etc/systemd/system/scriptorio.service`.
+- `WorkingDirectory`: `/home/yamiddevofic/Proyectos/clientes/Catecismo/Catecismo/app`.
+- `ExecStart`: Node instalado por `fnm` en `/home/yamiddevofic/.local/share/fnm/node-versions/v24.22.1/installation/bin/node`.
+- Archivo de entorno: `/etc/scriptorio/scriptorio.env`.
+
+Antes de publicar, verifica los valores efectivos con `sudo systemctl show scriptorio.service -p FragmentPath -p WorkingDirectory -p ExecStart -p EnvironmentFiles --no-pager`. Si una ruta no existe o el `cd` falla, detén el bloque de comandos antes de seguir: los comandos siguientes podrían ejecutarse en el directorio anterior.
+
+Ejecuta Git y npm como la cuenta propietaria del checkout. En esta máquina `sudo npm` no está en el `PATH` de `root`; el servicio usa una ruta absoluta de Node de `fnm`. No ejecutes `sudo git pull`: puede usar las claves SSH de `root` y fallar aunque el usuario tenga acceso. Comprueba primero `git status`; no integres ni descartes cambios locales pendientes durante un despliegue.
+
+La unidad `cloudflared-scriptorio.service` no estaba instalada en la última comprobación, aunque después el dominio respondió correctamente. No supongas el nombre de la unidad del túnel: inspecciona las unidades y procesos existentes. Verifica por separado `curl http://127.0.0.1:4310/salud` y `https://scriptorio.yamid.dev/salud`.
+
+En la instalación comprobada, el servicio sirve `dist` desde su `WorkingDirectory` y las páginas nuevas aparecieron al actualizar ese directorio sin reiniciar Node. Verifica los recursos hash del HTML servido antes de concluir que el despliegue terminó. Reconfirma esta conducta si cambia la unidad o el servidor.
+
 Always understand the problem before writing the solution.
 
 ### Initial instruction
