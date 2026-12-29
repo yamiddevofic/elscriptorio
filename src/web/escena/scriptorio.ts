@@ -1,7 +1,7 @@
 import {
   type BufferGeometry,
   type Material,
-  PCFShadowMap,
+  PCFSoftShadowMap,
   PerspectiveCamera,
   Plane,
   Raycaster,
@@ -32,7 +32,7 @@ import {
   sobreLaMesa,
   type Vista,
 } from './mirada.ts';
-import { abrirPintor, DENSIDAD_MINIMA } from './pintor.ts';
+import { abrirPintor } from './pintor.ts';
 import { CUERPO } from './sala.ts';
 
 /** Por encima de esto, en milisegundos por cuadro, se baja la resolución; o se deja quieto. */
@@ -41,6 +41,8 @@ const INSOPORTABLE = 90;
 /** Cuánto se aguanta así, en milisegundos, antes de renunciar al movimiento. */
 const PACIENCIA = 4000;
 const MUESTRA = 40;
+/** Mantiene la escena nítida en móvil, incluso cuando se pausa para ahorrar recursos. */
+const densidadMinimaVisible = () => Math.min(Math.max(window.devicePixelRatio, 1), 2);
 /** En reposo basta con media cadencia: el polvo y la vela no piden más. */
 const EN_REPOSO = 33;
 /** Lo que dura entrar en el libro, en segundos. */
@@ -106,7 +108,7 @@ export async function montar(
   const conTarjeta = cadencia === 0;
   pintor.outputColorSpace = SRGBColorSpace;
   pintor.shadowMap.enabled = true;
-  pintor.shadowMap.type = PCFShadowMap;
+  pintor.shadowMap.type = PCFSoftShadowMap;
   // La sombra solo se rehace cuando se mueve algo que la da, o la llama.
   pintor.shadowMap.autoUpdate = false;
 
@@ -319,8 +321,9 @@ export async function montar(
     malRato = ms > INSOPORTABLE ? malRato + ms : 0;
     if (malRato < PACIENCIA) return;
     malRato = 0;
-    if (densidad > DENSIDAD_MINIMA) {
-      densidad = DENSIDAD_MINIMA;
+    const minima = densidadMinimaVisible();
+    if (densidad > minima) {
+      densidad = minima;
       pintor.setPixelRatio(densidad);
     } else demasiadoLento = true;
   };
@@ -335,9 +338,9 @@ export async function montar(
       densidad = previa.densidad;
       vigilando = false;
       demasiadoLento = media > INSOPORTABLE;
-    } else if (media > LENTO && densidad > DENSIDAD_MINIMA) {
+    } else if (media > LENTO && densidad > densidadMinimaVisible()) {
       previa = { media, densidad };
-      densidad = Math.max(DENSIDAD_MINIMA, densidad * 0.7);
+      densidad = Math.max(densidadMinimaVisible(), densidad * 0.7);
     } else {
       vigilando = media > LENTO;
       demasiadoLento = media > INSOPORTABLE;
@@ -376,7 +379,7 @@ export async function montar(
     if (!avanzaSuave()) pintar();
     if (!demasiadoLento) return;
     // Un dibujo fijo se hace una vez: puede tener todo el detalle.
-    densidad = Math.min(window.devicePixelRatio, 1.5);
+    densidad = densidadMinimaVisible();
     componer();
     atender();
   };

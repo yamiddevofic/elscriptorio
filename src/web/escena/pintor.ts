@@ -18,7 +18,7 @@ export function abrirPintor(lienzo: HTMLCanvasElement) {
   return {
     pintor: new WebGLRenderer({ canvas: lienzo, context: contexto, alpha: true }),
     // Sin tarjeta gráfica dibuja el procesador: menos detalle y menos cuadros, para no frenar la página.
-    densidad: conTarjeta ? Math.min(window.devicePixelRatio, 2) : DENSIDAD_MINIMA,
+    densidad: conTarjeta ? Math.min(Math.max(window.devicePixelRatio, 1), 2) : 1,
     cadencia: conTarjeta ? 0 : 1000 / CUADROS_SIN_TARJETA,
   };
 }

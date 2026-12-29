@@ -259,13 +259,15 @@ export function luzDeVela() {
 
 /** Una mancha que se deshace hacia fuera: sombras de contacto, motas y el halo de la llama. */
 export function mancha(de: string) {
-  const { nodo, pincel } = lienzo(64, 64);
-  const foco = pincel.createRadialGradient(32, 32, 0, 32, 32, 32);
+  const lado = 256;
+  const centro = lado / 2;
+  const { nodo, pincel } = lienzo(lado, lado);
+  const foco = pincel.createRadialGradient(centro, centro, 0, centro, centro, centro);
   foco.addColorStop(0, de);
   foco.addColorStop(0.35, `color-mix(in srgb, ${de} 45%, transparent)`);
   foco.addColorStop(1, 'transparent');
   pincel.fillStyle = foco;
-  pincel.fillRect(0, 0, 64, 64);
+  pincel.fillRect(0, 0, lado, lado);
   return textura(nodo);
 }
 

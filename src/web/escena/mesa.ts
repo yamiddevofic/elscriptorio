@@ -56,7 +56,7 @@ const LUGARES = {
     vela: [-2.7, -0.75],
     libros: [3.2, -1.05, -0.24],
     cuaderno: [2.72, 0.68, -0.13],
-    // La pluma queda erguida en el espacio libre junto al montón de libros.
+    // La pluma sale hacia la derecha, paralela al borde del montón de libros.
     tintero: [2.25, -0.2, 3.24],
     luz: { sube: 0.85, fuerza: 1, hacia: [1.5, 1.05] },
     // Dos hojas casi alineadas. La segunda descansa encima y deja ver el borde inferior.
@@ -73,7 +73,8 @@ const LUGARES = {
     tintero: [2, 1.6, 2.7],
     // El candelero es bajo y está delante del libro: la luz sube para alcanzar las dos páginas.
     luz: { sube: 2.3, fuerza: 1.75, hacia: [1.1, -1.1] },
-    hojas: [null, [-0.55, 0.003, 2.75, 0.2]],
+    // En móvil se oculta solo la hoja suelta afectada; el libro y el cuaderno permanecen visibles.
+    hojas: [null, null],
   },
 } as const;
 
@@ -83,16 +84,16 @@ const AMBIENTE = {
     general: ['#fff6e8', 0.4, [-5, 7, 3.4]],
     foco: ['#ffeecb', 2.3, 0.44, 0.5],
     madera: '#f4e8d8',
-    sombra: 0.42,
+    sombra: 0.22,
   },
   noche: {
     // Poca luna por la ventana, para que lo oscuro sea azul y no negro.
     cielo: ['#746c6c', '#2a1b0f', 0.66],
     // La antorcha de la derecha: llega adonde la vela no alcanza.
     general: ['#ffb271', 0.5, [4.4, 5.2, -0.6]],
-    foco: ['#ffc389', 9.5, 1.12, 0.75],
+    foco: ['#ffc389', 9.5, 0.82, 0.75],
     madera: '#c2a07e',
-    sombra: 0.7,
+    sombra: 0.34,
   },
 } as const;
 
@@ -132,10 +133,10 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
   const foco = new SpotLight();
   foco.castShadow = true;
   foco.shadow.mapSize.set(1024, 1024);
-  foco.shadow.camera.near = 0.4;
+  foco.shadow.camera.near = 0.2;
   foco.shadow.camera.far = 22;
-  foco.shadow.bias = -0.0008;
-  foco.shadow.radius = 5;
+  foco.shadow.bias = -0.0002;
+  foco.shadow.radius = 3;
   const luces = { dia: luzDeVentana(), noche: luzDeVela() };
 
   const polvo = crearPolvo(MOTAS, azar(41), {
@@ -294,10 +295,12 @@ export async function crearMesa(detalle: number, alCambiar: () => void) {
       foco.color.copy(color(a.foco[0]));
       foco.intensity = a.foco[1];
       foco.angle = a.foco[2];
+      foco.shadow.camera.far = noche ? 9 : 22;
+      foco.shadow.camera.updateProjectionMatrix();
       foco.penumbra = a.foco[3];
       foco.decay = noche ? 1.15 : 0;
       // La llama está cerca y roza las hojas: sin este margen se darían sombra a sí mismas.
-      foco.shadow.normalBias = noche ? 0.045 : 0.02;
+      foco.shadow.normalBias = noche ? 0.018 : 0.012;
       foco.map = luces[noche ? 'noche' : 'dia'];
       if (noche) alumbrarDesdeLaLlama(vela.mover(0, 6), 6);
       else {

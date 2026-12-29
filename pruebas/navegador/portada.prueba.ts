@@ -104,7 +104,7 @@ test('sin WebGL la portada funciona igual', async ({ page }) => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto('/');
-  await expect(page.locator('#telon')).toHaveCount(0);
+  await expect(page.locator('#telon')).toBeHidden();
   // Sin la escena no hay a qué acercarse.
   await expect(page.getByRole('button', { name: 'Acercarse' })).toHaveCount(0);
   await barra(page).fill('jardín');
@@ -243,7 +243,7 @@ for (const [ancho, alto] of [
     test.skip(isMobile, 'El tamaño lo pone la prueba.');
     await page.setViewportSize({ width: ancho, height: alto });
     await page.goto('/');
-    await expect(page.locator('#telon')).toHaveCount(0);
+    await expect(page.locator('#telon')).toBeHidden();
     await expect(barra(page)).toBeInViewport();
     const sobra = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -310,7 +310,7 @@ test.describe('con la escena encendida', () => {
     await page.goto('/', { waitUntil: 'commit' });
     await expect(page.locator('#telon')).toBeVisible();
     // Sin tarjeta gráfica puede acabarse antes la paciencia: entonces se entra sin la escena.
-    await conCalma(page.locator('#telon')).toHaveCount(0);
+    await conCalma(page.locator('#telon')).toBeHidden();
     await conCalma(lienzo(page)).toHaveAttribute('data-listo', '');
     const abierta = await page.evaluate(() => performance.now());
     if (abierta < 14_000) await expect(page.locator('html')).toHaveAttribute('data-prueba', 'true');

@@ -4,7 +4,7 @@ import { accesible, test } from './comun.ts';
 const pagina = (page: Page, cual: 'anterior' | 'siguiente') =>
   page.getByRole('button', { name: `Página ${cual}` });
 const cifra = (page: Page, numero: number) =>
-  page.locator('.libro-texto .numeral-cifra').getByText(`${numero}`, { exact: true });
+  page.locator('.libro-texto .numeral-cifra').getByText(`${numero}`, { exact: true }).first();
 const enVuelo = (page: Page) => page.locator('.libro-vuelo');
 
 test('lo que no cabe se lee pasando páginas, y la hoja se ve pasar', async ({ page }) => {
